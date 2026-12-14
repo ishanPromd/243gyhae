@@ -229,8 +229,10 @@ export const NotificationSystem: React.FC = () => {
 
   useEffect(() => {
     if (!user) {
-      setVisibleNotifications([]);
-      setProcessedNotificationIds(new Set());
+      // Return the previous value when already empty: creating a new array/Set
+      // here would change this effect's own dependencies and re-run it forever.
+      setVisibleNotifications(prev => (prev.length === 0 ? prev : []));
+      setProcessedNotificationIds(prev => (prev.size === 0 ? prev : new Set()));
       return;
     }
 
