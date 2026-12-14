@@ -1,0 +1,8 @@
+{
+  "appId": "com.tecnology.al",
+  "appName": "Tecnology A/L",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
