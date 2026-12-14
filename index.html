@@ -10,10 +10,24 @@
     <!-- Sinhala Font Support -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@100..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Show startup errors on screen instead of leaving a blank page.
+      (function () {
+        function show(msg) {
+          var root = document.getElementById('root');
+          if (root && root.children.length) return;
+          document.body.innerHTML = '<div style="font-family:sans-serif;padding:24px;color:#b91c1c">' +
+            '<h2 style="margin:0 0 12px">App failed to start</h2><pre style="white-space:pre-wrap;font-size:12px">' +
+            String(msg).replace(/</g, '&lt;') + '</pre></div>';
+        }
+        window.addEventListener('error', function (e) { show(e.message + '\n' + (e.filename || '') + ':' + (e.lineno || '')); });
+        window.addEventListener('unhandledrejection', function (e) { show('Unhandled: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
