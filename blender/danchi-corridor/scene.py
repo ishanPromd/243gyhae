@@ -90,18 +90,18 @@ def painted(name, col, dirt, grain=170, depth=.0016, streak=.5, low=.35, flat=Fa
 def floor_mat():
     g = G('floor', True); p = g.xyz()
     path = g.ramp(g.math('ABSOLUTE', g.math('SUBTRACT', p[0], .82)), .18, .72)               # worn walking line
-    blot = g.ramp(g.noise(1.7, 7, .65), .35, .72); spots = g.ramp(g.noise(14, 4, .6), .66, .76)
-    run = g.ramp(g.noise(2.6, 5, .6, (1, .25, 1)), .46, .72)
-    d = g.math('ADD', g.math('MULTIPLY', path, .30), g.math('MULTIPLY', blot, .30))
+    blot = g.ramp(g.noise(2.6, 7, .65, (1, .16, 1)), .35, .74); edge = g.ramp(p[0], .015, .13, 1, 0); edge2 = g.ramp(p[0], 1.30, 1.45); spots = g.ramp(g.noise(14, 4, .6), .66, .76)
+    run = g.ramp(g.noise(2.6, 5, .6, (1, .10, 1)), .46, .72)
+    d = g.math('ADD', g.math('MULTIPLY', path, .34), g.math('MULTIPLY', blot, .24)); d = g.math('ADD', d, g.math('ADD', g.math('MULTIPLY', edge, .55), g.math('MULTIPLY', edge2, .25)))
     d = g.math('ADD', d, g.math('ADD', g.math('MULTIPLY', spots, .28), g.math('MULTIPLY', run, .22)))
     # welded seams of the vinyl sheet every 1.82 m
     fr = g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.math('DIVIDE', p[1], 1.82)), .5)); seam = g.ramp(fr, .4965, .4985)
     d = g.math('MINIMUM', g.math('ADD', d, g.math('MULTIPLY', seam, .55)), .95)
     g.set(Base_Color=g.mix(d, c4(.225, .245, .25), c4(.062, .064, .064)), Specular_IOR_Level=.42)
-    g.set(Roughness=g.math('ADD', g.ramp(g.noise(3.1, 6, .66), .33, .68, .21, .42), g.math('MULTIPLY', path, .18)))
+    g.set(Roughness=g.math('ADD', g.ramp(g.noise(3.1, 6, .66, (1, .2, 1)), .33, .68, .27, .36), g.math('MULTIPLY', path, .18)))
     # embossed non-slip texture
-    h = g.math('ADD', g.noise(95, im=DOTS), g.math('ADD', g.math('MULTIPLY', g.noise(1.4, 4), .5), g.math('MULTIPLY', seam, -1.5)))
-    g.bump(h, .0009); return g.m
+    h = g.math('ADD', g.noise(95, im=DOTS), g.math('ADD', g.math('MULTIPLY', g.noise(1.4, 4), .12), g.math('MULTIPLY', seam, -1.5)))
+    g.bump(h, .0005); return g.m
 
 def tex_mat(name, img, rough=.5, emit=0., metal=0.):
     g = G(name); i = g.n('TexImage'); i.image = bpy.data.images.load(os.path.abspath(img)); i.extension = 'EXTEND'
@@ -112,32 +112,38 @@ def tex_mat(name, img, rough=.5, emit=0., metal=0.):
 
 mW = painted('wall', (.57, .575, .565), (.165, .165, .16)); mC = painted('ceil', (.61, .615, .605), (.25, .25, .245), 120, .0022, .0, 0, True)
 mP = painted('parapet', (.47, .475, .465), (.105, .105, .10), 150, .0018, 1.0, .5, tap=(.75, 2.0)); mSl = painted('gutter', (.20, .21, .21), (.05, .055, .05), 90, .002, .2, .2, True)
-mF = floor_mat()
+mF = floor_mat(); mSkirt = painted('skirt', (.135, .14, .14), (.045, .045, .042), 110, .002, .3, .6)
 def door_mat():
     g = G('door'); p = g.xyz(); sc = g.ramp(g.noise(9, 6, .7, (1, 1, .35)), .58, .72); foot = g.ramp(p[2], .0, .45, 1, 0)
     d = g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', sc, g.math('ADD', g.math('MULTIPLY', foot, .7), .12)), g.math('MULTIPLY', g.ramp(g.noise(1.6, 5), .4, .7), .2)), .9)
     g.set(Base_Color=g.mix(d, c4(.055, .185, .205), c4(.045, .068, .072)), Roughness=g.ramp(g.noise(5, 5), .3, .7, .30, .46)); g.bump(g.noise(60, 2), .0004); return g.m
 mD = door_mat(); mFr = simple('frame', (.10, .20, .21), .42); mPS = simple('ps', (.40, .43, .43), .45, var=.05)
-mAl = simple('alu', (.52, .54, .56), .38, .85); mSt = simple('steel', (.55, .56, .57), .28, 1.);
+mAl = simple('alu', (.52, .54, .56), .38, .85); mSt = simple('steel', (.50, .51, .51), .46, 1., var=0);
 def inner_door():
-    g = G('innerdoor'); p = g.xyz(); sc = g.math('MULTIPLY', g.ramp(g.noise(17, 5, .7, (1, 1, .5)), .56, .70), g.ramp(p[2], .1, .5, .55, 0)); hand = g.math('MULTIPLY', g.ramp(g.math('ABSOLUTE', g.math('SUBTRACT', p[2], 1.0)), .05, .30, .30, 0), g.ramp(p[0], .45, .78))
+    g = G('innerdoor'); p = g.xyz(); sc = g.math('MULTIPLY', g.ramp(g.noise(13, 5, .7, (.16, 1, 1.5)), .66, .70), g.ramp(p[2], .06, .30, .20, 0)); hand = g.math('MULTIPLY', g.ramp(g.math('ABSOLUTE', g.math('SUBTRACT', p[2], 1.0)), .05, .30, .30, 0), g.ramp(p[0], .45, .78))
     return g.set(Base_Color=g.mix(g.math('ADD', sc, hand), c4(.40, .415, .41), c4(.12, .11, .10)), Roughness=.42)
-mInD = inner_door(); mPap = simple('pap', (.62, .64, .63), .7); mPap2 = simple('pap2', (.22, .42, .55), .6)
+mInD = inner_door(); 
+def paper(fn, w, h, bg, head, title, rows):
+    r = random.Random(fn); im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); d.rectangle((0, 0, w, h * .17), fill=head); d.text((w / 2, h * .085), title, font=font(int(h * .11)), fill=(235, 235, 232), anchor='mm')
+    for i in range(rows):
+        y = h * (.24 + .72 * i / rows); d.line((w * .05, y, w * .95, y), fill=(120, 124, 128), width=2)
+        for j in range(7): c = r.choice([(70, 74, 80)] * 4 + [(180, 60, 50), (60, 110, 160), (70, 130, 80)]); d.rectangle((w * (.07 + .127 * j), y + 7, w * (.07 + .127 * j) + r.uniform(14, 40), y + 7 + h * .036), fill=c)
+    p = f'{TEX}/{fn}.png'; im.filter(ImageFilter.GaussianBlur(1.2)).save(p); return tex_mat(fn, p, .6)
 mBk = simple('black', (.012, .012, .013), .4)
-mPl = simple('plastic', (.60, .61, .61), .38); mPipe = simple('pipe', (.36, .385, .385), .42, var=.2); mRed = simple('red', (.50, .015, .012), .33)
+mPl = simple('plastic', (.60, .61, .61), .38); mPipe = simple('pipe', (.27, .285, .285), .5, var=.12); mRed = simple('red', (.50, .015, .012), .33)
 mCard = simple('card', (.33, .235, .165), .85); mTape = simple('tape', (.56, .47, .38), .2); mPot = simple('pot', (.27, .115, .075), .8, var=.25); mSoil = simple('soil', (.03, .022, .018), 1.)
 mLeaf = simple('leaf', (.035, .095, .035), .4, var=.45); mDry = simple('dry', (.11, .062, .034), .8, var=.4); mGl = G('darkglass').set(Base_Color=c4(.022, .028, .032), Roughness=.24)
 mTube = simple('tube', (.8, .8, .8), .4, emit=(.93, 1., .95), es=46, var=0); mTube2 = simple('tube2', (.8, .8, .8), .4, emit=(.86, .97, 1.), es=33, var=0)
 mTube.cycles.emission_sampling = mTube2.cycles.emission_sampling = 'NONE'
 def emitter(n, col, st):
     g = G(n); e = g.n('Emission'); e.inputs[0].default_value = c4(*col); e.inputs[1].default_value = st; g.l(e.outputs[0], g.o.inputs[0]); return g.m
-mEmA = emitter('emA', (.93, 1., .95), 45); mEmB = emitter('emB', (.86, .97, 1.), 32)
+mEmA = emitter('emA', (.93, 1., .95), 45); mTube3 = simple('tube3', (.8, .8, .8), .4, emit=(1, .95, .86), es=22, var=0); mEmC = emitter('emC', (1, .95, .86), 21); mEmB = emitter('emB', (.86, .97, 1.), 32)
 def light(kind, loc, col, watts, size):
     l = bpy.data.lights.new('l', kind); l.color = col; l.energy = watts; o = bpy.data.objects.new('l', l); COL.objects.link(o); o.location = loc
     if kind == 'AREA': l.shape = 'DISK'; l.size = size
     else: l.shadow_soft_size = size
     return o
-mLampR = simple('lampred', (.3, .01, .01), .3, emit=(1, .035, .02), es=3.2); mLed = simple('led', (.1, .1, .1), .3, emit=(.15, 1, .35), es=6); mLedB = simple('ledb', (.1, .1, .1), .3, emit=(.35, .75, 1), es=1.6)
+mLampR = simple('lampred', (.3, .01, .01), .3, emit=(1, .035, .02), es=3.2); mLed = simple('led', (.1, .1, .1), .3, emit=(.15, 1, .35), es=6); mLedB = simple('ledb', (.1, .1, .1), .3, emit=(.35, .75, 1), es=.7)
 mIn = simple('inwall', (.50, .49, .48), .7); mInF = simple('infloor', (.20, .17, .15), .4); mTata = simple('tataki', (.17, .17, .18), .6, var=.05)
 mVac = G('vac').set(Base_Color=c4(.47, .475, .47), Roughness=.33); mVacD = G('vacd').set(Base_Color=c4(.022, .024, .027), Roughness=.10); mCloth = simple('mat', (.050, .052, .056), .97, var=.5); mUmb = simple('umb', (.02, .035, .10), .45, var=.3)
 g = G('blk'); mNight = g.set(Base_Color=c4(.02, .021, .024), Roughness=1.)
@@ -195,10 +201,10 @@ def litwindow():
     p = f'{TEX}/win.png'; im.filter(ImageFilter.GaussianBlur(13)).save(p); return tex_mat('litwin', p, .5, emit=1.5)
 def facade(fn, bays, floors, seed):
     """Opposite block, gallery side. Every flat differs: curtains, dead lamps, AC units, clutter; stair tower and tanks break the outline."""
-    r = random.Random(seed); px = 40; bw, fh = int(6.4 * px), int(2.75 * px); sky = 150; w, h = bays * bw, floors * fh + sky; im = np.zeros((h, w, 3)) + [.0034, .0037, .0044]
+    r = random.Random(seed); px = 40; bw, fh = int(6.4 * px), int(2.75 * px); sky = 150; w, h = bays * bw, floors * fh + sky; im = np.zeros((h, w, 3)) + [.0030, .0033, .0040]
     def rect(x0, x1, y0, y1, c, k=1.):
         x0, x1, y0, y1 = [int(max(0, v)) for v in (x0, x1, y0, y1)]; im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - k) + np.array(c) * k
-    rect(0, w, sky - 14, sky, [.007, .0074, .008]); rect(bw * 1.2, bw * 1.75, sky - 74, sky - 10, [.006, .0062, .0068]); rect(bw * 5.4, bw * 5.8, sky - 58, sky - 10, [.006, .0062, .0068])
+    rect(0, w, sky - 14, sky, [.007, .0074, .008]); rect(bw * 1.2, bw * 1.75, sky - 74, sky - 10, [.0036, .0039, .0046]); rect(bw * 5.4, bw * 5.8, sky - 58, sky - 10, [.0036, .0039, .0046])
     for x in (2.6, 6.7): rect(bw * x, bw * x + 3, sky - 120, sky - 10, [.006, .006, .007]); [rect(bw * x - 22 + j * 3, bw * x + 24 - j * 3, sky - 112 + j * 12, sky - 110 + j * 12, [.006, .006, .007]) for j in range(4)]
     for f in range(floors):
         top = sky + f * fh; y0, y1 = top + 8, top + fh; yy, xx = np.mgrid[y0:y1, :w]; band = np.full((y1 - y0, w, 3), .0045); lamps = []
@@ -271,12 +277,14 @@ def doorset(y0, unit):
         P(box(xi - .003, xi - .0005, y0d + .03, y1d - .03, .03, 1.975, mInD, .001))
         for q in ((y0d + .012, y0d + .024, .03, 1.975), (y1d - .024, y1d - .012, .03, 1.975), (y0d + .012, y1d - .012, 1.965, 1.977)): P(box(xi - .008, xi, *q, mBk, .002))      # gasket
         P(box(xi - .085, xi, y0d + .24, y0d + .60, .80, 1.07, mPl, .010)); P(box(xi - .090, xi - .084, y0d + .255, y0d + .585, .815, 1.0, mPl, .003))                         # mail receiver, lid, latch, slot
-        P(box(xi - .0862, xi - .084, y0d + .25, y0d + .59, 1.004, 1.0075, mBk, 0)); P(box(xi - .097, xi - .089, y0d + .395, y0d + .445, .965, .99, mSt, .002)); P(box(xi - .0915, xi - .0895, y0d + .33, y0d + .51, .87, .905, mGl, .001))
+        P(box(xi - .0862, xi - .084, y0d + .25, y0d + .59, 1.004, 1.0075, mBk, 0)); P(box(xi - .097, xi - .089, y0d + .395, y0d + .445, .965, .99, mSt, .002)); P(box(xi - .0915, xi - .0895, y0d + .33, y0d + .51, .875, .893, mVacD, .001))
         P(box(xi - .055, xi - .003, y1d - .34, y1d - .10, 1.885, 1.945, mAl, .006)); P(cyl((xi - .03, y1d - .27, 1.945), (xi - .03, y1d - .27, 1.966), .014, mSt))                 # closer + jointed arm
         P(cyl((xi - .03, y1d - .27, 1.96), (xi - .17, y1d - .20, 1.965), .007, mSt)); P(cyl((xi - .17, y1d - .20, 1.965), (xi - .055, y1d - .02, 1.97), .007, mSt))
         P(box(xi - .012, xi, y0d + .05, y0d + .10, .84, 1.12, mSt, .003)); P(cyl((xi - .012, y0d + .075, 1.05), (xi - .034, y0d + .075, 1.05), .009, mSt)); P(box(xi - .042, xi - .03, y0d + .057, y0d + .093, 1.044, 1.056, mSt, .002))   # lock plate, thumb-turn
         P(box(xi - .016, xi, y0d + .045, y0d + .16, 1.25, 1.275, mSt, .003)); P(cyl((xi - .02, y0d + .15, 1.262), (xi - .02, y0d + .05, 1.262), .005, mSt)); P(cyl((xi - .010, ym, 1.47), (xi, ym, 1.47), .013, mSt))                   # guard bar, peephole
-        for (yy, zz, w, h, m) in ((ym - .02, 1.23, .10, .145, mPap), (ym + .13, 1.27, .075, .105, mPap2), (ym - .11, 1.33, .05, .035, mRed)): P(box(xi - .0045, xi - .003, yy, yy + w, zz, zz + h, m, 0))                             # magnets, rubbish-day sheet
+        for (yy, zz, w, h, m) in ((ym - .13, 1.20, .15, .21, paper('gomi', 430, 600, (214, 216, 210), (52, 104, 78), 'ごみ収集日', 7)), (ym + .06, 1.27, .092, .13, paper('chirashi', 420, 594, (205, 208, 212), (150, 52, 48), '水まわり修理', 5))):
+            P(quad([(xi - .0045, yy + w, zz), (xi - .016, yy, zz + .006), (xi - .0045, yy, zz + h), (xi - .0045, yy + w, zz + h)], m))                      # curled corner
+            P(cyl((xi, yy + w * .5, zz + h - .012), (xi - .012, yy + w * .5, zz + h - .012), .011, mRed if w > .1 else mBk, 20, bevel=.002))
         for zz in (.22, 1.0, 1.78): P(cyl((x0 + .004, y1d + .002, zz - .05), (x0 + .004, y1d + .002, zz + .05), .009, mSt))
         piv = bpy.data.objects.new('pivot', None); COL.objects.link(piv); piv.location = (x0, y1d - .01, 0)
         bpy.context.view_layer.update()
@@ -289,6 +297,7 @@ for u in range(-1, NU):
         # wall broken by door + window openings
         segs = [(y0, y0 + WIN[0], 0, H), (y0 + WIN[0], y0 + WIN[1], 0, 1.12), (y0 + WIN[0], y0 + WIN[1], 2.03, H), (y0 + WIN[1], y0 + DOOR[0], 0, H), (y0 + DOOR[0], y0 + DOOR[1], 2.0, H), (y0 + DOOR[1], y0 + UNIT, 0, H)]
         for q in segs: box(-.18, 0, *q, mW, 0, 'wall')
+        for q0, q1 in ((y0, y0 + PS[0] - .03), (y0 + DOOR[1] + .045, y0 + UNIT)): box(-.01, .007, q0, q1, -.01, .075, mSkirt, .003)
         doorset(y0, u)
         # kitchen window: frame, two sashes, security grille
         w0, w1, z0, z1 = y0 + WIN[0], y0 + WIN[1], 1.12, 2.03; lit = u in (2,)
@@ -315,14 +324,14 @@ for u in range(-1, NU):
     box(0, W + .15, y0 + UNIT - .09, y0 + UNIT + .09, H - .16, H, mC, .008, 'beam')
     yd = y0 + UNIT + .2; cyl((W - .075, yd, -.03), (W - .075, yd, H), .048, mPipe, 28)
     for zz in (.35, 1.45, 2.3): cyl((W - .075, yd, zz), (W - .075, yd, zz + .022), .053, mSt, 28); box(W - .03, W, yd - .012, yd + .012, zz, zz + .022, mSt, 0) if zz < 1.2 else None
-    cyl((W - .075, yd, 1.06), (W - .075, yd, 1.15), .055, mPipe, 28)
+    cyl((W - .075, yd, -.03), (W - .075, yd, .10), .056, mPipe, 28); cyl((W - .075, yd, -.03), (W - .075, yd, .012), .075, mSkirt, 28, r2=.060); cyl((W - .075, yd, 1.06), (W - .075, yd, 1.15), .055, mPipe, 28)
     # reflector batten light with a bare tube
-    yc = y0 + UNIT / 2 + .2; xc = .82; t = mTube2 if u in (0, 3) else mTube
+    yc = y0 + UNIT / 2 + .2; xc = .82; t = (mTube, mTube2, mTube, mTube3, mTube2, mTube)[(u + 1) % 6]
     me = bpy.data.meshes.new('refl'); hl = .33; pr = [(-.075, 0), (.075, 0), (.075, -.012), (.022, -.052), (-.022, -.052), (-.075, -.012)]
     me.from_pydata([(xc + x, yc + s * hl, H + z) for s in (-1, 1) for x, z in pr], [], [tuple(range(6)), tuple(range(11, 5, -1))] + [(i, i + 6, (i + 1) % 6 + 6, (i + 1) % 6) for i in range(6)]); me.update(); obj('refl', me, mPl)
     vis = cyl((xc, yc - .295, H - .078), (xc, yc + .295, H - .078), .0155, t, 16, name='tube')      # what the lens sees
     vis.visible_diffuse = vis.visible_shadow = vis.visible_glossy = False
-    lamp = cyl((xc, yc - .295, H - .078), (xc, yc + .295, H - .078), .017, mEmA if t is mTube else mEmB, 5, name='lamp')   # what lights the scene: 5 sides, no caps
+    lamp = cyl((xc, yc - .295, H - .078), (xc, yc + .295, H - .078), .017, {mTube: mEmA, mTube2: mEmB, mTube3: mEmC}[t], 5, name='lamp')   # what lights the scene: 5 sides, no caps
     bm = bmesh.new(); bm.from_mesh(lamp.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) == 5], context='FACES_ONLY'); bm.to_mesh(lamp.data); bm.free(); lamp.visible_camera = False
     for s in (-1, 1): box(xc - .014, xc + .014, yc + s * .312 - .012, yc + s * .312 + .012, H - .10, H - .045, mPl, .003); cyl((xc, yc + s * .30, H - .078), (xc, yc + s * .275, H - .078), .0162, mAl, 16)
 # conduit run + junction boxes along wall top, and an untidy phone cable
@@ -349,8 +358,10 @@ wallquad(.003, 5.98 + .42 - .22, 5.98 + .42 - .01, 1.36, 1.657, notice()) if 0 e
 for q in ((8.05, 1.657), (8.26, 1.657), (8.05, 1.36), (8.26, 1.36)): wallquad(.0036, q[0] - .018, q[0] + .018, q[1] - .008, q[1] + .008, mTape)
 
 # lived-in clutter
+mDamp = simple('damp', (.055, .056, .054), .4, var=.3)
 def plant(x, y, h, n, seed, scale=1.):
-    r = random.Random(seed); cyl((x, y, .0), (x, y, .16 * scale), .065 * scale, mPot, 28, r2=.092 * scale, bevel=.004); cyl((x, y, .15 * scale), (x, y, .176 * scale), .099 * scale, mPot, 28, bevel=.004); cyl((x, y, .165 * scale), (x, y, .177 * scale), .086 * scale, mSoil)
+    r = random.Random(seed); cyl((x, y, .006), (x, y, .16 * scale), .065 * scale, mPot, 28, r2=.092 * scale, bevel=.004); cyl((x, y, .15 * scale), (x, y, .176 * scale), .099 * scale, mPot, 28, bevel=.004); cyl((x, y, .165 * scale), (x, y, .177 * scale), .086 * scale, mSoil)
+    cyl((x, y, 0), (x, y, .012), .088 * scale, mSoil, 32, r2=.098 * scale); cyl((x + .015, y + .01, 0), (x + .015, y + .01, .0008), .135 * scale, mDamp, 40)
     V, F = [], []
     for i in range(n):
         a = r.uniform(0, 6.283); base = r.uniform(.15, 1) * h; ln = r.uniform(.07, .15) * scale * 1.3; wd = ln * .27; el = r.uniform(-.2, 1.1); rr = r.uniform(.01, .07) * scale
@@ -369,9 +380,15 @@ def carton(x, y, w, d, h, rot):
     for p in ps: p.parent = e
     e.location = (x, y, 0); e.rotation_euler[2] = rot; return e
 carton(.19, 4.62, .30, .24, .19, .07); carton(.21, 17.4, .34, .28, .30, -.1)
-def umbrella(y, z, mat):
-    cyl((.075, y, z), (.082, y + .02, z - .60), .026, mat, 10, r2=.007); cyl((.075, y, z), (.075, y, z + .09), .005, mSt, 8); curve([(.075, y, z + .08), (.075, y, z + .15), (.06, y, z + .175), (.03, y, z + .17), (.028, y, z + .13)], .007, mBk)
-umbrella(2.62, 1.04 + 0, mUmb); umbrella(9.05, 1.04, mPl); umbrella(9.13, 1.04, mBk)
+def umbrella(y, z, mat, seed=0):
+    r = random.Random(seed); V, F, n, m = [], [], 48, 14; jit = [r.uniform(.7, 1.3) for _ in range(8)]
+    for i in range(m):
+        t = i / (m - 1); base = np.interp(t, [0, .08, .3, .42, .5, .9, 1], [.010, .021, .027, .019, .025, .010, .004])
+        for j in range(n): a = j * 2 * math.pi / n; q = base * (1 + .30 * jit[int(j / 6)] * math.sin(a * 8 + t * 2.4)); V.append((max(.004, .072 - .052 * t + q * math.cos(a)), y + .012 * t + q * math.sin(a), z - .60 * t))
+    F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
+    me = bpy.data.meshes.new('umb'); me.from_pydata(V, [], F); me.update(); obj('umb', me, mat, smooth=True); cyl((.020, y + .012, z - .59), (.015, y + .013, z - .66), .0042, mSt, 10)
+    cyl((.072, y, z), (.072, y, z + .09), .005, mSt, 8); curve([(.072, y, z + .08), (.072, y, z + .15), (.06, y, z + .175), (.03, y, z + .17), (.028, y, z + .13)], .007, mBk)
+umbrella(2.62, 1.04 + 0, mUmb); umbrella(8.98, 1.04, simple('vinyl', (.30, .32, .33), .25), 3); umbrella(9.10, 1.04, simple('umb2', (.045, .04, .05), .6, var=.3), 5)
 for u, m in ((0, mCloth), (2, mCloth)): box(.05, .47, u * UNIT + 4.98, u * UNIT + 5.68, 0, .017, m, .006)
 # dead leaves + grit collected in the drain
 V, F = [], []
@@ -390,7 +407,7 @@ wd = bpy.data.worlds.new('w'); S.world = wd; wd.use_nodes = True; bg = next(n fo
 # ---------------------------------------------------------------- robot vacuum
 rb = bpy.data.objects.new('robot', None); COL.objects.link(rb); rb.rotation_mode = 'XYZ'
 rp = [cyl((0, 0, .012), (0, 0, .078), .170, mVac, 72, bevel=.007), cyl((0, 0, .0775), (0, 0, .0795), .135, mVacD, 64, bevel=.001), cyl((-.045, 0, .079), (-.045, 0, .099), .040, mVac, 40, bevel=.004), cyl((-.045, 0, .083), (-.045, 0, .094), .0405, mVacD, 40), cyl((0, 0, .030), (0, 0, .034), .1712, mVacD, 72)]
-rp += [box(.0, .0015, -.171, -.169, .04, .07, mVacD, 0), cyl((.09, .03, .079), (.09, .03, .0805), .012, mVac, 24), box(.055, .0605, -.008, .008, .0795, .0803, mLedB, 0), box(.160, .1722, -.05, .05, .042, .060, mVacD, .003)]
+rp += [box(.0, .0015, -.171, -.169, .04, .07, mVacD, 0), cyl((.09, .03, .079), (.09, .03, .0805), .012, mVac, 24), box(.055, .0605, -.008, .008, .0795, .0803, mLedB, 0), box(.150, .1735, -.045, .045, .046, .060, mVacD, .005), cyl((0, 0, .0655), (0, 0, .0668), .1712, mVacD, 72), cyl((0, 0, .008), (0, 0, .020), .160, mVacD, 64)]
 br = bpy.data.objects.new('brush', None); COL.objects.link(br); br.location = (.115, -.105, .010); br.parent = rb
 for k in range(3): c = curve([(0, 0, 0), (.05 * math.cos(k * 2.094), .05 * math.sin(k * 2.094), -.003), (.092 * math.cos(k * 2.094 + .25), .092 * math.sin(k * 2.094 + .25), -.007)], .0016, mBk); c.parent = br
 for o in rp: o.parent = rb
@@ -412,7 +429,7 @@ for f in range(-1, M.N + 2):
 # ---------------------------------------------------------------- render
 r = S.render; r.engine = 'CYCLES'; r.resolution_x = A.w; r.resolution_y = A.w * 16 // 9; r.resolution_percentage = 100; r.fps = 30; r.use_persistent_data = True
 r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'ZIP'
-r.use_motion_blur = True; r.motion_blur_shutter = .55
+r.use_motion_blur = True; r.motion_blur_shutter = .8
 c = S.cycles; c.device = 'CPU'; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.adaptive_min_samples = 16; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'
 c.max_bounces = 5; c.diffuse_bounces = 4; c.glossy_bounces = 2; c.transmission_bounces = 1; c.sample_clamp_indirect = 3; c.caustics_reflective = False; c.caustics_refractive = False; c.use_light_tree = not A.nolt; c.rolling_shutter_type = 'TOP'; c.rolling_shutter_duration = .35; c.blur_glossy = .6
 if __name__ == '__main__':

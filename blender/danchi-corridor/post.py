@@ -34,13 +34,15 @@ for n, f in enumerate(files):
     L = (L + bloom(L)) * VIG + .0002
     # sensor noise in linear, then the phone's temporal + chroma denoise eats most of it, unevenly
     sh = np.sqrt(L * .0011 + 5e-6); last, nz = pick(POOL, last)
-    L = L + sh * nz * .85
+    nz = .55 * nz.mean(-1, keepdims=True) * 1.5 + .45 * nz
+    L = L * (1 + .55 * np.exp(-G(L.mean(-1), 12) / .05))[..., None]                                  # night-mode shadow lift
+    L = L + sh * nz * .75
     if prevL is not None and not A.stills:
         d = G(np.abs(L - prevL).mean(-1), 2.5) / (G(L.mean(-1), 2.5) + .01); w = (.42 * np.exp(-(d / .16)**2))[..., None]; L = L * (1 - w) + prevL * w
     prevL = L; I = curve(L).astype('float32')
-    Y = I @ np.array([.114, .587, .299], 'float32'); C = I - Y[..., None]; C = G(cv2.resize(C, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 2.0); C = cv2.resize(C + .010 * pick(BLOT)[1] * np.clip(1.1 - 2.2 * cv2.resize(Y, (W // 2, H // 2)), 0, 1)[..., None], (W, H))
+    Y = I @ np.array([.114, .587, .299], 'float32'); C = I - Y[..., None]; C = G(cv2.resize(C, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 2.0); C = cv2.resize(C + .0055 * pick(BLOT)[1] * np.clip(1.1 - 2.2 * cv2.resize(Y, (W // 2, H // 2)), 0, 1)[..., None], (W, H))
     base = cv2.bilateralFilter(Y, 5, .045, 2.2); Y = .55 * base + .45 * Y                               # watercolour smear
-    mk = 1 - np.clip((cv2.dilate(G(Y, 2), np.ones((9, 9))) - .72) / .2, 0, 1); Y = Y + .38 * mk * (Y - G(Y, 1.3)); Y = Y + .30 * Y * (1 - np.clip(Y, 0, 1)) * (Y - .46)                      # oversharpen + local tone mapping
+    mk = 1 - np.clip((cv2.dilate(G(Y, 2), np.ones((9, 9))) - .72) / .2, 0, 1); Y = Y + 0.30 * mk * (Y - G(Y, 1.3)); Y = Y + .30 * Y * (1 - np.clip(Y, 0, 1)) * (Y - .46)                      # oversharpen + local tone mapping
     sat = 1.22 * np.clip(Y * 6, .35, 1)[..., None]; I = Y[..., None] + C * sat
     I = I + pick(FINE)[1] * .010 * np.clip(1.25 - Y, .25, 1)[..., None]; u8 = (np.clip(I, 0, 1) * 255 + .5).clip(0, 255).astype('uint8')
     if A.stills: os.makedirs(A.out, exist_ok=True); cv2.imwrite(f'{A.out}/{os.path.basename(f)[:-4]}.jpg', u8, [1, 82])
