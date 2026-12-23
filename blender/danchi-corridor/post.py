@@ -5,13 +5,20 @@ ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); 
 W, H = 1080, 1920; rng = np.random.default_rng(3); G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 yy, xx = np.mgrid[:H, :W].astype('float32'); r2 = ((xx - W / 2)**2 + (yy - H / 2)**2) / (W**2 / 4 + H**2 / 4); VIG = (1 / (1 + .55 * r2))[..., None]**1.3
 smudge = np.clip(G(rng.normal(size=(H, W)).astype('float32'), 90) * 110 + .55, .15, 1.2)[..., None]        # greasy lens
+# noise pool: frames reuse 10 fields with random shifts and flips (much cheaper than fresh noise each frame)
+def field():
+    nz = rng.normal(size=(H, W, 3)).astype('float32'); return .45 * nz + 1.5 * G(nz, 1.0) + 2.0 * G(rng.normal(size=(H, W, 3)).astype('float32'), 2.6)
+POOL = [field() for _ in range(10)]; FINE = [rng.normal(size=(H, W, 1)).astype('float32') for _ in range(6)]; last = -1
+BLOT = [(lambda q: q / q.std())(G(rng.normal(size=(H // 2, W // 2, 3)).astype('float32'), 5)) for _ in range(8)]
+def pick(P, avoid=-1):
+    i = int(rng.choice([k for k in range(len(P)) if k != avoid])); a = np.roll(P[i], (int(rng.integers(P[i].shape[0])), int(rng.integers(P[i].shape[1]))), (0, 1)); return i, (a[:, ::-1] if rng.random() < .5 else a)
 def bloom(L):
     s = cv2.resize(L, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hot = np.maximum(s - .9, 0); hot = np.minimum(hot, 30)
-    b = .030 * G(hot, 2.2) + .030 * G(hot, 9) + .034 * G(hot, 34) + .02 * G(hot, 90)
+    b = .075 * G(hot, 2.0) + .050 * G(hot, 8) + .042 * G(hot, 32) + .026 * G(hot, 90)
     k = np.zeros((161, 161), 'float32'); cv2.line(k, (0, 112), (160, 48), 1, 1); k *= np.exp(-((np.mgrid[:161, :161][1] - 80) / 26.)**2).astype('float32'); k = G(k, .9); k /= k.sum()
     b += .034 * cv2.filter2D(hot, -1, k)                                                             # finger-smear streak
     b = cv2.resize(b, (W, H), interpolation=cv2.INTER_CUBIC) * smudge
-    g = cv2.resize(G(np.minimum(hot, 14), 1.6), (W, H))[::-1, ::-1]; return b + g * np.array([.0055, .0095, .0035], 'float32')   # BGR ghost, mirrored through centre
+    g = cv2.resize(G(np.minimum(hot, 14), 1.6), (W, H))[::-1, ::-1]; return b + g * np.array([.0030, .0048, .0021], 'float32')   # BGR ghost, mirrored through centre
 def curve(x):
     x = np.maximum(x, 0); y = np.where(x < .0031308, 12.92 * x, 1.055 * np.power(np.maximum(x, 1e-6), 1 / 2.4) - .055); k = .80
     return np.where(y > k, k + (1 - k) * (1 - np.exp(-(y - k) / (1 - k) * .85)), y)
@@ -20,22 +27,22 @@ if not A.stills:
     tmp = A.out + '.pre.mp4'
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '9M', '-maxrate', '12M', '-bufsize', '12M', '-g', '30', '-bf', '0', '-pix_fmt', 'yuv420p', '-color_range', 'tv', tmp], stdin=subprocess.PIPE)
 for n, f in enumerate(files):
-    L = OpenEXR.File(f).channels()['RGB'].pixels[..., ::-1].astype('float32'); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
+    L = OpenEXR.File(f).channels()['RGB'].pixels[..., ::-1].astype('float32'); hot = np.maximum(L - 1.2, 0); L = np.minimum(L, 1.2) + G(np.minimum(hot, 16), 1.15); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
     lum = L @ np.array([.07, .72, .21], 'float32'); m = np.exp(np.log(np.minimum(lum, 2) + 1e-3).mean()); tgt = np.log(.16 / m)
     ev = tgt if (ev is None or A.stills) else ev + (tgt - ev) * .055                                   # lagging auto-exposure
-    L = L * np.exp(ev * .8 + .2 * np.log(.16 / .05)) * np.array([1.02, .975, 1.0], 'float32')
-    L = (L + bloom(L)) * VIG + .0022
+    L = L * np.exp(ev * .8 + .2 * np.log(.16 / .05)) * np.array([1.0, .985, 1.01], 'float32')
+    L = (L + bloom(L)) * VIG + .0002
     # sensor noise in linear, then the phone's temporal + chroma denoise eats most of it, unevenly
-    sh = np.sqrt(L * .0011 + 5e-6); nz = rng.normal(size=(H, W, 3)).astype('float32'); nz = .45 * nz + 1.5 * G(nz, 1.0) + 2.0 * G(rng.normal(size=(H, W, 3)).astype('float32'), 2.6)
+    sh = np.sqrt(L * .0011 + 5e-6); last, nz = pick(POOL, last)
     L = L + sh * nz * .85
     if prevL is not None and not A.stills:
         d = G(np.abs(L - prevL).mean(-1), 2.5) / (G(L.mean(-1), 2.5) + .01); w = (.42 * np.exp(-(d / .16)**2))[..., None]; L = L * (1 - w) + prevL * w
     prevL = L; I = curve(L).astype('float32')
-    Y = I @ np.array([.114, .587, .299], 'float32'); C = I - Y[..., None]; C = cv2.resize(G(cv2.resize(C, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 2.0), (W, H))
+    Y = I @ np.array([.114, .587, .299], 'float32'); C = I - Y[..., None]; C = G(cv2.resize(C, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 2.0); C = cv2.resize(C + .010 * pick(BLOT)[1] * np.clip(1.1 - 2.2 * cv2.resize(Y, (W // 2, H // 2)), 0, 1)[..., None], (W, H))
     base = cv2.bilateralFilter(Y, 5, .045, 2.2); Y = .55 * base + .45 * Y                               # watercolour smear
-    Y = Y + .38 * (Y - G(Y, 1.3)); Y = Y + .30 * Y * (1 - np.clip(Y, 0, 1)) * (Y - .42)                      # oversharpen + local tone mapping
-    sat = 1.32 * np.clip(Y * 6, .35, 1)[..., None]; I = Y[..., None] + C * sat
-    I = I + rng.normal(size=(H, W, 1)).astype('float32') * .010; u8 = (np.clip(I, 0, 1) * 255 + rng.random((H, W, 1))).clip(0, 255).astype('uint8')
+    mk = 1 - np.clip((cv2.dilate(G(Y, 2), np.ones((9, 9))) - .72) / .2, 0, 1); Y = Y + .38 * mk * (Y - G(Y, 1.3)); Y = Y + .30 * Y * (1 - np.clip(Y, 0, 1)) * (Y - .46)                      # oversharpen + local tone mapping
+    sat = 1.22 * np.clip(Y * 6, .35, 1)[..., None]; I = Y[..., None] + C * sat
+    I = I + pick(FINE)[1] * .010 * np.clip(1.25 - Y, .25, 1)[..., None]; u8 = (np.clip(I, 0, 1) * 255 + .5).clip(0, 255).astype('uint8')
     if A.stills: os.makedirs(A.out, exist_ok=True); cv2.imwrite(f'{A.out}/{os.path.basename(f)[:-4]}.jpg', u8, [1, 82])
     else: pipe.stdin.write(u8.tobytes())
 if pipe:

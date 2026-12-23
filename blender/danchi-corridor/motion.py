@@ -3,8 +3,8 @@ import numpy as np
 FPS, DUR = 30, 12.0
 N = int(FPS * DUR)
 # (time of heel strike, loudness, foot) - hand-uneven cadence; slows down, then one startled step back
-_t = [0.30, 0.86, 1.43, 1.98, 2.55, 3.11, 3.69, 4.24, 4.82, 5.38, 5.97, 6.55, 7.18, 7.90, 8.42]
-_a = [.90, 1.0, .88, .97, .92, 1.0, .86, .98, .93, 1.0, .85, .92, .80, .62, .38]
+_t = [0.30, 0.84, 1.44, 1.97, 2.58, 3.10, 3.72, 4.23, 4.86, 5.38, 6.01, 6.57, 7.23, 7.92, 8.44]
+_a = [.80, 1.05, .70, .98, .84, 1.1, .66, .92, .82, 1.0, .72, .95, .74, .58, .36]
 STEPS = [(t, a, i % 2) for i, (t, a) in enumerate(zip(_t, _a))] + [(10.92, .75, 0), (11.30, .5, 1)]
 WALL_BUMP = 8.40          # robot reaches the drain channel and stops
 T = np.linspace(-0.5, DUR + 0.5, 13001)
@@ -30,7 +30,7 @@ def impulse(t, seed, freq, damp):
     out = np.zeros_like(np.asarray(t, float)); r = np.random.default_rng(seed)
     for (ts, a, foot) in STEPS:
         d = np.asarray(t, float) - ts - .012
-        g = np.where(d > 0, np.exp(-np.maximum(d, 0) * damp) * np.sin(6.283 * freq * np.maximum(d, 0)), 0)
+        g = np.where(d > 0, (1 - np.exp(-np.maximum(d, 0) * 45)) * np.exp(-np.maximum(d, 0) * damp) * np.sin(6.283 * freq * np.maximum(d, 0)), 0)
         out = out + a * r.uniform(.75, 1.25) * g
     return out
 
@@ -38,14 +38,14 @@ def camera(t):
     t = np.asarray(t, float); ph = np.interp(t, T, _ph); y = np.interp(t, T, _y)
     walk = (1 - smooth(t, 7.3, 8.7)); D = np.pi / 180
     lat = np.sin(np.pi * (ph + .1))
-    x = .90 + .022 * lat * walk + .035 * wander(t, 1, .08, .35) - .05 * smooth(t, 8, 10)
+    x = .90 + .030 * lat * walk + .035 * wander(t, 1, .08, .35) - .05 * smooth(t, 8, 10)
     z = 1.47 - .017 * np.cos(2 * np.pi * (ph - .08)) * walk - .006 * impulse(t, 2, 6.5, 11) + .006 * wander(t, 3, .2, .9)
     z = z - .05 * smooth(t, 9, 10.4)
     pitch = -(6.0 + 2 * smooth(t, 4.6, 6) + 5 * smooth(t, 6.2, 8.4) + 13 * smooth(t, 8.9, 10.7))
-    pitch = pitch + .62 * impulse(t, 4, 7.2, 10) * -1 + .28 * np.cos(2 * np.pi * (ph + .1)) * walk + .42 * wander(t, 5, .25, 1.6) + .05 * wander(t, 6, 4, 10)
+    pitch = pitch + .85 * impulse(t, 4, 5.2, 8) * -1 + .28 * np.cos(2 * np.pi * (ph + .1)) * walk + .42 * wander(t, 5, .25, 1.6) + .05 * wander(t, 6, 4, 10)
     yaw = -7.5 * smooth(t, 1.1, 2.3) + 10.5 * smooth(t, 3.4, 5.4) - 2.0 * smooth(t, 6.6, 8.6) - 2.6 * smooth(t, 8.6, 10)
-    yaw = yaw + .38 * lat * walk + .30 * impulse(t, 7, 5.6, 9) + .55 * wander(t, 8, .2, 1.3) + .05 * wander(t, 9, 4, 10)
-    roll = .8 + .42 * np.sin(np.pi * (ph + .3)) * walk + .26 * impulse(t, 10, 6.1, 10) + .45 * wander(t, 11, .15, .8)
+    yaw = yaw + .62 * lat * walk + .50 * impulse(t, 7, 4.3, 7) + .55 * wander(t, 8, .2, 1.3) + .05 * wander(t, 9, 4, 10)
+    roll = .8 + .62 * np.sin(np.pi * (ph + .3)) * walk + .55 * impulse(t, 10, 4.7, 7) + .45 * wander(t, 11, .15, .8)
     # startled flinch, a beat before the step back
     fl = np.where(t > 10.55, np.exp(-np.maximum(t - 10.55, 0) * 5) * np.sin(np.maximum(t - 10.55, 0) * 13), 0)
     return x, y, z, (pitch + 1.6 * fl) * D, (yaw + .8 * fl) * D, (roll + .7 * fl) * D
