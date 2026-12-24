@@ -12,7 +12,7 @@ LINES = [
     ('g3', 'gal', 13.75, 1.50, "What? What happened?"),
     ('g4', 'gal', 16.10, 2.19, "Hey... what happened?|Talk to me!"),
     ('v2', 'vac', 18.90, 1.59, "Please move your feet."),
-    ('g5', 'gal', 23.60, 1.93, "Hello? Say something!"),
+    ('g5', 'gal', 23.80, 1.93, "Hello? Say something!"),
     ('g6', 'gal', 25.85, 1.95, "Wait... I'm on your|door camera."),
     ('g7', 'gal', 28.30, 1.33, "Don't turn around."),
     ('v1b', 'vac', 31.85, 1.51, "Obstacle detected."),

@@ -90,7 +90,7 @@ def render():
     # ---- voices ----
     vb = {k: Z() for k in ('man', 'gal', 'vac')}; act = Z(); far_ = Z()
     for key, who, at, _, _ in M.LINES:
-        x = wavfile.read(os.path.join(VOX, key.replace('v1b', 'v1') + '.wav')); x = x[1].astype(float) / (32768 if x[1].dtype.kind == 'i' else 1); g = {'m1': 0, 'm2': -.5, 'm3': 3.5, 'g1': 0, 'g2': .5, 'g3': 1.5, 'g4': 2.0, 'g5': 1.5, 'g6': 1.5, 'g7': 2.5, 'g8': .5, 'v1': .5, 'v2': 1.5, 'v1b': 2.0, 'v3': 0}[key]; add(far_ if key == 'g8' else vb[who], at, x, db(g)); i = int(at * SR); act[i:i + len(x)] = 1
+        x = wavfile.read(os.path.join(VOX, key.replace('v1b', 'v1') + '.wav')); x = x[1].astype(float) / (32768 if x[1].dtype.kind == 'i' else 1); g = {'m1': 0, 'm2': -.5, 'm3': 3.5, 'g1': 0, 'g2': .5, 'g3': 1.5, 'g4': 2.0, 'g5': 3.0, 'g6': 1.5, 'g7': 2.5, 'g8': .5, 'v1': .5, 'v2': 1.5, 'v1b': 2.0, 'v3': 0}[key]; add(far_ if key == 'g8' else vb[who], at, x, db(g)); i = int(at * SR); act[i:i + len(x)] = 1
     man = vb['man']; B['man'] = np.stack([man, man], 1) * .92 + ears(man, 0, -30) * .10; send += man * .055                                  # right at the microphone
     st = load('static'); hiss = filt(bedcut(st, 2), [500, 4200], 'band'); hiss /= rms(hiss)
     on = Z()
