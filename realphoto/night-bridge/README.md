@@ -1,10 +1,26 @@
 # Night bridge - phone videos made from one real photo, without Blender
 
-`walk/` is the current direction: the camera really walks into the photo and the other man stays a dark, moving shape.
+`lights-out/` is the current direction: "He only moves when the lights go out." Everything in the picture is one real 360-degree photo, falling snow and an outline; the other man is never lit and never seen moving.
+
+`walk/` was the test before it.
 
 The rest of this folder is the first full version ("Good Boy", 34 seconds). It was not finished: in the light of the phone the man looked like a game character and the synthetic voices had no life. Its timing, lead, collar and paw prints are still useful.
 
 The first 15 seconds are one real 360-degree night photo with a switch on every lamp. When the phone light comes on, everything near the phone is a small 3D scene, path-traced with Mitsuba 3 and laid over the same photo.
+
+## Lights out (`lights-out/`)
+
+| file | what it does |
+| --- | --- |
+| `dmotion.py` | when each lamp dies, where he stands after it, the cameraman's steps, hands, zoom, torch and turn |
+| `shape.py` | the outline of the other man |
+| `place2.py` | the photo as a place: soft lamp glow, light that falls off with distance, dark sky |
+| `dark.py` | picture: photo, outline with real shadows on the snow, phone torch, turning round in the full panorama, phone look |
+| `dsound.py` | 3D sound: lamps, his steps, the other one's steps in the dark, a breath behind the right ear |
+
+    cd lights-out && mkdir p2                                   # plate.npz goes into p2/
+    DATA=p2 PANO=night_bridge_8k.png python dark.py picture.mp4 0 600
+    python dsound.py SFX KEMAR.npz sound.wav
 
 ## The walk (`walk/`)
 
