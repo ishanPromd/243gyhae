@@ -15,6 +15,7 @@ The aim is a clip a viewer accepts as phone footage. Three things decide that, i
 | `references/realism.md` | Before writing the scene, and when anything looks CG |
 | `references/pitfalls.md` | Before the first render. Real bugs from past jobs and their fixes |
 | `references/inspector.md` | When running the blind check |
+| `references/story-and-fear.md` | When there is a story, voices, music, a ghost or a scare |
 
 ## Workflow
 
@@ -42,7 +43,7 @@ The aim is a clip a viewer accepts as phone footage. Three things decide that, i
 
 ## Sound
 
-Real recordings beat synthesis. Cut individual footsteps from a long take, use each one once, and align heel strikes to `motion.py`. Put everything through one short room reverb and one phone-mic chain, so it sounds like one device in one place. Leave out music, risers and stings unless asked: they say "edited". Licensed files stay out of the repository.
+Real recordings beat synthesis. Cut individual footsteps from a long take, use each one once, and align heel strikes to `motion.py`. Put everything through one short room reverb and one phone-mic chain, so it sounds like one device in one place. Leave out music, risers and stings unless asked: they say "edited". When they are asked for, drive them from one fear curve (`story-and-fear.md`). Licensed files stay out of the repository.
 
 ## Honesty
 

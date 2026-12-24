@@ -16,6 +16,8 @@
 | OpenCV cannot read EXR | Wheel built without it | Use the `OpenEXR` package |
 | Imported GLB far from its spot | Origin not at the base | Place by bounding box after scaling |
 | Sound host returns 403 | Session network list | Ask the user to allow the exact host, then fetch the link already issued |
+| Post script hangs at the first frame | OpenCV had started threads before the worker processes were forked | `cv2.setNumThreads(0)` before the fork, set it back after |
+| A process vanishes without an error | Out of memory: renders, voice models and previews share it | One heavy job type at a time; pause renders (`kill -STOP` / `-CONT`) while voices are made |
 | Post step takes longer than expected | Fresh noise and big blurs each frame | Reuse a pool of noise fields with random shifts; blur at quarter size |
 
 Edits by script: assert that each replaced string occurs exactly once, and compile the file before a render.
