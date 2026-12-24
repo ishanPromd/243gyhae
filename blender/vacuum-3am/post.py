@@ -48,7 +48,16 @@ def mist(L, Z, t):
             r2_ = (P[..., 0] - lx)**2 + (P[..., 1] - ly)**2 + (P[..., 2] - lz)**2; J += (.36 * I / (r2_ + .06) * np.where(out, .25, 1))[..., None] * np.array(col, 'float32')
         S_ += (tr * (1 - a))[..., None] * J; tr = tr * a; VS[i + 1] = G(S_, .9); VT[i + 1] = G(tr, .9)
     k = (np.clip(Z, 0, FAR) / FAR)**(1 / PW) * n; v, u = np.mgrid[:h0, :w0].astype('float32'); co = [k, (v + .5) / 4 - .5, (u + .5) / 4 - .5]
-    S_ = np.stack([map_coordinates(VS[..., c], co, order=1, mode='nearest') for c in range(3)], -1); return L * G(map_coordinates(VT, co, order=1, mode='nearest'), 1.0)[..., None] + np.maximum(G(S_, 1.0), 0)      # depth is not anti-aliased, the picture is
+    S_ = np.stack([map_coordinates(VS[..., c], co, order=1, mode='nearest') for c in range(3)] + [map_coordinates(VT, co, order=1, mode='nearest')], -1).astype('float32')
+    Hs, px = sweep(t, h0, w0)                                               # depth is one random instant of the shutter; the picture is the whole of it: smear the mist the same way
+    if px > 1.5: S_ = G(S_, min(.6 + .10 * px, 2.2)); S_ = sum(cv2.warpPerspective(S_, m_, (w0, h0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for m_ in Hs) / len(Hs)
+    S_ = G(S_, 1.0); return L * S_[..., 3:] + np.maximum(S_[..., :3], 0)      # depth is not anti-aliased, the picture is
+def sweep(t, h, w, n=11, shutter=.8):
+    """How the picture turns while the shutter is open: homographies from this frame to instants around it, and the longest travel in pixels."""
+    f = 27.5 / 36 * h; C = np.array([[1 / f, 0, -w / 2 / f], [0, -1 / f, h / 2 / f], [0, 0, -1]]); Ci = np.linalg.inv(C); c, s_ = np.cos, np.sin
+    Rz = lambda a: np.array([[c(a), -s_(a), 0], [s_(a), c(a), 0], [0, 0, 1]]); Rx = lambda a: np.array([[1, 0, 0], [0, c(a), -s_(a)], [0, s_(a), c(a)]])
+    def R(q): _, _, _, p, yw, ro = [float(v) for v in M.camera(q)]; return Rz(yw) @ Rx(np.pi / 2 + p) @ Rz(ro)
+    R0 = R(t); Hs = [Ci @ R(t + d).T @ R0 @ C for d in np.linspace(-.5, .5, n) * shutter / 30]; e = np.array([[w / 2, h / 2, 1], [0, 0, 1], [w, h, 1]]).T; a, b = Hs[0] @ e, Hs[-1] @ e; return Hs, float(np.hypot(*(a[:2] / a[2] - b[:2] / b[2])).max())
 # ---- captions: small, inside the Reels / Shorts safe area (x 8-92 %, y 24-32 %), added after the phone look ----
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FONT = os.environ.get('CAP_FONT', '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'); TINT = dict(man=(255, 255, 255), gal=(196, 222, 255), vac=(255, 158, 146))
