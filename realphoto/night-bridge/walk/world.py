@@ -11,9 +11,14 @@ def ground_y(z): return 1.65+81/F*z if z<12.1 else HD+25/F*z
 def cam(p): return np.array([p[0],0,0])+UP*p[1]+FW*p[2]
 def poly(pts,soft=1.0):
     m=np.zeros((PH*2,PW*2),'f4'); cv2.fillPoly(m,[np.round((np.array(pts,float)+[OX,OY])*2).astype(int)],1.,cv2.LINE_AA); return G(cv2.resize(m,(PW,PH),interpolation=cv2.INTER_AREA),soft)
-def hfill(I,x0,x1,y0,y1):
+def hfill(I,x0,x1,y0,y1,dy=0,right=False):
     """put what is beside a thin thing where the thin thing was"""
-    x0,x1,y0,y1=x0+OX,x1+OX,y0+OY,y1+OY; w=x1-x0; a=np.linspace(0,1,w,dtype='f4')[None,:,None]; I[y0:y1,x0:x1]=(1-a)*I[y0:y1,x0-w-3:x1-w-3]+a*I[y0:y1,x0+w+3:x1+w+3]
+    x0,x1,y0,y1=x0+OX,x1+OX,y0+OY,y1+OY; w=x1-x0; a=np.linspace(0,1,w,dtype='f4')[None,:,None]; l=I[y0-dy:y1-dy,x0-w-3:x1-w-3].copy(); q=I[y0+dy:y1+dy,x0+w+3:x1+w+3].copy(); I[y0:y1,x0:x1]=q if right else (1-a)*l+a*q
+def mfill(I,x0,x1,y0,y1,slope=0.):
+    """the same for snow: mirrored at both edges, so no line shows"""
+    x0,x1,y0,y1=x0+OX,x1+OX,y0+OY,y1+OY; w=x1-x0; C=I[y0-60:y1+60].copy(); Y=np.arange(60,60+y1-y0)
+    for d in range(w):
+        a=d/(w-1); a=a*a*(3-2*a); l=C[(Y-int(round(slope*(2*d+1)))).clip(0,len(C)-1),x0-1-d]; q=C[(Y+int(round(slope*(2*(w-1-d)+1)))).clip(0,len(C)-1),x1+w-1-d]; I[y0:y1,x0+d]=(1-a)*l+a*q
 RF_T=[(1230,668),(1150,633),(1037,607),(950,598),(862,592),(737,583),(630,580)]; RF_B=[(630,599),(737,621),(862,664),(950,703),(1040,738),(1150,785),(1230,815)]
 LF_T=[(480,640),(500,628),(550,582),(578,578)]; LF_B=[(578,603),(559,622),(540,655),(506,732),(480,770)]
 PEDL=[(466,624),(469,611),(484,605),(498,611),(500,624),(500,797),(466,797)]; PEDR=[(1150,610),(1154,603),(1166,598),(1178,604),(1182,612),(1182,790),(1158,786),(1150,778)]
@@ -32,7 +37,7 @@ class Place:
         P=np.load(path); B,Off,W,Gl,GW,gm=[P[k] for k in('B','Off','W','Gl','GW','gm')]; y,x=np.mgrid[:PH,:PW].astype('f4'); x-=OX; y-=OY
         dim=(1-.62*np.clip((y-860)/800,0,1)**.8)[...,None]; dim=1+(dim-1)*gm[...,None]; B=B*dim; Off=Off*dim
         fence=[poly(RF_T+RF_B),poly(LF_T+LF_B)]; surf=np.clip(gm,0,1)
-        lamps=np.clip(poly([(477,315),(489,315),(489,612),(477,612)],.8)+poly(PEDL)+poly([(1161,335),(1173,335),(1173,606),(1161,606)],.8)+poly(PEDR)+poly([(1149,314),(1188,314),(1188,346),(1149,346)],.8)+lamp_shape(),0,1); boll=np.clip(sum(poly(b,.9) for b in BOL),0,1)
+        heap=[(496,754),(512,747),(540,745),(566,750),(586,764),(596,784),(600,803),(496,803)]; pile=np.clip(G(poly([(462,742),(600,738),(612,806),(462,806)],1.),3.),0,1); lamps=np.clip(poly(heap,3.)+poly([(477,315),(489,315),(489,612),(477,612)],.8)+poly(PEDL)+poly([(1161,335),(1173,335),(1173,606),(1161,606)],.8)+poly(PEDR)+poly([(1149,314),(1188,314),(1188,346),(1149,346)],.8)+lamp_shape(),0,1); boll=np.clip(sum(poly(b,.9) for b in BOL),0,1)
         cover=np.clip(surf+fence[0]+fence[1],0,1)>.3; cover[:OY+560]=False; edge=np.where(cover.any(0),cover.argmax(0),PH-1); edge=np.round(G(edge.astype('f4')[None],1.)[0]).astype(int)-3
         halo=np.zeros((PH,PW),'f4')
         for lx,ly,rr in ((483,280,200.),(1172,272,200.)): halo=np.maximum(halo,np.clip((1-np.hypot(x-lx,y-ly)/rr)*4,0,1)*(1 if lx<900 else np.clip((1240-x)/40,0,1)))
@@ -46,8 +51,9 @@ class Place:
             bg[z0:z1]=bg[z0:z1]*(1-halo[z0:z1])+a_/b_*halo[z0:z1]
             yy=np.arange(PH)[:,None]; e=edge[None]; src=np.where(yy>e,np.maximum(2*e-yy,e-90-(yy-e)//9),yy).clip(0,PH-1); bg=np.take_along_axis(bg,src[...,None].astype(int),0)
             hfill(bg,460,504,600,800); hfill(bg,1146,1186,596,800); sf=I.copy()
-            for r in ((664,693,686,826),(831,870,686,826),(996,1048,686,826),(460,506,735,800),(1146,1186,735,800)): hfill(sf,*r)
-            fi=I.copy(); hfill(fi,994,1050,680,800); hfill(fi,834,868,686,800); pm=lambda im,m: np.dstack([im*m[...,None],m]).astype('f4')
+            for r in ((662,695,686,828),(829,872,686,828),(994,1050,686,828,.39),(1146,1186,735,800)): mfill(sf,*r)
+            soft=sf.copy(); hfill(soft,470,600,738,802,0,True); pm_=pile[...,None]; sf=sf*(1-pm_)+soft*pm_
+            fi=I.copy(); hfill(fi,994,1050,680,800,23); pm=lambda im,m: np.dstack([im*m[...,None],m]).astype('f4')
             s.basis.append(dict(bg=bg,ground=pm(sf,surf*near),deck=pm(sf,deck),fr=pm(fi,fence[0]),fl=s.left_fence(I,fi,fence[1]),lamp=pm(I,lamps),boll=pm(I,boll)))
         sh=np.clip(G(lamp_shape()+poly([(476,300),(490,300),(490,620),(476,620)])+poly([(1159,300),(1175,300),(1175,620),(1159,620)]),2.)*2.5,0,1)[...,None]; nl=(np.clip((560-y)/20,0,1)*np.clip(np.maximum(1-np.hypot(x-483,y-280)/230,1-np.hypot(x-1172,y-272)/230)*6,0,1))[...,None]*(1-sh); Gs=G(Gl,7.); Gl=Gl*(1-nl)+Gs*nl; s.glare=[(Gl*GW[k][...,None]).astype('f4') for k in range(4)]; s.gz=(12.1,24.3,36.,62.); s.W=s.depth(); s.ratio=None; s.key=None
     def left_fence(s,I,fi,mask,pz=90):

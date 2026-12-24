@@ -9,7 +9,7 @@ def foot_light(x,z,k):
     p=Kp@np.array([x,ground_y(z),z]); u,v=int(p[0]/p[2]),int(p[1]/p[2]); l='ground' if z<12.1 else 'deck'; b=PL.BOX[l]; u-=b[0]+OX; v-=b[2]+OY; a=PL.basis[k][l][max(0,v-2):v+3,max(0,u-8):u+9].astype('f4'); return a[...,:3].mean((0,1))/max(a[...,3].mean() if k==0 else PL.basis[0][l][max(0,v-2):v+3,max(0,u-8):u+9,3].astype('f4').mean(),.05)
 def someone(n,t,st):
     p=f'{D}/man/{n:04d}.npz'
-    if M.man(t) is None or t<M.LEFT+.16 or not os.path.exists(p): return None
+    if M.man(t) is None or t<M.LEFT+.16 or M.BACK-.1<t<M.BACK or not os.path.exists(p): return None
     d=np.load(p); z=float(d['z']); C=C_(t); ray=RT(t)@np.linalg.inv(Km(f0*M.zoom(t)))@np.array([*d['foot'],1.]); x=C[0]+ray[0]/ray[2]*(z-C[2]); amb=foot_light(x,z,0); Ls=amb.copy(); num=np.zeros(d['a'].shape+(3,),'f4')+amb; man=np.zeros_like(num)+amb*.10
     for k in range(3):
         if st[k]>0 and f'm{k}' in d.files: L=foot_light(x,z,k+1)*st[k]; Ls=Ls+L; num+=L*d[f's{k}'].astype('f4')[...,None]; man+=d[f'm{k}']*(L.mean()/max(float(d[f'n{k}']),1e-9))

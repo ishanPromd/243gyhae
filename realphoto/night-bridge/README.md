@@ -10,6 +10,7 @@ The first 15 seconds are one real 360-degree night photo with a switch on every 
 
 | file | what it does |
 | --- | --- |
+| `walk_test.mp4` | the 12 second test: picture and real recorded sounds, no voices yet (1080x1920, 30 fps, sound mixed for headphones) |
 | `wmotion.py` | steps of the cameraman, phone shake, zoom, lamps, where the other man is |
 | `world.py` | cuts the photo into ground, bridge deck, fences, lamps, bollards, trees and sky, gives each its real distance, fills what was hidden behind them, and shows it from any place within about 6 m |
 | `walker.py`, `world_geo.py` | the other man walking (joint angles of normal human gait, feet that do not slide), lit only by the lamps (Mitsuba) |
