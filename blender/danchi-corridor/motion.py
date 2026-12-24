@@ -13,6 +13,11 @@ def smooth(t, a, b):
     x = np.clip((np.asarray(t, float) - a) / (b - a), 0, 1)
     return x * x * x * (x * (6 * x - 15) + 10)
 
+def settle(t, t0, f=1.05, z=.52):
+    """A hand moving to a new aim: starts late, overshoots, corrects."""
+    d = np.maximum(np.asarray(t, float) - t0, 0); w = 6.283 * f; wd = w * np.sqrt(1 - z * z)
+    return 1 - np.exp(-z * w * d) * (np.cos(wd * d) + z * w / wd * np.sin(wd * d))
+
 def wander(t, seed, f0, f1, n=14):
     r = np.random.default_rng(seed); t = np.asarray(t, float)
     f = np.exp(r.uniform(np.log(f0), np.log(f1), n)); p = r.uniform(0, 6.283, n); a = (f0 / f) ** .7
@@ -41,11 +46,11 @@ def camera(t):
     x = .90 + .030 * lat * walk + .035 * wander(t, 1, .08, .35) - .05 * smooth(t, 8, 10)
     z = 1.47 - .017 * np.cos(2 * np.pi * (ph - .08)) * walk - .006 * impulse(t, 2, 6.5, 11) + .006 * wander(t, 3, .2, .9)
     z = z - .05 * smooth(t, 9, 10.4)
-    pitch = -(6.0 + 2 * smooth(t, 4.6, 6) + 5 * smooth(t, 6.2, 8.4) + 13 * smooth(t, 8.9, 10.7))
-    pitch = pitch + .85 * impulse(t, 4, 5.2, 8) * -1 + .28 * np.cos(2 * np.pi * (ph + .1)) * walk + .42 * wander(t, 5, .25, 1.6) + .05 * wander(t, 6, 4, 10)
-    yaw = -7.5 * smooth(t, 1.1, 2.3) + 10.5 * smooth(t, 3.4, 5.4) - 2.0 * smooth(t, 6.6, 8.6) - 2.6 * smooth(t, 8.6, 10)
-    yaw = yaw + .62 * lat * walk + .50 * impulse(t, 7, 4.3, 7) + .55 * wander(t, 8, .2, 1.3) + .05 * wander(t, 9, 4, 10)
-    roll = .8 + .62 * np.sin(np.pi * (ph + .3)) * walk + .55 * impulse(t, 10, 4.7, 7) + .45 * wander(t, 11, .15, .8)
+    pitch = -(6.0 + 2 * smooth(t, 4.6, 6) + 3 * smooth(t, 5.9, 7.3) + 5.5 * settle(t, 7.55, .9) + 4 * settle(t, 9.05, 1.2) + 5.5 * settle(t, 10.15, .85))
+    pitch = pitch + .85 * impulse(t, 4, 5.2, 8) * -1 + .28 * np.cos(2 * np.pi * (ph + .1)) * walk + .55 * wander(t, 5, .25, 2.2) + .075 * wander(t, 6, 5, 11)
+    yaw = -7.5 * smooth(t, 1.1, 2.3) + 10.5 * smooth(t, 3.4, 5.4) - 3.2 * settle(t, 7.2, .8) - 2.4 * settle(t, 9.3, 1.1) + 1.0 * settle(t, 10.6, 1.0)
+    yaw = yaw + .62 * lat * walk + .50 * impulse(t, 7, 4.3, 7) + .72 * wander(t, 8, .2, 1.9) + .075 * wander(t, 9, 5, 11)
+    roll = .8 + .62 * np.sin(np.pi * (ph + .3)) * walk + .55 * impulse(t, 10, 4.7, 7) + .6 * wander(t, 11, .15, 1.3)
     # startled flinch, a beat before the step back
     fl = np.where(t > 10.55, np.exp(-np.maximum(t - 10.55, 0) * 5) * np.sin(np.maximum(t - 10.55, 0) * 13), 0)
     return x, y, z, (pitch + 1.6 * fl) * D, (yaw + .8 * fl) * D, (roll + .7 * fl) * D
@@ -53,10 +58,12 @@ def camera(t):
 def robot(t):
     """x, y, heading (rad, 0 = +x across the corridor), pitch, distance driven"""
     t = np.asarray(t, float)
-    x = -.62 + 1.80 * np.clip((t - 4.45) / 3.95, 0, 1) + 0
-    x = x - .05 * smooth(t, WALL_BUMP + .12, WALL_BUMP + .5)          # backs off
-    h = -np.pi / 2 * 1.06 * smooth(t, WALL_BUMP + .55, WALL_BUMP + 1.35)
-    d = .55 * np.maximum(t - (WALL_BUMP + 1.5), 0)
-    y = 11.66 + .012 * np.sin(t * 2.1) + d * np.sin(h); x = x + d * np.cos(h)
+    # noses out, catches on the door sill, shoves over it, wanders across
+    k = np.array([[4.0, -.60], [5.15, -.215], [5.35, -.20], [5.50, -.225], [5.72, -.205], [5.95, -.235], [6.25, -.13], [7.10, .22], [7.35, .27], [WALL_BUMP, 1.18]])
+    x = np.interp(t, k[:, 0], k[:, 1]); x = sum(np.interp(t + q, k[:, 0], k[:, 1]) for q in np.linspace(-.05, .05, 9)) / 9
+    x = x - .05 * smooth(t, WALL_BUMP + .12, WALL_BUMP + .42)
+    h = .10 * np.sin((np.clip(t, 5.1, 6.3) - 5.1) * 9) * np.exp(-((t - 5.7) / .45) ** 2) + .07 * np.clip((t - 7.1) * 4, 0, 1) - .07 * smooth(t, WALL_BUMP - .5, WALL_BUMP)
+    g = t - WALL_BUMP; h = h - np.pi / 2 * (.42 * smooth(g, .5, .85) + .72 * smooth(g, 1.02, 1.5) - .10 * smooth(g, 1.9, 2.15) + .07 * smooth(g, 2.6, 2.8))
+    d = .47 * np.maximum(g - 1.55, 0); y = 11.62 + .07 * smooth(t, 7.1, WALL_BUMP) + .006 * np.sin(t * 5.1); y = y - d; x = x - .10 * np.sin(np.minimum(d, 1.2) * 1.5)
     sill = -.035 * np.exp(-((x + .20) / .05) ** 2) + .05 * np.exp(-((x - .06) / .05) ** 2)
-    return x, y, h, np.where(t < 8, sill, 0)
+    return x, y, h, np.where(t < 8, sill, 0) + .004 * np.sin(t * 31) * (t > 5)

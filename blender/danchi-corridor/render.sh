@@ -1,7 +1,9 @@
 #!/bin/sh
-# usage: render.sh WORKDIR   (python with bpy, opencv-python-headless, scipy, pillow, OpenEXR; JP_FONT = any Japanese .ttf)
-# Resumable: finished frames are skipped.
+# usage: PH_DIR=scans SFX_DIR=sounds [PROPS_DIR=props] JP_FONT=font.ttf render.sh WORKDIR
+# python needs: bpy, opencv-python-headless, scipy, pillow, OpenEXR.  Resumable: finished frames are skipped.
+# PH_DIR   Poly Haven 1k scans (CC0): <name>_diff_1k.jpg / _rough_1k.jpg / _disp_1k.png
+# SFX_DIR  licensed library recordings, see audio_real.py for names. Without it the synthesised audio.py is used.
 set -e; D=$(cd "$(dirname "$0")" && pwd); W=$1; PY=${PY:-python3}
-$PY "$D/scene.py" "$W/frames" 0 360 --w 540 --spp 12
-$PY "$D/audio.py" "$W/audio.wav"
+$PY "$D/scene.py" "$W/frames" 0 360 --w ${WIDTH:-540} --spp ${SPP:-12}
+if [ -n "$SFX_DIR" ]; then $PY "$D/audio_real.py" "$SFX_DIR" "$W/audio.wav"; else $PY "$D/audio.py" "$W/audio.wav"; fi
 $PY "$D/post.py" "$W/frames" "$W/danchi_corridor.mp4" --audio "$W/audio.wav"

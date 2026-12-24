@@ -8,7 +8,7 @@ import motion as M
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('a', type=int); ap.add_argument('b', type=int)
 ap.add_argument('--step', type=int, default=1); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=40)
 ap.add_argument('--frames', help='comma list, overrides range'); ap.add_argument('--nolt', action='store_true'); ap.add_argument('--font', default=os.environ.get('JP_FONT', 'biz.ttf')); A = ap.parse_args()
-TEX = os.path.join(A.out, 'tex'); os.makedirs(TEX, exist_ok=True); R = random.Random(7); NR = np.random.default_rng(7)
+FULL = bool(os.environ.get('FULL')); PH = os.environ['PH_DIR']; TEX = os.path.join(A.out, 'tex'); os.makedirs(TEX, exist_ok=True); R = random.Random(7); NR = np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; COL = S.collection
 UNIT, NU, W, H = 6.4, 5, 1.62, 2.52
 DOOR = (4.90, 5.75); WIN = (2.35, 3.95); PS = (4.02, 4.72); L0, L1 = -4.2, 32.0
@@ -51,6 +51,28 @@ class G:
         mp.inputs['Scale'].default_value = (k * st[0], k * st[1], 1); mp.inputs['Location'].default_value = (scale * .377 % 1, scale * .713 % 1, 0)
         if st == (1, 1): mp.inputs['Rotation'].default_value = (0, 0, (scale * 1.37) % 6.28)
         x = s.n('TexImage'); x.image = img(im or NOISE); s.l(mp.outputs[0], x.inputs[0]); return x.outputs[0]
+    def scan(s, name, size, k=1.5, kind='diff'):
+        """Photo-scanned surface (Poly Haven, CC0). Two rotated copies cross-faded so the tile never repeats visibly.
+        diff -> brightness ratio around 1 (contrast k); rough / disp -> raw value."""
+        ext = 'disp_1k.png' if kind == 'disp' else f'{kind}_1k.jpg'; p = os.path.join(PH, f'{name}_{ext}'); q = f'{TEX}/{name}_{kind}_g.png'
+        if not os.path.exists(q):
+            a = np.asarray(Image.open(p)).astype(float); a = a[..., :3].mean(-1) if a.ndim == 3 else a; a /= 65535 if a.max() > 255 else 255
+            if kind == 'diff': a = (a / a.mean()) ** 1 * .5
+            Image.fromarray((a.clip(0, 1) * 65535).astype('uint16')).save(q)
+        out = []
+        for rot, off, sc in ((0., (0, 0), 1.), (1.9, (.37, .61), .83)):
+            mp = s.n('Mapping'); s.l(s.plane(), mp.inputs[0]); mp.inputs['Scale'].default_value = (1 / (size * sc),) * 3; mp.inputs['Rotation'].default_value = (0, 0, rot if s.flat else 0); mp.inputs['Location'].default_value = (*off, 0)
+            x = s.n('TexImage'); x.image = img(q); s.l(mp.outputs[0], x.inputs[0]); out.append(x.outputs[0])
+        v = s.mixf(s.ramp(s.noise(1.3), .42, .58), *out)
+        return s.math('POWER', s.math('MULTIPLY', v, 2.), k) if kind == 'diff' else v
+    def cheap(s, col):
+        """Camera sees the full scan; light bounces see a flat colour (Cycles skips the unused branch)."""
+        if FULL: return s.m
+        lp = s.n('LightPath'); d = s.n('BsdfDiffuse'); d.inputs[0].default_value = c4(*col); x = s.n('MixShader'); s.l(lp.outputs[0], x.inputs[0]); s.l(d.outputs[0], x.inputs[1]); s.l(s.b.outputs[0], x.inputs[2]); s.l(x.outputs[0], s.o.inputs[0]); return s.m
+    def mixf(s, f, a, b):
+        x = s.n('Mix', data_type='FLOAT'); s.put(x.inputs[0], f); s.put(x.inputs[2], a); s.put(x.inputs[3], b); return x.outputs[0]
+    def tint(s, col, k):
+        x = s.n('VectorMath', operation='SCALE'); s.put(x.inputs[0], col); s.put(x.inputs[3], k); return x.outputs[0]
     def ramp(s, v, a, b, c=0., d=1.):
         x = s.n('MapRange'); x.interpolation_type = 'SMOOTHSTEP'; s.l(v, x.inputs[0])
         for i, q in enumerate((a, b, c, d)): x.inputs[i + 1].default_value = q
@@ -76,7 +98,7 @@ def simple(name, col, rough=.5, metal=0., emit=None, es=0., var=.03, spec=.5):
     if True: g.m.cycles.emission_sampling = 'NONE'
     return g.m
 
-def painted(name, col, dirt, grain=170, depth=.0016, streak=.5, low=.35, flat=False, tap=(1.5, 3.4)):
+def painted(name, col, dirt, grain=170, depth=.0016, streak=.5, low=.35, flat=False, tap=(1.5, 3.4), sc=('white_stucco_02', 1.7, 2.2), sc2=('plastered_wall_04', 2.6, 1.8)):
     """Sprayed exterior paint: blotches, water streaks, grime near the floor, stucco grain."""
     g = G(name, flat); p = g.xyz()
     blot = g.ramp(g.noise(1.1, 6, .62), .36, .70); st = g.ramp(g.noise(5.5, 5, .6, (1, 1, .07)), .50, .74)
@@ -84,8 +106,8 @@ def painted(name, col, dirt, grain=170, depth=.0016, streak=.5, low=.35, flat=Fa
     fine = g.ramp(g.noise(38, 4, .7), .60, .78)
     d = g.math('ADD', g.math('MULTIPLY', blot, .22), g.math('MULTIPLY', g.math('MULTIPLY', st, top), streak))
     d = g.math('ADD', d, g.math('MULTIPLY', foot, low)); d = g.math('MINIMUM', g.math('ADD', d, g.math('MULTIPLY', fine, .10)), .92)
-    g.set(Base_Color=g.mix(d, c4(*col), c4(*dirt)), Roughness=.78, Specular_IOR_Level=.3)
-    h = g.math('ADD', g.noise(grain, 3, .6), g.math('MULTIPLY', g.noise(3.0, 3), 2.2)); g.bump(h, depth); return g.m
+    k = g.math('MULTIPLY', g.scan(*sc), g.scan(*sc2)); g.set(Base_Color=g.tint(g.mix(d, c4(*col), c4(*dirt)), k), Roughness=g.math('ADD', g.math('MULTIPLY', g.scan(sc[0], sc[1], 1, 'rough'), .5), .35), Specular_IOR_Level=.3)
+    h = g.math('ADD', g.math('MULTIPLY', g.scan(sc[0], sc[1] * .6, 1, 'disp'), 3.2), g.math('ADD', g.math('MULTIPLY', g.noise(grain), .5), g.math('MULTIPLY', g.noise(3.0, 3), 1.6))); g.bump(h, depth); return g.cheap([.86 * a + .14 * b for a, b in zip(col, dirt)])
 
 def floor_mat():
     g = G('floor', True); p = g.xyz()
@@ -97,11 +119,11 @@ def floor_mat():
     # welded seams of the vinyl sheet every 1.82 m
     fr = g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.math('DIVIDE', p[1], 1.82)), .5)); seam = g.ramp(fr, .4965, .4985)
     d = g.math('MINIMUM', g.math('ADD', d, g.math('MULTIPLY', seam, .55)), .95)
-    g.set(Base_Color=g.mix(d, c4(.225, .245, .25), c4(.062, .064, .064)), Specular_IOR_Level=.42)
-    g.set(Roughness=g.math('ADD', g.ramp(g.noise(3.1, 6, .66, (1, .2, 1)), .33, .68, .27, .36), g.math('MULTIPLY', path, .18)))
+    k = g.math('MULTIPLY', g.scan('concrete_floor_worn_001', 1.5, 4.5), g.scan('garage_floor', 2.2, .8)); g.set(Base_Color=g.tint(g.mix(d, c4(.225, .24, .243), c4(.062, .064, .064)), k), Specular_IOR_Level=.42)
+    g.set(Roughness=g.math('ADD', g.math('ADD', g.ramp(g.noise(3.1, 6, .66, (1, .2, 1)), .33, .68, .20, .27), g.math('MULTIPLY', g.scan('garage_floor', 2.2, 1, 'rough'), .13)), g.math('MULTIPLY', path, .16)))
     # embossed non-slip texture
-    h = g.math('ADD', g.noise(95, im=DOTS), g.math('ADD', g.math('MULTIPLY', g.noise(1.4, 4), .12), g.math('MULTIPLY', seam, -1.5)))
-    g.bump(h, .0005); return g.m
+    h = g.math('ADD', g.math('ADD', g.math('MULTIPLY', g.noise(95, im=DOTS), .45), g.math('MULTIPLY', g.scan('concrete_floor_worn_001', 1.5, 1, 'disp'), 1.8)), g.math('ADD', g.math('MULTIPLY', g.noise(1.4, 4), .12), g.math('MULTIPLY', seam, -1.5)))
+    g.bump(h, .0005); return g.cheap((.165, .176, .178))
 
 def tex_mat(name, img, rough=.5, emit=0., metal=0.):
     g = G(name); i = g.n('TexImage'); i.image = bpy.data.images.load(os.path.abspath(img)); i.extension = 'EXTEND'
@@ -111,17 +133,21 @@ def tex_mat(name, img, rough=.5, emit=0., metal=0.):
     return g.m
 
 mW = painted('wall', (.57, .575, .565), (.165, .165, .16)); mC = painted('ceil', (.61, .615, .605), (.25, .25, .245), 120, .0022, .0, 0, True)
-mP = painted('parapet', (.47, .475, .465), (.105, .105, .10), 150, .0018, 1.0, .5, tap=(.75, 2.0)); mSl = painted('gutter', (.20, .21, .21), (.05, .055, .05), 90, .002, .2, .2, True)
+mP = painted('parapet', (.47, .475, .465), (.105, .105, .10), 150, .0018, 1.0, .5, tap=(.75, 2.0), sc2=('concrete_wall_006', 2.3, .75)); mSl = painted('gutter', (.20, .21, .21), (.05, .055, .05), 90, .002, .2, .2, True)
 mF = floor_mat(); mSkirt = painted('skirt', (.135, .14, .14), (.045, .045, .042), 110, .002, .3, .6)
 def door_mat():
     g = G('door'); p = g.xyz(); sc = g.ramp(g.noise(9, 6, .7, (1, 1, .35)), .58, .72); foot = g.ramp(p[2], .0, .45, 1, 0)
     d = g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', sc, g.math('ADD', g.math('MULTIPLY', foot, .7), .12)), g.math('MULTIPLY', g.ramp(g.noise(1.6, 5), .4, .7), .2)), .9)
-    g.set(Base_Color=g.mix(d, c4(.055, .185, .205), c4(.045, .068, .072)), Roughness=g.ramp(g.noise(5, 5), .3, .7, .30, .46)); g.bump(g.noise(60, 2), .0004); return g.m
-mD = door_mat(); mFr = simple('frame', (.10, .20, .21), .42); mPS = simple('ps', (.40, .43, .43), .45, var=.05)
+    g.set(Base_Color=g.tint(g.mix(d, c4(.060, .165, .18), c4(.045, .064, .066)), g.scan('green_metal_rust', 1.1, 1.5)), Roughness=g.ramp(g.noise(5, 5), .3, .7, .30, .46)); g.bump(g.scan('green_metal_rust', 1.1, 1, 'disp'), .0012); return g.cheap((.058, .15, .163))
+
+def steel(n, col, k, rough=.42):
+    g = G(n); p = g.xyz(); low = g.math('MULTIPLY', g.ramp(p[2], .02, .22, .55, 0), g.ramp(g.noise(12), .42, .62)); rust = g.ramp(g.noise(31), .70, .76)
+    g.set(Base_Color=g.tint(g.mix(g.math('MULTIPLY', rust, .55), g.mix(low, c4(*col), c4(.09, .085, .08)), c4(.13, .06, .035)), g.scan('green_metal_rust', 1.2, k)), Roughness=g.ramp(g.scan('green_metal_rust', 1.2, 1, 'rough'), .2, .8, rough - .1, rough + .16)); g.bump(g.scan('green_metal_rust', 1.2, 1, 'disp'), .001); return g.cheap(col)
+mD = door_mat(); mFr = steel('frame', (.095, .185, .19), 1.4); mPS = steel('ps', (.38, .405, .40), .9)
 mAl = simple('alu', (.52, .54, .56), .38, .85); mSt = simple('steel', (.50, .51, .51), .46, 1., var=0);
 def inner_door():
     g = G('innerdoor'); p = g.xyz(); sc = g.math('MULTIPLY', g.ramp(g.noise(13, 5, .7, (.16, 1, 1.5)), .66, .70), g.ramp(p[2], .06, .30, .20, 0)); hand = g.math('MULTIPLY', g.ramp(g.math('ABSOLUTE', g.math('SUBTRACT', p[2], 1.0)), .05, .30, .30, 0), g.ramp(p[0], .45, .78))
-    return g.set(Base_Color=g.mix(g.math('ADD', sc, hand), c4(.40, .415, .41), c4(.12, .11, .10)), Roughness=.42)
+    return g.set(Base_Color=g.tint(g.mix(g.math('ADD', sc, hand), c4(.39, .40, .385), c4(.12, .11, .10)), g.scan('green_metal_rust', .9, .9)), Roughness=g.ramp(g.scan('green_metal_rust', .9, 1, 'rough'), .2, .8, .32, .55))
 mInD = inner_door(); 
 def paper(fn, w, h, bg, head, title, rows):
     r = random.Random(fn); im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); d.rectangle((0, 0, w, h * .17), fill=head); d.text((w / 2, h * .085), title, font=font(int(h * .11)), fill=(235, 235, 232), anchor='mm')
@@ -144,7 +170,7 @@ def light(kind, loc, col, watts, size):
     else: l.shadow_soft_size = size
     return o
 mLampR = simple('lampred', (.3, .01, .01), .3, emit=(1, .035, .02), es=3.2); mLed = simple('led', (.1, .1, .1), .3, emit=(.15, 1, .35), es=6); mLedB = simple('ledb', (.1, .1, .1), .3, emit=(.35, .75, 1), es=.7)
-mIn = simple('inwall', (.50, .49, .48), .7); mInF = simple('infloor', (.20, .17, .15), .4); mTata = simple('tataki', (.17, .17, .18), .6, var=.05)
+mIn = painted('inwall', (.52, .50, .475), (.30, .28, .26), 240, .0006, .1, .15); mInF = simple('infloor', (.20, .17, .15), .4); mTata = simple('tataki', (.17, .17, .18), .6, var=.05)
 mVac = G('vac').set(Base_Color=c4(.47, .475, .47), Roughness=.33); mVacD = G('vacd').set(Base_Color=c4(.022, .024, .027), Roughness=.10); mCloth = simple('mat', (.050, .052, .056), .97, var=.5); mUmb = simple('umb', (.02, .035, .10), .45, var=.3)
 g = G('blk'); mNight = g.set(Base_Color=c4(.02, .021, .024), Roughness=1.)
 
@@ -349,8 +375,19 @@ for q in ((oy + .60, -.42), (oy + .70, -.44)): ball((q[1], q[0], .035), .04, mBk
 ball((-.9, b - .17, 1.0), .055, mUmb, (1, 1, 1.5))
 
 light('AREA', (-.75, oy + .42, 2.24), (1, .87, .76), 9, .20)
+yb = b - .004
+box(-.62, -.55, yb - .004, yb + .01, 1.12, 1.24, mPl, .003); box(-.60, -.57, yb - .008, yb, 1.15, 1.21, mPl, .002)                          # light switch
+box(-3.6, -.19, yb - .010, yb + .01, 0, .07, mInF, .002)
+for hx, m_, wd_ in ((-.34, simple('coat2', (.022, .026, .036), .95, var=.35), .13), (-.50, simple('coat', (.075, .072, .066), .95, var=.35), .15)):                                       # coats on hooks
+    V, F = [], []
+    for i in range(16):
+        t_ = i / 15
+        for j in range(25):
+            q = j / 24 * 2 - 1; ww = wd_ * (.25 + .75 * min(1, t_ * 4) ** .5) * (1 + .12 * t_); V.append((hx + q * ww, yb - .015 - (1 - q * q) * .085 * min(1, t_ * 5) - .014 * math.sin(q * 11 + t_ * 2 + hx * 9) * t_, 1.72 - t_ * .82 - .05 * q * q * (t_ < .3)))
+    F = [(i * 25 + j, i * 25 + j + 1, (i + 1) * 25 + j + 1, (i + 1) * 25 + j) for i in range(15) for j in range(24)]
+    me = bpy.data.meshes.new('coat'); me.from_pydata(V, [], F); me.update(); obj('coat', me, m_, smooth=True); cyl((hx, yb, 1.73), (hx, yb - .05, 1.74), .006, mSt, 10)
 # fire bell set + extinguisher + notice
-fy = 6.95
+fy = 6.95; oyb = 0
 box(0, .055, fy, fy + .30, 1.18, 1.98, mRed, .008); cyl((.055, fy + .15, 1.83), (.085, fy + .15, 1.83), .036, mSt, 24); ball((.085, fy + .15, 1.83), .032, mLampR, (.8, 1, 1)); light('POINT', (.15, fy + .15, 1.83), (1, .05, .03), .035, .03); cyl((.055, fy + .15, 1.62), (.088, fy + .15, 1.62), .085, mRed, 32, bevel=.012); cyl((.055, fy + .15, 1.36), (.066, fy + .15, 1.36), .045, mPl, 28); cyl((.066, fy + .15, 1.36), (.069, fy + .15, 1.36), .022, mRed, 24)
 ey = 7.45; box(0, .20, ey, ey + .26, .02, .06, mBk, .004); cyl((.11, ey + .13, .06), (.11, ey + .13, .42), .066, mRed, 28, bevel=.012); ball((.11, ey + .13, .42), .064, mRed, (1, 1, .55)); cyl((.11, ey + .13, .44), (.11, ey + .13, .50), .018, mSt); box(.05, .19, ey + .12, ey + .14, .50, .512, mBk, .003); box(.06, .18, ey + .12, ey + .14, .525, .535, mBk, .003)
 curve([(.13, ey + .13, .48), (.20, ey + .15, .47), (.205, ey + .17, .35), (.19, ey + .17, .18)], .008, mBk); wallquad(.178, ey + .095, ey + .165, .2, .32, mPl)
@@ -397,7 +434,7 @@ for i in range(230):
     for j in range(5): b = a + j * 1.2566; q = s * (1.6 if j == 0 else R.uniform(.5, .9)); V.append((min(W - .003, x + q * math.cos(b)), y + q * math.sin(b), z + R.uniform(0, s * .5)))
     F.append(tuple(range(k, k + 5)))
 me = bpy.data.meshes.new('litter'); me.from_pydata(V, [], F); me.update(); obj('litter', me, mDry)
-for y in (3.1, 9.5, 15.9, 22.3): cyl((W - .085, y, -.022), (W - .085, y, -.016), .045, mSt, 24)
+for y in (3.1, 9.5, 15.9, 22.3): cyl((W - .085, y, -.022), (W - .085, y, -.016), .045, steel('drain' + str(int(y)), (.16, .16, .155), 1.6, .6), 24)
 
 # outside: opposite blocks, dark ground, a few street lamps
 block('fA', 9, 8, 3, (7, 66), (1, .30), -14.5); block('fB', 12, 6, 5, (-8, 128), (1, .06), -13)
