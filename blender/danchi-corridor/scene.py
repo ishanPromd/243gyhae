@@ -8,7 +8,7 @@ import motion as M
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('a', type=int); ap.add_argument('b', type=int)
 ap.add_argument('--step', type=int, default=1); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=40)
 ap.add_argument('--frames', help='comma list, overrides range'); ap.add_argument('--nolt', action='store_true'); ap.add_argument('--font', default=os.environ.get('JP_FONT', 'biz.ttf')); A = ap.parse_args()
-FULL = bool(os.environ.get('FULL')); PH = os.environ['PH_DIR']; TEX = os.path.join(A.out, 'tex'); os.makedirs(TEX, exist_ok=True); R = random.Random(7); NR = np.random.default_rng(7)
+PROPS = os.environ.get('PROPS_DIR'); FULL = bool(os.environ.get('FULL')); PH = os.environ['PH_DIR']; TEX = os.path.join(A.out, 'tex'); os.makedirs(TEX, exist_ok=True); R = random.Random(7); NR = np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; COL = S.collection
 UNIT, NU, W, H = 6.4, 5, 1.62, 2.52
 DOOR = (4.90, 5.75); WIN = (2.35, 3.95); PS = (4.02, 4.72); L0, L1 = -4.2, 32.0
@@ -171,7 +171,13 @@ def light(kind, loc, col, watts, size):
     return o
 mLampR = simple('lampred', (.3, .01, .01), .3, emit=(1, .035, .02), es=3.2); mLed = simple('led', (.1, .1, .1), .3, emit=(.15, 1, .35), es=6); mLedB = simple('ledb', (.1, .1, .1), .3, emit=(.35, .75, 1), es=.7)
 mIn = painted('inwall', (.52, .50, .475), (.30, .28, .26), 240, .0006, .1, .15); mInF = simple('infloor', (.20, .17, .15), .4); mTata = simple('tataki', (.17, .17, .18), .6, var=.05)
-mVac = G('vac').set(Base_Color=c4(.47, .475, .47), Roughness=.33); mVacD = G('vacd').set(Base_Color=c4(.022, .024, .027), Roughness=.10); mCloth = simple('mat', (.050, .052, .056), .97, var=.5); mUmb = simple('umb', (.02, .035, .10), .45, var=.3)
+VTC = []
+def used(n, col, dust, rough, amt):
+    g = G(n, True); tc = g.n('TexCoord'); VTC.append(tc); g.pos = tc.outputs['Object']
+    film = g.ramp(g.noise(9), .36, .70, .05, .55); specks = g.ramp(g.noise(150), .66, .72); hair = g.ramp(g.noise(60, 4, .5, (.12, 1, 1)), .70, .73); scr = g.ramp(g.noise(70, 4, .5, (1, .06, 1)), .69, .73)
+    d = g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', film, amt), g.math('MULTIPLY', g.math('MAXIMUM', g.math('MAXIMUM', specks, hair), g.math('MULTIPLY', scr, .7)), .5)), .9)
+    return g.set(Base_Color=g.mix(d, c4(*col), c4(*dust)), Roughness=g.math('ADD', g.math('MULTIPLY', d, .45), rough))
+mVac = used('vac', (.44, .44, .425), (.20, .19, .175), .28, .45); mVacD = used('vacd', (.018, .019, .021), (.13, .125, .115), .09, .30); mCloth = simple('mat', (.050, .052, .056), .97, var=.5); mUmb = simple('umb', (.02, .035, .10), .45, var=.3)
 g = G('blk'); mNight = g.set(Base_Color=c4(.02, .021, .024), Roughness=1.)
 
 # ---------------------------------------------------------------- geometry helpers
@@ -371,7 +377,7 @@ curve([(.012, 6.2 + i * .45, 2.255 - .02 * math.sin(i * 1.7) - (.035 if i % 3 ==
 oy = OPEN_UNIT * UNIT + DOOR[0]; a, b = oy - .28, oy + 1.15
 box(-1.9, -.12, a, b, -.2, -.004, mTata, 0); box(-3.6, -1.35, a, b, -.004, .012, mInF, .004); box(-3.7, -3.6, a, b, -.2, 2.4, mIn, 0); box(-3.7, -.18, a - .1, a, -.2, 2.4, mIn, 0); box(-3.7, -.18, b, b + .1, -.2, 2.4, mIn, 0); box(-3.7, -.18, a, b, 2.3, 2.4, mIn, 0)
 box(-1.35, -.45, b - .32, b, 0, .92, simple('shoebox', (.30, .23, .19), .4), .006); cyl((-.75, oy + .42, 2.3), (-.75, oy + .42, 2.25), .14, simple('dl', (.8, .8, .8), .4, emit=(1, .88, .78), es=16, var=0), 28)
-for q in ((oy + .60, -.42), (oy + .70, -.44)): ball((q[1], q[0], .035), .04, mBk, (3.0, 1.05, .9))
+for q in (() if PROPS else ((oy + .60, -.42), (oy + .70, -.44))): ball((q[1], q[0], .035), .04, mBk, (3.0, 1.05, .9))
 ball((-.9, b - .17, 1.0), .055, mUmb, (1, 1, 1.5))
 
 light('AREA', (-.75, oy + .42, 2.24), (1, .87, .76), 9, .20)
@@ -386,11 +392,26 @@ for hx, m_, wd_ in ((-.34, simple('coat2', (.022, .026, .036), .95, var=.35), .1
             q = j / 24 * 2 - 1; ww = wd_ * (.25 + .75 * min(1, t_ * 4) ** .5) * (1 + .12 * t_); V.append((hx + q * ww, yb - .015 - (1 - q * q) * .085 * min(1, t_ * 5) - .014 * math.sin(q * 11 + t_ * 2 + hx * 9) * t_, 1.72 - t_ * .82 - .05 * q * q * (t_ < .3)))
     F = [(i * 25 + j, i * 25 + j + 1, (i + 1) * 25 + j + 1, (i + 1) * 25 + j) for i in range(15) for j in range(24)]
     me = bpy.data.meshes.new('coat'); me.from_pydata(V, [], F); me.update(); obj('coat', me, m_, smooth=True); cyl((hx, yb, 1.73), (hx, yb - .05, 1.74), .006, mSt, 10)
+
+def prop(name, scale, x, y, rot, z=0., lean=0., dim=1.):
+    """Scanned GLB, scaled, turned, then rested by its bounding box: centre at x,y, lowest point at z."""
+    from mathutils import Matrix, Vector
+    old = set(bpy.data.objects); mats = set(bpy.data.materials); bpy.ops.import_scene.gltf(filepath=f'{PROPS}/{name}.glb'); new = [o for o in bpy.data.objects if o not in old]
+    for m in set(bpy.data.materials) - mats: m.cycles.emission_sampling = 'NONE'
+    X = Matrix.Rotation(lean, 4, 'Y') @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Scale(scale, 4); bpy.context.view_layer.update(); roots = [o for o in new if o.parent is None]
+    for o in roots: o.matrix_world = X @ o.matrix_world
+    bpy.context.view_layer.update(); P = np.array([o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]); lo, hi = P.min(0), P.max(0)
+    T = Matrix.Translation((x - (lo[0] + hi[0]) / 2, y - (lo[1] + hi[1]) / 2, z - lo[2]))
+    for o in roots: o.matrix_world = T @ o.matrix_world
+    print('PROP', name, (hi - lo).round(2), flush=True)
 # fire bell set + extinguisher + notice
 fy = 6.95; oyb = 0
 box(0, .055, fy, fy + .30, 1.18, 1.98, mRed, .008); cyl((.055, fy + .15, 1.83), (.085, fy + .15, 1.83), .036, mSt, 24); ball((.085, fy + .15, 1.83), .032, mLampR, (.8, 1, 1)); light('POINT', (.15, fy + .15, 1.83), (1, .05, .03), .035, .03); cyl((.055, fy + .15, 1.62), (.088, fy + .15, 1.62), .085, mRed, 32, bevel=.012); cyl((.055, fy + .15, 1.36), (.066, fy + .15, 1.36), .045, mPl, 28); cyl((.066, fy + .15, 1.36), (.069, fy + .15, 1.36), .022, mRed, 24)
-ey = 7.45; box(0, .20, ey, ey + .26, .02, .06, mBk, .004); cyl((.11, ey + .13, .06), (.11, ey + .13, .42), .066, mRed, 28, bevel=.012); ball((.11, ey + .13, .42), .064, mRed, (1, 1, .55)); cyl((.11, ey + .13, .44), (.11, ey + .13, .50), .018, mSt); box(.05, .19, ey + .12, ey + .14, .50, .512, mBk, .003); box(.06, .18, ey + .12, ey + .14, .525, .535, mBk, .003)
-curve([(.13, ey + .13, .48), (.20, ey + .15, .47), (.205, ey + .17, .35), (.19, ey + .17, .18)], .008, mBk); wallquad(.178, ey + .095, ey + .165, .2, .32, mPl)
+ey = 7.45
+if PROPS: prop('extinguisher', .01877, .135, ey + .13, 4.3); prop('kids_bike', .92, .30, 3.35, math.pi + .05, lean=-.14)
+else:
+    cyl((.11, ey + .13, .06), (.11, ey + .13, .42), .066, mRed, 28, bevel=.012); ball((.11, ey + .13, .42), .064, mRed, (1, 1, .55)); cyl((.11, ey + .13, .44), (.11, ey + .13, .50), .018, mSt)
+if PROPS: prop('shoes', .95, -.62, oy + .66, 1.9)
 wallquad(.003, 5.98 + .42 - .22, 5.98 + .42 - .01, 1.36, 1.657, notice()) if 0 else wallquad(.003, 8.05, 8.26, 1.36, 1.657, notice())
 for q in ((8.05, 1.657), (8.26, 1.657), (8.05, 1.36), (8.26, 1.36)): wallquad(.0036, q[0] - .018, q[0] + .018, q[1] - .008, q[1] + .008, mTape)
 
@@ -410,13 +431,19 @@ def plant(x, y, h, n, seed, scale=1.):
     V = [(max(.02, v[0]), v[1], v[2]) for v in V]
     me = bpy.data.meshes.new('leaves'); me.from_pydata(V, [], F); me.update(); obj('leaves', me, mLeaf, smooth=True)
     for i in range(6): a = r.uniform(0, 6.28); curve([(x, y, .16 * scale), (x + .02 * math.cos(a), y + .02 * math.sin(a), .16 * scale + h * .5), (x + .05 * math.cos(a), y + .05 * math.sin(a), .16 * scale + h)], .0028, mDry)
-plant(.16, 6.02 + .14, .34, 70, 1); plant(.15, 2.0, .26, 46, 2, .9); plant(.17, 1.72, .5, 80, 3, 1.1); plant(.16, 13.4, .42, 80, 4); plant(.15, 13.75, .22, 50, 5, .85); plant(.17, 20.2, .5, 80, 6)
+if PROPS:
+    prop('plant2', .0842, .24, 6.15, .8); prop('plant1', .06326, .17, 2.05, 0); prop('plant1', .055, .15, 6.52, 2)
+    for x_, y_, r_ in ((.24, 6.15, .14), (.17, 2.05, .12), (.15, 6.52, .11)): cyl((x_ + .015, y_, 0), (x_ + .015, y_, .0008), r_, mDamp, 40)
+else: plant(.16, 6.02 + .14, .34, 70, 1); plant(.15, 2.0, .26, 46, 2, .9); plant(.17, 1.72, .5, 80, 3, 1.1)
+plant(.16, 13.4, .42, 80, 4); plant(.15, 13.75, .22, 50, 5, .85); plant(.17, 20.2, .5, 80, 6)
 def carton(x, y, w, d, h, rot):
     e = bpy.data.objects.new('carton', None); COL.objects.link(e); ps = [box(-w / 2, w / 2, -d / 2, d / 2, 0, h, mCard, .004), box(-w / 2 - .0006, w / 2 + .0006, -.024, .024, h - .07, h + .0008, mTape, 0), box(-.0009 - w / 2, w / 2 + .0009, -d / 2 + .03, -d / 2 + .0305, .02, .05, mBk, 0)]
     ps.append(quad([(-w * .1, -d / 2 + .02, h + .0012), (w * .38, -d / 2 + .02, h + .0012), (w * .38, -.04, h + .0012), (-w * .1, -.04, h + .0012)], mPl))
     for p in ps: p.parent = e
     e.location = (x, y, 0); e.rotation_euler[2] = rot; return e
-carton(.19, 4.62, .30, .24, .19, .07); carton(.21, 17.4, .34, .28, .30, -.1)
+if PROPS: prop('carton', 1.1173, .20, 4.66, .12)
+else: carton(.19, 4.62, .30, .24, .19, .07)
+carton(.21, 17.4, .34, .28, .30, -.1)
 def umbrella(y, z, mat, seed=0):
     r = random.Random(seed); V, F, n, m = [], [], 48, 14; jit = [r.uniform(.7, 1.3) for _ in range(8)]
     for i in range(m):
@@ -448,6 +475,7 @@ rp += [box(.0, .0015, -.171, -.169, .04, .07, mVacD, 0), cyl((.09, .03, .079), (
 br = bpy.data.objects.new('brush', None); COL.objects.link(br); br.location = (.115, -.105, .010); br.parent = rb
 for k in range(3): c = curve([(0, 0, 0), (.05 * math.cos(k * 2.094), .05 * math.sin(k * 2.094), -.003), (.092 * math.cos(k * 2.094 + .25), .092 * math.sin(k * 2.094 + .25), -.007)], .0016, mBk); c.parent = br
 for o in rp: o.parent = rb
+for tc in VTC: tc.object = rb
 
 # ---------------------------------------------------------------- camera + animation
 cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); COL.objects.link(co); S.camera = co; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = 27.5; cam.clip_start = .02; cam.clip_end = 400

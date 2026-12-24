@@ -28,6 +28,9 @@ if not A.stills:
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '9M', '-maxrate', '12M', '-bufsize', '12M', '-g', '30', '-bf', '0', '-pix_fmt', 'yuv420p', '-color_range', 'tv', tmp], stdin=subprocess.PIPE)
 for n, f in enumerate(files):
     L = OpenEXR.File(f).channels()['RGB'].pixels[..., ::-1].astype('float32'); hot = np.maximum(L - 1.2, 0); L = np.minimum(L, 1.2) + G(np.minimum(hot, 16), 1.15); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
+    if not A.stills:                                                                                  # autofocus hunts once, just after the view drops to the robot
+        q = n / 30 - 9.25; fz = .9 * np.exp(-(q / .10)**2) + .45 * np.exp(-((q - .32) / .09)**2)
+        if fz > .04: z = 1 + .007 * fz; L = cv2.warpAffine(G(L, .4 + 2.6 * fz), np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     lum = L @ np.array([.07, .72, .21], 'float32'); m = np.exp(np.log(np.minimum(lum, 2) + 1e-3).mean()); tgt = np.log(.16 / m)
     ev = tgt if (ev is None or A.stills) else ev + (tgt - ev) * .055                                   # lagging auto-exposure
     L = L * np.exp(ev * .8 + .2 * np.log(.16 / .05)) * np.array([1.0, .985, 1.01], 'float32')
