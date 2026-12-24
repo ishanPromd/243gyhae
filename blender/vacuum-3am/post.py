@@ -1,6 +1,6 @@
 """Clean linear EXR -> phone footage. python post.py EXRDIR OUT.mp4|OUTDIR [--stills] [--nocap] [--audio mix.wav]"""
 import OpenEXR, os
-import cv2, numpy as np, sys, glob, subprocess, argparse
+import cv2, numpy as np, sys, glob, subprocess, argparse, time
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--stills', action='store_true'); ap.add_argument('--audio'); ap.add_argument('--nocap', action='store_true'); A = ap.parse_args()
 cv2.setNumThreads(0)                                              # no OpenCV threads before the fork below
 W, H = 1080, 1920; rng = np.random.default_rng(3); G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
@@ -74,11 +74,12 @@ def caption(u8, t):
         if a <= t < b:
             k = min(1, (t - a) / .08 + (a <= 0), (b - t) / .10); f = u8.astype('float32'); f = f * (1 - dk * k); f = f * (1 - al * k) + col * al * k * .97; return f.clip(0, 255).astype('uint8')
     return u8
-files = sorted(glob.glob(f'{A.src}/*.exr')); prevL = None; ev = None; prevN = None; pipe = None
+files = [f'{A.src}/{i:04d}.exr' for i in range(M.N)] if os.environ.get('WAIT') else sorted(glob.glob(f'{A.src}/*.exr')); prevL = None; ev = None; prevN = None; pipe = None
 if not A.stills:
     tmp = A.out + '.pre.mp4'
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '10M', '-maxrate', '14M', '-bufsize', '14M', '-g', '30', '-bf', '0', '-pix_fmt', 'yuv420p', '-color_range', 'tv', tmp], stdin=subprocess.PIPE)
 def prep(f):
+    while os.environ.get('WAIT') and not (os.path.exists(f) and time.time() - os.path.getmtime(f) > 3): time.sleep(1)      # WAIT=1: start while the last frames are still rendering
     ch = {k: v for p_ in OpenEXR.File(f).parts for k, v in p_.channels.items()}; ck = next(k for k in ch if 'Combined' in k); zk = next(k for k in ch if 'Depth' in k)
     L = ch[ck].pixels[..., 2::-1].astype('float32'); Zb = ch[zk].pixels.astype('float32'); Zb = Zb[..., 0] if Zb.ndim == 3 else Zb; return mist(np.maximum(L, 0), Zb, int(os.path.basename(f)[:4]) / 30).astype('float32')
 import multiprocessing as mp; pool = mp.get_context('fork').Pool(int(os.environ.get('JOBS', 3)))                          # mist frame by frame in parallel; the phone look below needs the frames in order
