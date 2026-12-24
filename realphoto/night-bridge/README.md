@@ -1,14 +1,33 @@
-# Night bridge - a video without Blender
+# Good Boy - a 34 second night video without Blender
 
-A look test: a phone video made from one real 360-degree night photo instead of a 3D render.
+A man films the lamps on a bridge going out one by one. Somebody is walking his dog there. `good_boy.mp4` is the finished video (1080x1920, 30 fps, sound mixed for headphones).
 
-- `view.py` - looks into the panorama like a camera.
-- `plate.py` - turns the photo into a plate where every lamp has its own switch (`plate.npz`). The glare of each lamp is a separate layer; the snow is lit by distance from the lamps.
-- `clip.py` - lamps, the figure, falling snow in 3D, the hand holding the phone, and the phone look (shared with `blender/vacuum-3am/post.py`). `python clip.py OUT.mp4` or `python clip.py DIR --frames 30,155`.
-- `sound.py` - the soundtrack from licensed library sounds (not in this repository).
+The first 15 seconds are one real 360-degree night photo with a switch on every lamp. When the phone light comes on, everything near the phone is a small 3D scene, path-traced with Mitsuba 3 and laid over the same photo.
 
-Get the photo first: `pano/night_bridge_8k.png`, the "Night Bridge" HDRI from Poly Haven (CC0).
+## Files
 
-Limits: the camera can turn, tilt and shake but not walk far, because there is only one photo. The figure is drawn, so it stays small or dark.
+| file | what it does |
+| --- | --- |
+| `bmotion.py` | the timing of everything: lines, lamps, steps, camera, paw prints. Picture and sound both read it |
+| `view.py`, `plate.py` | look into the panorama like a camera; split the photo into one layer per lamp (`plate.npz`) |
+| `glb.py`, `man.py` | load the clothing models, dress and pose the man, put snow on him |
+| `near.py` | the close-ups after the phone light comes on: man, lead, collar, snow that takes prints |
+| `far.py` | the same man standing under the bridge lamps, with his shadows, as layers for the photo |
+| `film.py` | joins it all: lamps, falling snow, breath, hand shake, exposure, phone look, captions |
+| `voices.py`, `sound.py` | voice treatment and the 3D (binaural) mix |
+| `test_clip.py`, `test_sound.py`, `night_bridge_test.mp4` | the first 10 second look test |
 
-The video is computer generated: label it that way when you post it.
+## Make it again
+
+Needs `numpy scipy opencv-python pillow mitsuba` (and `pyworld soundfile` for the voices), plus the photo and models in `CREDITS.md`.
+
+    python plate.py                                         # photo -> plate.npz
+    PLYDIR=tmp python far.py plate.npz far.npz              # about 1 minute
+    PLYDIR=tmp python near.py near 454 909 1 --w 648 --spp 12   # about 15 minutes on 4 cores
+    DATA=. python film.py picture.mp4 0 1026                # or in parts: 0 270, 270 520, 520 720, 720 1026
+    python voices.py RAWVOICES vox
+    python sound.py SFX vox KEMAR.npz mix.wav
+
+`film.py`, `sound.py` and `voices.py` reuse the phone look, the measured-ears code and the voice tools in `blender/vacuum-3am/` (plain Python, no Blender).
+
+The video is computer generated with synthetic voices: label it that way when you post it.
