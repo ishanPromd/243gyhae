@@ -80,11 +80,11 @@ def road(t,h,z):
     s=max(0,t-T.ROLL-.25)**2*5.4*.447/2 if t>T.ROLL else 0.
     if s<=0: return SH*h+SZ*z+SM*1.7
     P=R.d*np.minimum(D,300)[...,None]; q=P+np.array([0,0,s],'f4'); q[...,2]=np.maximum(q[...,2],.3); mx,my=project(q); f=1-SKY; mx=np.clip(xx+(mx-xx)*f,0,CW-1).astype('f4'); my=np.clip(yy+(my-yy)*f,0,RH-1).astype('f4'); a=cv2.remap(AL,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); r=np.clip(a/np.maximum(AL,.004),.15,6)*f[...,None]+SKY[...,None]; return SH*h*r+SZ*z*r+SM*1.7
-def paste(I,f,cols):
-    """a rendered figure or vehicle over the road; cols: colour of each of its light layers"""
+def paste(I,f,cols,wash=1.):
+    """a rendered figure or vehicle over the road; cols: colour of each of its light layers; wash<1: paler paint"""
     d=np.load(f)
     if 'a' not in d.files: return I,d
-    x0,x1,y0,y1=d['box']; w,h=x1-x0,y1-y0; y2=min(y1,RH); z=lambda q:cv2.resize(q.astype('f4'),(w,h),interpolation=cv2.INTER_CUBIC)[:y2-y0]; a=np.clip(z(d['a']),0,1)[...,None]; c=sum(z(d[g])*k for g,k in cols.items() if g in d.files); I[y0:y2,x0:x1]=I[y0:y2,x0:x1]*(1-a)+np.maximum(c,0); return I,d
+    x0,x1,y0,y1=d['box']; w,h=x1-x0,y1-y0; y2=min(y1,RH); z=lambda q:cv2.resize(q.astype('f4'),(w,h),interpolation=cv2.INTER_CUBIC)[:y2-y0]; a=np.clip(z(d['a']),0,1)[...,None]; c=sum((lambda q:q if wash>=1 else q*wash+(q@COL(.2126,.7152,.0722))[...,None]*(1-wash))(z(d[g]))*k for g,k in cols.items() if g in d.files); I[y0:y2,x0:x1]=I[y0:y2,x0:x1]*(1-a)+np.maximum(c,0); return I,d
 def far_man(t): q=t-T.LAMP; z=96-1.17*q; ph=q*2*math.pi*.86; return z,-1.6+.35*math.sin(q*.13)+.012*q,ph
 OFF=T.BREATH-1.15; RUN0=T.OPEN+.85
 def pool(x,z,rx,rz,g):
@@ -107,7 +107,7 @@ def outside(t,i):
     I+=up(F)
     f=P_(f'truck/{i:05d}.npz')
     if os.path.exists(f):
-        I,d=paste(I,f,dict(amb=COL(.6,.85,1.2)*.013,head=LED*h*1.1,haz=AMB*z*.5,mark=COL(1.,.33,.04)*1.,tail=COL(1.,.02,.008)*1.5)); 
+        I,d=paste(I,f,dict(amb=COL(.6,.85,1.2)*.013,head=LED*h*.80,haz=AMB*z*.5,mark=COL(1.,.33,.04)*1.,tail=COL(1.,.02,.008)*1.5),wash=.38); 
         for x,y,r in np.atleast_2d(d['tails']): 
             if r>0: I=glow(I,(x,y),max(1.6,r),.50*min(1,r/3+.35),COL(1.,.035,.015),1.4)
     elif q>1.8:
@@ -216,7 +216,7 @@ def climber(t,i,w):
     f=P_(f'climb/{i:05d}.npz')
     if not os.path.exists(f): return None
     if not CB: CB.update(np.load(P_('climb/base.npz')))
-    d=np.load(f); m=np.clip(G(d['m'].astype('f4'),1.0),0,1); s_=lambda q:sum(q[g]*np.asarray(w[g],'f4') for g in ('amb','disp','clu','dome','head')); A_,B_=s_(d),s_(CB); k=np.clip(1-G(d['m'].astype('f4'),2.),.02,1); rt=G((A_.mean(-1)+3e-4)/(B_.mean(-1)+3e-4)*(d['m']<.5),2.)/k; u=lambda q:cv2.resize(q,(CW,CH),interpolation=cv2.INTER_CUBIC); return np.clip(u(m),0,1)[...,None],np.clip(u(np.clip(rt,.1,1.3)),.1,1.3)[...,None],np.maximum(u(G(A_*m[...,None],.7)),0)
+    d=np.load(f); m=np.clip(G(d['m'].astype('f4'),1.0),0,1); s_=lambda q:sum(q[g]*np.asarray(w[g],'f4') for g in ('amb','disp','clu','dome','head')); A_,B_=s_(d),s_(CB); a_,b_=A_.mean(-1),B_.mean(-1); W_=((d['m']<.5)&(cv2.dilate(b_,np.ones((7,7)))<.12)).astype('f4'); rt=(G(np.clip((a_+3e-4)/(b_+3e-4),0,1.04)*W_,5.)+.02)/(G(W_,5.)+.02); u=lambda q:cv2.resize(q,(CW,CH),interpolation=cv2.INTER_CUBIC); return np.clip(u(m),0,1)[...,None],np.clip(u(rt),.1,1.04)[...,None],np.maximum(u(G(A_*m[...,None],.7)),0)
 HF=sorted(int(f[:5]) for f in os.listdir(P_('hand')) if f[5:]=='.npz') if os.path.isdir(P_('hand')) else []
 def hands(t,i):
     if t<T.SHUT+.95 or not HF: return []
@@ -233,7 +233,7 @@ def frame(i,gl):
         c=np.asarray(c,'f4')
         if c.max()>1e-5: X+=L[g]*c
     s=sweep(t)
-    if s is not None: X+=cv2.resize(np.maximum(s,0)*COL(1.,.97,.9)*.62,(CW,CH),interpolation=cv2.INTER_CUBIC)
+    if s is not None: X+=cv2.resize(np.clip(s,0,.75)*COL(1.,.97,.9)*.62,(CW,CH),interpolation=cv2.INTER_CUBIC)
     x0,x1,y0,y1=MB; B=mirror(t,i); mk=L['rear'][y0:y1,x0:x1]
     if B is not None: X[y0:y1,x0:x1]+=sum((B[g]-L[g][y0:y1,x0:x1])*np.asarray(w[g],'f4') for g in ('amb','disp','haz','dome','torch')); mk=B['rear']
     X[y0:y1,x0:x1]+=np.clip(mk/.78,0,1.05)*behind(t)
