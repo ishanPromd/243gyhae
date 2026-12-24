@@ -1,8 +1,10 @@
 # Just Me
 
-Horror short, one unbroken shot, about 2 min 50 s. Everything you **see** is outside the car. Everything you should be afraid of is **behind you**, and you only hear it.
+Horror short, one unbroken shot, 2 min 59 s. You sit in the driver's seat. Everything you are afraid of is **behind you**: you hear it, and if you look at the mirror at the right moment, you see it.
 
-Picture: the car's own camera, looking through a wet windshield at an empty forest road at 2:47 at night. In the corner, from the first frame to the last: time, speed, and **BELTS 2**. Nobody ever points at that number.
+Picture: Daniel's own eyes. An ordinary modern car at 2:47 at night, parked on a forest road in the rain. The display in the middle shows the running call. The gauges behind the wheel show the usual things: "Key not found", the clock, and a small **seat map** with two green belts: the driver, and the seat behind the driver. Nobody ever points at it.
+
+One vehicle passes in the whole film: a truck.
 
 People
 - **DANIEL**: the driver. Never seen.
@@ -15,7 +17,7 @@ People
 ## The script
 
 **0:00 – The call**
-*Headlights on an empty road. Rain. Hazard lights ticking. On screen for 3 seconds: "He told them he was alone." Corner: BELTS 2.*
+*Headlights on an empty road. Rain. Hazard lights ticking. On screen for 3 seconds: "He told them he was alone." On the seat map two belts are green. The display: "Roadside Help", the time of the call, "Car speakers".*
 
 NINA: Roadside help, this is Nina. Are you safe where you are?
 DANIEL: Yeah, I'm fine. The car's not.
@@ -42,13 +44,16 @@ NINA: Lock your doors for me.
 DANIEL: Done.
 NINA: Good. Nobody's getting in now.
 
+**0:46 – The truck**
+*Far behind, a truck. White light creeps into the car through the back window. In the mirror, for two seconds, somebody in a cap is sitting on the back seat. He looks over his shoulder at the light, then slides down. Daniel is looking at the road. The truck passes at your left ear: the wheel shakes, the car rocks, a wall of water hits the windshield. The wipers sweep once. The red lights shrink into the mist, and the sound goes with them.*
+
 **0:50 – One light**
 *The headlights switch themselves off to save the battery. Now there is only the slow red-orange pulse of the hazards. Rain covers the glass. Far down the road: one small light.*
 DANIEL: Oh. That was quick. There's a light.
 NINA: The truck?
 DANIEL: No. Just one light. It's somebody walking.
 NINA: That's not us, Daniel.
-*He wipes the glass once. Empty road. The light is closer, swinging with somebody's steps.*
+*The wipers sweep once. Empty road. The light is closer, swinging with somebody's steps.*
 DANIEL: He's got a flashlight. He's coming straight at me.
 NINA: Stay in the car. Whatever he says.
 
@@ -86,21 +91,21 @@ NINA: So the car wouldn't beep.
 **2:05 – The wiper**
 NINA: Don't turn around. Where's the man with the flashlight?
 DANIEL: I can't see him.
-*He wipes the glass. Squeak – THUNK. The man is standing right at the hood.*
+*The wipers sweep. Squeak – THUNK. The man is standing right at the hood. In the mirror, a cap is slowly coming up.*
 DANIEL: What – he's here. He's right here.
 MAN *(through the glass)*: Get out! Get out of the car!
 NINA: Daniel, what's he doing?
 DANIEL: He's pointing the light at... Nina. He's not looking at me.
 
 **2:22 – Click**
-*Behind us: CLICK. A belt slides back into its holder. Corner: BELTS 1.*
+*Behind us: CLICK. A belt slides back into its holder. Gauges, red: "Rear seat belt unfastened". In the mirror he leans forward.*
 NINA: The second belt just came off. Go. Go!
-*Door. Rain, suddenly loud. Two people running. The flashlight swings away down the road. The camera stays. The open door goes ding... ding... ding. Corner: BELTS 0.*
+*Door. Rain, suddenly loud. Two people running. The flashlight swings away down the road. Your eyes stay in the car, where Daniel dropped the phone. The open door goes ding... ding... ding. No belt is green any more.*
 
 **2:32 – Are you safe?**
 *The phone is on the floor. Nina's voice is small and far down.*
 NINA: Daniel? Daniel, are you okay?
-*A seat creaks. Somebody climbs into the front, in no hurry. The door is pulled shut. The ding stops. The phone is picked up. Click. Corner: BELTS 1.*
+*A seat creaks. A dark back and a cap climb past you into the front, in no hurry. The door is pulled shut. The ding stops. The phone is picked up. Click: the driver's belt turns green. The back seat in the mirror is empty.*
 NINA: Are you safe?
 THE OTHER ONE *(close, calm)*: Yes.
 NINA: Okay. Okay, good. The police are coming. Is he still in the car?
@@ -108,11 +113,11 @@ THE OTHER ONE: Yes.
 *Nina stops breathing. The line goes dead.*
 
 **2:46 – The survey** *(the dark laugh)*
-*The engine starts on the first try. Headlights. Far down the road, two people stop running and look back.*
+*A gloved hand presses START. "Key found". The engine starts on the first try. Headlights. Far down the road, two people stop running and look back. The display asks: "How safe did you feel tonight?" and shows five empty stars.*
 RECORDED VOICE: Thank you for calling. From one to five, how safe did you feel tonight?
 *A long pause.*
 THE OTHER ONE: Five.
-*Corner: 0 mph. 4 mph. 11 mph. Black.*
+*Five stars. "Thank you. Drive safely!" 0 mph. 4 mph. 11 mph. Black.*
 
 ---
 
@@ -122,7 +127,8 @@ THE OTHER ONE: Five.
 - **"Key not found":** he took the key from the jacket and killed its signal on a road with no houses. At the end he gives it back to the car.
 - **The seat belt:** cars warn you when somebody sits without one. He knew that.
 - **Off speaker:** as long as Nina is on speaker, he hears every word too.
-- **The number in the corner tells the whole story:** 2, 1, 0, 1.
+- **The seat map tells the whole story:** two green belts, one, none, one.
+- **The mirror told you at 0:46.** Almost nobody sees it the first time.
 - **Both answers are true.** He is safe. He is still in the car.
 
 ---
