@@ -78,20 +78,26 @@ def corridor(seed=4):
     for f, rt, g in (((150, 500), 1.05, .8), ((500, 1600), .90, .7), ((1600, 4500), .62, .5), ((4500, 9500), .36, .3)): ir += filt(r.normal(size=(k, 2)), f, 'band') * (np.exp(-6.9 * q / rt) * np.clip((q - .012) / .03, 0, 1))[:, None] * .020 * g
     return filt(ir, 160, 'high', 1)
 IR = corridor(); verb = lambda x: np.stack([fftconvolve(x, IR[:, c])[:len(x)] for c in (0, 1)], 1)
+FEAR = filt(M.fear(t), 2.5, 'low', 1, True)
+def lay(lo, hi, g0, g1):
+    """gain of an adaptive layer: silent below fear `lo`, g0 dB when it enters, g1 dB at fear `hi`"""
+    f = np.clip((FEAR - lo) / (hi - lo), 0, 1); return db(g0 + (g1 - g0) * f * f * (3 - 2 * f)) * np.clip((FEAR - lo) / .05, 0, 1) ** 1.5
 wide = lambda x, w=1.: x.mean(1, keepdims=True) + (x - x.mean(1, keepdims=True)) * w
 
 def render():
     rng = np.random.default_rng(5); B = {}; send = np.zeros(n); Z = lambda: np.zeros(n)
     A0, A1 = M.OUT_A; B0, B1 = M.OUT_B; SEEN = M.SEEN; SH0, SH1 = M.SHUT
     # ---- voices ----
-    vb = {k: Z() for k in ('man', 'gal', 'vac')}; act = Z()
+    vb = {k: Z() for k in ('man', 'gal', 'vac')}; act = Z(); far_ = Z()
     for key, who, at, _, _ in M.LINES:
-        x = wavfile.read(os.path.join(VOX, key.replace('v1b', 'v1') + '.wav')); x = x[1].astype(float) / (32768 if x[1].dtype.kind == 'i' else 1); g = {'m1': 0, 'm2': -.5, 'm3': -1.5, 'm4': -1.5, 'g1': 0, 'g2': .5, 'g3': 2.0, 'g4': 2.2, 'v1': .5, 'v2': 1.5, 'v1b': 2.0, 'v3': 0}[key]; add(vb[who], at, x, db(g)); i = int(at * SR); act[i:i + len(x)] = 1
+        x = wavfile.read(os.path.join(VOX, key.replace('v1b', 'v1') + '.wav')); x = x[1].astype(float) / (32768 if x[1].dtype.kind == 'i' else 1); g = {'m1': 0, 'm2': -.5, 'm3': -1., 'm4': -1.5, 'm7': 1., 'm8': .8, 'g1': 0, 'g2': .5, 'g3': 1., 'g4': 3.2, 'g5': 1., 'g6': 1.5, 'g7': 2.2, 'g8': .5, 'v1': .5, 'v2': 1.5, 'v1b': 2.0, 'v3': 0}[key]; add(far_ if key == 'g8' else vb[who], at, x, db(g)); i = int(at * SR); act[i:i + len(x)] = 1
     man = vb['man']; B['man'] = np.stack([man, man], 1) * .92 + ears(man, 0, -30) * .10; send += man * .055                                  # right at the microphone
     st = load('static'); hiss = filt(bedcut(st, 2), [500, 4200], 'band'); hiss /= rms(hiss)
     on = Z()
-    for k in ('g1', 'g2', 'g3', 'g4'): L = [l for l in M.LINES if l[0] == k][0]; on = np.maximum(on, M.smooth(t, L[2] - .16, L[2] - .10) * (1 - M.smooth(t, L[2] + L[3] + .06, L[2] + L[3] + .22)))
-    gal = vb['gal'] + hiss * on * db(-47); B['gal'] = ears(gal, -14, -18) * .62 + np.stack([gal, gal], 1) * .42; send += gal * .035             # the phone's own speaker
+    for L in [l for l in M.LINES if l[1] == 'gal' and l[0] != 'g8']: on = np.maximum(on, M.smooth(t, L[2] - .16, L[2] - .10) * (1 - M.smooth(t, L[2] + L[3] + .06, L[2] + L[3] + .22)))
+    gl = filt(load('glitch'), [500, 4500], 'band'); gl /= np.abs(gl).max(); ix = Z()                                          # the line breaks up when she is near
+    for at, a, L, g in ((M.OUT_A[0] + .05, .75, .55, -24), (SEEN + .02, 5.85, .60, -21), (SEEN + 2.0, 2.4, .5, -29), (M.J1[0], 5.9, .35, -23), (M.J2[0], 6.1, .40, -21), (B0 - .30, .9, .30, -21), (AT['g6'] + M.LEN['g6'] - .1, 1.2, .45, -27), (AT['g7'] + M.LEN['g7'] - .05, .75, .9, -23), (M.HANG - .55, .8, .60, -23)): c = gl[int(a * SR):int((a + L) * SR)]; add(ix, at, c * shape(len(c), .01, .08), db(g))
+    gal = vb['gal'] + hiss * on * db(-47) + ix; far_ = filt(far_, 520, 'high', 1); B['gal'] = ears(gal, -14, -18) * .62 + np.stack([gal, gal], 1) * .42; B['gal'] += ears(far_, 38, -40) * .95 + far_[:, None] * .22; send += gal * .035 + far_ * .12             # the phone's own speaker; at the end it lies on the floor
     # ---- the vacuum ----
     rx, ry, rh, _ = M.robot(Q); az, el, dist = where(rx, ry, .07); v = np.hypot(np.gradient(rx, Q), np.gradient(ry, Q)) + .10 * np.abs(np.gradient(np.unwrap(rh), Q)); mv = up(uniform_filter1d(np.clip(v / .28, 0, 1), 15)); ins = 1 - up(M.smooth(rx, -.25, .15))
     x = bedcut(load('robot'), 24); x = x / np.sqrt(filt(x ** 2, .6, 'low', 1, True).clip(1e-9)) ** .7; x /= rms(x); low = filt(x, 1300, 'low'); far = filt(x, 4200, 'low'); nr = np.clip((4.5 - dist) / 3.5, 0, 1)
@@ -103,18 +109,33 @@ def render():
     # ---- person filming ----
     s = load('steps'); e = maximum_filter1d(np.abs(filt(s, [150, 9000], 'band', zero=True)), 48); pk, _ = find_peaks(e, height=.12 * np.percentile(e, 99.9), distance=int(.4 * SR)); pk = pk[(pk > 1.6 * SR) & (pk < 27 * SR)]; stp = Z()
     for i, (ts, a, foot) in enumerate(M.STEPS):
-        p = pk[(i * 3 + foot) % len(pk)]; b0 = max(0, p - int(.03 * SR)); o = b0 + int(np.argmax(e[b0:p + 1] > .25 * e[p])); c = s[o - 300:o + int(.46 * SR)]; c = c * shape(len(c), .005, .10) / np.abs(c).max(); add(stp, ts - 300 / SR, c, db(-13) * a)
+        p = pk[(i * 3 + foot) % len(pk)]; b0 = max(0, p - int(.03 * SR)); o = b0 + int(np.argmax(e[b0:p + 1] > .25 * e[p])); c = s[o - 300:o + int(.46 * SR)]; c = c * shape(len(c), .005, .10) / np.abs(c).max(); add(stp, ts - 300 / SR, c, db(-13) * min(a, 1.35))
     wt = filt(load('wet'), [1300, 6500], 'band'); ew = maximum_filter1d(np.abs(wt), 48); pw, _ = find_peaks(ew, height=.15 * np.percentile(ew, 99.9), distance=int(.4 * SR)); pw = pw[pw > 5 * SR]
-    for i, (ts, a, _) in enumerate(M.STEPS): p = pw[(i * 5 + 2) % len(pw)]; c = wt[p - 500:p + int(.26 * SR)]; add(stp, ts - 500 / SR, c * shape(len(c), .004, .14) / np.abs(c).max(), db(-24) * a)
+    for i, (ts, a, _) in enumerate(M.STEPS): p = pw[(i * 5 + 2) % len(pw)]; c = wt[p - 500:p + int(.26 * SR)]; add(stp, ts - 500 / SR, c * shape(len(c), .004, .14) / np.abs(c).max(), db(-24) * min(a, 1.35))
     B['steps'] = ears(stp, 0, -40) * .9; send += stp * .8
-    br = load('breath'); br = filt(br, [180, 7500], 'band'); br /= np.sqrt(uniform_filter1d(br ** 2, int(.08 * SR)) + 1e-7) ** .6; ref = rms(br[int(1.95 * SR):int(2.15 * SR)]); bb = Z()
-    for a, b, at, g in ((1.76, 2.98, SEEN + .30, -26), (.10, .84, SEEN + 2.75, -30), (1.76, 2.98, AT['g4'] + 1.22, -29)): c = br[int(a * SR):int(b * SR)]; add(bb, at, c * shape(len(c), .03, .08) / ref, db(g))
+    bb = Z(); gs = filt(load('gasp'), [150, 9500], 'band'); ye = filt(load('yell'), [140, 5200], 'band'); pn_ = filt(load('panic'), [140, 8000], 'band')
+    c = gs[int(.385 * SR):int(.80 * SR)]; c = c * shape(len(c), .012, .10) / np.abs(c).max(); add(bb, SEEN + .19, c, db(-8.5)); add(bb, M.J1[1] + .06, c[:int(.36 * SR)] * shape(int(.36 * SR), .012, .08), db(-13))        # air pulled in
+    c = ye[int(.80 * SR):int(1.10 * SR)]; c = c * shape(len(c), .02, .10) / np.abs(c).max(); add(bb, SEEN + .60, c, db(-13.5))                                                            # knocked out again on the first step back
+    seg = lambda a_, b_: (lambda c: c * shape(len(c), .05, .12) / rms(c))(pn_[int(a_ * SR):int(b_ * SR)]); IN, EX = [seg(.05, .60), seg(1.15, 1.64)], [seg(.63, 1.10), seg(1.66, 2.12), seg(2.68, 3.24)]
+    for i, (at, k) in enumerate(M.BREATHS): add(bb, at, IN[i % 2], db(-31 + 7 * k)); add(bb, at + .40, EX[i % 3], db(-30.5 + 6 * k))
+    sf = filt(load('scuff'), [110, 11000], 'band'); es = maximum_filter1d(np.abs(sf), 96); ps, _ = find_peaks(es, height=.30 * es.max(), distance=int(.35 * SR)); ps = ps[ps > int(.3 * SR)]; sc = Z()
+    for i, (ts, a, _) in enumerate(M.STUMBLE + M.SHUFFLE): p = ps[(i * 2 + 1) % len(ps)]; c = sf[p - int(.10 * SR):p + int(.26 * SR)]; add(sc, ts - .10, body(c * shape(len(c), .03, .10) / np.abs(c).max(), .5), db(-11.5) * min(a, 1.7))
+    B['steps'] += ears(sc, 5, -55) * 1.05; send += sc * .7
+    rl = load('rail'); c = rl[int(6.755 * SR):int(8.9 * SR)]; c = c * shape(len(c), .002, .9) / np.abs(c).max(); hit = Z(); add(hit, M.RAIL, body(c, .8), db(-9)); th_ = filt(load('slam'), [55, 420], 'band'); i = int(np.argmax(np.abs(th_))); c = th_[max(0, i - 400):i + int(.35 * SR)]; add(hit, M.RAIL - .005, c * shape(len(c), .004, .2) / np.abs(c).max(), db(-9.5)); B['rail'] = ears(hit, -148, -14) * 1.1; send += hit * .45          # his back against the railing
     hd = filt(load('handle'), [140, 6000], 'band'); hs = cut(hd, 3.85, 4.35, .03, .15); hs /= rms(hs)
-    for at, g in ((SEEN + .02, -33), (AT['g3'] + 2.05, -39)): add(bb, at, hs, db(g))
-    cl = filt(load('cloth'), [350, 5000], 'band'); cl = bedcut(cl, 3); cl /= rms(cl); wk = Z(); [add(wk, ts - .2, shape(int(.5 * SR), .2, .25), a) for ts, a, _ in M.STEPS]; bb += cl * wk * db(-46)
+    for at, g in ((SEEN + .16, -27), (SEEN + .55, -31), (M.RAIL, -27), (M.J1[1] + .12, -32), (M.J2[1] + .10, -30), (M.LOOK + .15, -38)): add(bb, at, hs, db(g))
+    cl = filt(load('cloth'), [350, 5000], 'band'); cl = bedcut(cl, 3); cl /= rms(cl); wk = Z(); [add(wk, ts - .2, shape(int(.5 * SR), .2, .25), a * (2.2 if a > 1.3 else 1)) for ts, a, _ in M.STEPS]; bb += cl * wk * db(-46)
     B['self'] = np.stack([bb, bb], 1) * .75 + ears(bb, 0, -40) * .35; send += bb * .03
     # ---- behind you ----
-    hb = filt(load('herbreath'), [160, 9000], 'band'); c = cut(hb, 1.45, 2.75, .06, .25); c /= np.abs(c).max(); w = Z(); add(w, AT['g4'] + 1.55, c, db(-13.5)); B['her'] = ears(w, 158, 5) * 1.25; send += w * .05                    # one breath, just behind the left ear
+    hb = filt(load('herbreath'), [160, 9000], 'band'); c = cut(hb, 1.45, 2.75, .06, .25); c /= np.abs(c).max(); w = Z(); add(w, AT['g7'] + M.LEN['g7'] + .10, c, db(-13)); B['her'] = ears(w, 158, 5) * 1.25; send += w * .05                    # one breath, just behind the left ear
+    fx_, fy_ = np.array([M.figure(q)[:2] for q in Q]).T; haz, hel, hd_ = where(fx_, fy_, 1.35)
+    gh = filt(load('ghost'), [120, 7000], 'band'); gh /= rms(gh[int(2 * SR):int(6 * SR)]); w = Z(); c = gh[int(.4 * SR):int(6.4 * SR)]                                     # breathing that is not his: first behind his shoulder ...
+    q_ = AT['g3'] + M.LEN['g3'] - 10.3; w[int(10.3 * SR):int((10.3 + q_) * SR)] = c[:int((10.3 + q_) * SR) - int(10.3 * SR)] * shape(int((10.3 + q_) * SR) - int(10.3 * SR), .9, .10); w *= db(-23) * (1 + .35 * np.sin(2 * np.pi * .8 * t)); B['ghost'] = ears(w, 180 - 34 * np.sin(t * 1.3), 8); send += w * .25
+    w = Z(); c = gh[int(1.2 * SR):]; L_ = min(len(c), int((B0 - SEEN - 2.6) * SR)); add(w, SEEN + 2.6, c[:L_] * shape(L_, 1.4, .03)); w *= lay(.6, 1., -33, -21) * 2.6 / (hd_ * .5 + .6); B['ghost'] += ears(w, haz, hel); send += w * .5                          # ... then where she stands, louder as she comes nearer
+    ck_ = filt(load('crack'), [200, 9000], 'band'); w = Z(); [add(w, at, (lambda c: c * shape(len(c), .004, .10) / np.abs(c).max())(ck_[int(a_ * SR):int(b_ * SR)]), db(g)) for at, a_, b_, g in ((AT['v2'] + .78, 2.52, 2.86, -17), (AT['v2'] + 1.22, 3.72, 3.98, -15), (M.J2[1] + .20, 1.45, 1.72, -14))]; B['ghost'] += ears(w, haz, hel) * 1.1; send += w * .6                 # the neck
+    hm = filt(load('hum'), [150, 5000], 'band'); lv_ = np.sqrt(filt(hm ** 2, .8, 'low', 1, True).clip(1e-12)); hm = hm / np.maximum(lv_, .10 * np.percentile(lv_, 99)) ** .8; hm /= rms(hm[int(40 * SR):int(60 * SR)])                               # a woman humming, from the dark end of the corridor
+    c = hm[int(39.6 * SR):int((39.6 + AT['m3'] - .02 - .8) * SR)]; w = Z(); add(w, .8, c * shape(len(c), 1.5, .015)); w *= env([(0, -39), (3, -36), (6, -33), (9, -30), (AT['m3'], -26)]); az_, el_, _ = where(np.full(len(Q), .9), np.linspace(30, 17, len(Q)), 1.4); B['hum'] = ears(w, az_, el_) * .8; send += w * 1.3
+    c = hm[int(48.05 * SR):int((48.05 + M.HANG - .16 - (AT['g8'] + M.LEN['g8'] - .05)) * SR)]; w = Z(); add(w, AT['g8'] + M.LEN['g8'] - .05, c * shape(len(c), .10, .10), db(-22)); B['hum2'] = ears(w, 104, 4) * 1.2; send += w * .10                       # ... and at the very end, at his ear
     # ---- lamps: hum and strike sit at each tube ----
     lm = bedcut(load('lamp'), 5); lm = filt(lm, 90, 'high'); lm /= rms(lm); tb = filt(load('tube'), [500, 11000], 'band'); et = maximum_filter1d(np.abs(tb), 96); et[:SR // 2] = 0; pt, _ = find_peaks(et, height=12 * np.median(et), distance=int(.12 * SR)); pt = pt[(pt > SR) & (pt < len(tb) - SR)]
     tk = [(lambda c: c * shape(len(c), .002, .05) / np.abs(c).max())(tb[p - 150:p + int(.09 * SR)]) for p in pt]; B['lamps'] = np.zeros((n, 2)); q2 = np.arange(0, M.DUR, .004)
@@ -131,28 +152,42 @@ def render():
     # ---- outside: wide, open on the right ----
     nt = bedcut(load('night', False), 32); nt = filt(nt, 90, 'high'); nt = wide(nt / rms(nt), 1.5) * [.85, 1.12]; wd = bedcut(load('wind', False), 86); wd = filt(wd, [110, 3500], 'band'); wd = wide(wd / rms(wd), 1.7) * [.85, 1.12]
     B['air'] = nt * db(-38) + wd * (db(-43) * env([(0, 0), (SEEN - 1, 0), (SEEN + 1, 5), (B0, 5), (B1 + 1, 0), (SH1, 6), (M.DUR, 6)]))[:, None]
-    # ---- music: low bed, slow swell to the reveal, hard stop, then thin and close ----
-    mus = np.zeros((n, 2)); dn = wide(bedcut(load('drone', False), 20), 1.3); dn /= rms(dn); dn = np.stack([body(dn[:, c], .9) for c in (0, 1)], 1); mus += dn * env([(0, -33), (.4, -28.5), (6, -27.5), (M.BUMP, -26), (A0, -22), (SEEN + .1, -20), (B0, -23), (B1, -34), (AT['g3'], -30), (AT['g4'], -27), (SH1, -22), (M.CUT, -24), (M.CUT + .1, -46), (M.DUR, -50)])[:, None]
-    pd = wide(load('pad', False), 1.5); pd /= rms(pd[:20 * SR]); add(mus, 2.2, pd[:int((B0 - 2.2) * SR)] * shape(int((B0 - 2.2) * SR), 3.0, .05)[:, None], db(-29)); q_ = pd[int(3 * SR):int(13 * SR)]; add(mus, B1 + 1.2, q_ * shape(len(q_), 2.5, 2.)[:, None], db(-32))
+    # ---- music: layers that enter, open up and swell with fear(t); hard stops where the picture stops ----
+    mus = np.zeros((n, 2)); inn = np.clip(t / .5, 0, 1)[:, None]; col = lambda g: g[:, None]
+    def bed(name, at, w_, b_=0.): x = wide(bedcut(load(name, False), at), w_); x /= rms(x); return np.stack([body(x[:, c], b_) for c in (0, 1)], 1) if b_ else x
+    dn = bed('drone', 20, 1.3, .9); dk_ = filt(dn, 420, 'low', 1); op = np.clip((FEAR - .15) / .6, 0, 1)[:, None]; mus += (dk_ * (1 - op) * 1.25 + dn * op) * col(db(-32 + 11.5 * FEAR)) * inn                         # low bed: dark at first, opens with fear
+    pd = bed('pad', 0, 1.5); mus += pd * col(lay(.10, .9, -35, -28))
+    mt = bed('metal', 15.3, 1.5); mt = filt(mt, 130, 'high'); mus += mt * col(lay(.42, .95, -36, -24.5))                                                                                      # far metal groans
+    ps_ = bed('pulse', 0, 1., 1.6); mus += ps_ * col(lay(.50, 1., -31, -21))                                                                                                                # sub pulse
+    bw = load('bowed', False); bw = wide(bw, 1.5); bw = filt(bw, 160, 'high'); bw /= rms(bw); bs = np.zeros((n, 2))
+    for end, L in ((B0, B0 - SEEN - .9), (M.CUT, M.CUT - AT['g7'] - .3)): c = bw[int((23.45 - L) * SR):int(23.45 * SR)]; add(bs, end - L, c * shape(len(c), 1.2, .012)[:, None])
+    mus += bs * col(lay(.66, 1., -34, -19.5))                                                                                                                                                # bowed strings, tighter and tighter
+    wh = filt(load('whisper'), [260, 8000], 'band'); wh /= rms(wh[int(20 * SR):int(50 * SR)]); w = Z(); L_ = int((B0 - SEEN - 2.) * SR); add(w, SEEN + 2., wh[int(36 * SR):][:L_] * shape(L_, 2., .012)); L2 = int((M.CUT - AT['g7'] - .9) * SR); add(w, AT['g7'] + .9, wh[int(48 * SR):][:L2] * shape(L2, 1.6, .012)); w *= lay(.66, 1., -38, -22.5); B['whisper'] = ears(w, 62 * t, 12 * np.sin(t * .9)) + ears(np.r_[np.zeros(int(.37 * SR)), w][:n], -47 * t + 140, 0) * .8           # voices circling his head
     def peak_at(name, at, g, keep=1.2, w=1.4, pre=99, fi=.4):
         x = load(name, False); e_ = uniform_filter1d((x ** 2).sum(1), int(.12 * SR)); p = int(np.argmax(e_)); a = max(0, p - int(pre * SR)); c = wide(x[a:p + int(keep * SR)], w); c = c / np.abs(c).max() * shape(len(c), fi, min(keep * .8, 1.))[:, None]; add(mus, at - (p - a) / SR, c, db(g))
-    peak_at('riser', A0 + .02, -15, .06, 1.5, 9, 3.); s_ = load('strings', False); s_ = wide(s_[int(.4 * SR):int(4.4 * SR)], 1.3); s_ = s_ / np.abs(s_).max() * shape(len(s_), .02, 1.4)[:, None]; add(mus, SEEN + .0, s_, db(-13.5))
-    peak_at('suck', B0 - .02, -14, .03, 1.5, 2.2, .3); peak_at('suck', SH1 - .05, -17, .05, 1.5, 1.6, .3)
-    bm = load('boom', False); bm = np.stack([body(bm[:, c], 1.9) for c in (0, 1)], 1); i = int(np.argmax(np.abs(bm).max(1) > .3 * np.abs(bm).max())); bm = bm[max(0, i - 100):] / np.abs(bm).max(); [add(mus, at, bm * shape(len(bm), .001, 2.)[:, None], db(g)) for at, g in ((SEEN + .0, -7.), (SH1, -10.))]
-    pn = wide(load('piano', False), 1.3); i = int(np.argmax(np.abs(pn).max(1) > .3 * np.abs(pn).max())); pn = np.stack([body(pn[max(0, i - 100):, c], .7) for c in (0, 1)], 1); pn /= np.abs(pn).max(); [add(mus, at, pn[:int(6 * SR)] * shape(int(6 * SR), .002, 3.)[:, None], db(g)) for at, g in ((.02, -15), (AT['g4'] + .02, -12.5))]
-    hr = load('heart'); eh = uniform_filter1d(np.abs(hr), int(.04 * SR)); ph, _ = find_peaks(eh, height=.6 * eh.max(), distance=int(.7 * SR)); one = [body(hr[p - int(.10 * SR):p + int(.62 * SR)], 1.4) for p in ph[2:12]]; one = [c * shape(len(c), .02, .2) / np.abs(c).max() for c in one]; hbt = Z(); at = M.BUMP; k = 0
-    while at < B0 - .25: add(hbt, at, one[k % 10], db(-19 + 7 * float(M.smooth(at, M.BUMP, SEEN + 1)))); at += 1.02 - .42 * float(M.smooth(at, M.BUMP, SEEN)); k += 1
-    at = AT['g3'] + 1.9
-    while at < SH1 - .3: add(hbt, at, one[k % 10], db(-15 + 4 * float(M.smooth(at, AT['g3'], SH0)))); at += .92 - .30 * float(M.smooth(at, AT['g3'], SH0)); k += 1
-    mus += hbt[:, None]
+    def hitf(name, a_, L, w_, h): x = load(name, False); i = int(np.argmax(np.abs(x).max(1) > .3 * np.abs(x).max())) if a_ is None else int(a_ * SR); c = wide(x[max(0, i - 100):i + int(L * SR)], w_); c = np.stack([body(c[:, k], h) for k in (0, 1)], 1); return c / np.abs(c).max() * shape(len(c), .001, L * .6)[:, None]
+    peak_at('riser', A0 + .02, -15, .06, 1.5, 9, 3.); peak_at('choir', B0 - .01, -14.5, .02, 1.5, 5., 1.5); peak_at('suck', SEEN - .03, -17, .03, 1.5, .5, .2); peak_at('suck', B0 - .02, -15, .03, 1.5, 2.2, .3); peak_at('suck', SH1 - .05, -17, .05, 1.5, 1.6, .3)
+    bm, st_, bra = hitf('boom', None, 4., 1., 1.9), hitf('strings', .4, 4., 1.3, 0.), hitf('braam', None, 5., 1.3, 1.2)
+    for at, g in ((SEEN, -8.), (M.J1[1], -13.), (M.J2[1], -9.), (SH1, -9.)): add(mus, at, bm, db(g))
+    for at, g in ((SEEN, -11.5), (M.J1[1], -17.), (M.J2[1], -13.)): add(mus, at, st_ if at == SEEN else st_[:int(1.2 * SR)] * shape(int(1.2 * SR), .002, .6)[:, None], db(g))
+    add(mus, SEEN + .01, bra, db(-12)); add(mus, M.J2[1], bra[:int(2 * SR)] * shape(int(2 * SR), .004, .4)[:, None], db(-15))
+    pn = hitf('piano', None, 6., 1.3, .7); [add(mus, at, pn, db(g)) for at, g in ((.02, -15), (AT['g7'] + .9, -12.5))]
+    # ---- his heart: exactly the beats that shake the picture (motion.HEART) ----
+    hr = load('heart'); eh = uniform_filter1d(np.abs(hr), int(.04 * SR)); ph, _ = find_peaks(eh, height=.6 * eh.max(), distance=int(.7 * SR)); one = [body(hr[p - int(.10 * SR):p + int(.62 * SR)], 1.7) for p in ph[2:12]]; one = [c * shape(len(c), .02, .2) / np.abs(c).max() for c in one]; hbt = Z(); bt = [b for b, _ in M.HEART] + [M.CUT + .3]
+    for i, (at, k) in enumerate(M.HEART): L = min(int((bt[i + 1] - at + .10) * SR), len(one[0])); add(hbt, at - .10, one[i % 10][:L] * shape(L, .02, .10), db(-23.5 + 18.5 * k))
+    hbt *= 1 - M.smooth(t, M.CUT - .01, M.CUT + .02); B['heart'] = np.stack([hbt, hbt], 1) * .95
     # ---- phone: buzz opens the video, a camera alert brings her back ----
-    bz = load('buzz'); i = int(np.argmax(np.abs(bz) > .2 * np.abs(bz).max())); c = filt(bz[i - 200:i + int(.42 * SR)], 110, 'high'); u = Z(); add(u, .02, body(c * shape(len(c), .004, .06) / np.abs(c).max(), .6), db(-10)); pg = load('ping'); add(u, AT['g3'] - .52, pg * shape(len(pg), .002, .2) / np.abs(pg).max(), db(-17)); B['phone'] = np.stack([u, u], 1) * .8; send += u * .08
+    bz = load('buzz'); i = int(np.argmax(np.abs(bz) > .2 * np.abs(bz).max())); c = filt(bz[i - 200:i + int(.42 * SR)], 110, 'high'); u = Z(); add(u, .02, body(c * shape(len(c), .004, .06) / np.abs(c).max(), .6), db(-10)); pg = load('ping'); add(u, AT['g6'] - .50, pg * shape(len(pg), .002, .2) / np.abs(pg).max(), db(-17)); B['phone'] = np.stack([u, u], 1) * .8; send += u * .08; hu = load('hangup'); hu = filt(hu, [300, 5000], 'band'); w = Z(); add(w, M.HANG - .18, hu[:int(1.38 * SR)] * shape(int(1.38 * SR), .01, .04) / np.abs(hu).max(), db(-16)); B['phone'] += ears(w, 38, -40) + w[:, None] * .25; send += w * .10             # the call drops
     # ---- mix ----
     B['room'] = verb(send) * .50
     dk = filt(np.r_[act, np.zeros(SR)], 3.0, 'low', 1, True)[:n].clip(0, 1); dm = db(-6.0 * dk); da = db(-4.0 * dk); hush = db(-60 * (M.smooth(t, B0 - .015, B0 + .02) * (1 - M.smooth(t, B1 - .06, B1 + .02))))               # real silence
-    B['music'] = mus * db(2.5) * (dm * hush)[:, None]
+    hold = db(-22 * M.smooth(t, A0 + .03, A0 + .09) * (1 - M.smooth(t, SEEN - .16, SEEN - .10))); tail = db(-26 * M.smooth(t, M.CUT - .02, M.CUT + .05))              # the dark holds its breath before she is there
+    mid = filt(mus, [320, 4200], 'band', 2, True); mus = mus - mid * (1 - db(-9. * dk))[:, None]                          # the music steps out of the way of the words only
+    B['music'] = mus * db(2.0) * (dm * hush * hold * tail)[:, None]; B['heart'] *= db(-2.5 * dk)[:, None]
+    for k in ('whisper', 'ghost'): B[k] *= (hush * db(-9. * dk) * (1 - M.smooth(t, M.CUT - .02, M.CUT + .02)))[:, None]
+    B['hum'] *= (db(-4. * dk))[:, None]; B['self'] *= db(-6. * dk)[:, None]; B['gal'] *= db(2. * M.smooth(t, SEEN, SEEN + 1))[:, None]; B['vac'] *= db(2.5 * M.smooth(t, SEEN, SEEN + 1) * (1 - M.smooth(t, M.CUT, M.CUT + 1)))[:, None]; B['man'] *= db(2.5 * M.smooth(t, SEEN, SEEN + 1))[:, None]
     for k in ('robot', 'air', 'lamps', 'steps', 'door'): B[k] = B[k] * da[:, None]
-    for k in ('robot', 'air', 'lamps', 'room', 'self'): B[k] = B[k] * hush[:, None]
+    for k in ('robot', 'air', 'lamps', 'room', 'self', 'gal', 'rail', 'steps'): B[k] = B[k] * hush[:, None]
     post = 1 - M.smooth(t, M.CUT - .01, M.CUT + .06) * .93; B['air'] *= post[:, None]; B['room'] *= (1 - M.smooth(t, M.CUT, M.CUT + .5) * .8)[:, None]
     mix = sum(B.values()); mix = filt(mix, 34, 'high'); mix = mix - .20 * filt(mix, 62, 'low', 1) + .42 * filt(mix, 7500, 'high', 1); return mix, B         # a little less sub, a little more air
 

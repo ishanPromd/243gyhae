@@ -551,6 +551,9 @@ def build_figure():
         sp = c.splines.new('NURBS'); sp.points.add(5); sp.use_endpoint_u = True; sp.order_u = 4
         for p_, q_, rr in zip(sp.points, pts, (1, 1, 1, 1, 1, .45)): p_.co = (*q_, 1); p_.radius = rr
     ho = bpy.data.objects.new('hair', c); COL.objects.link(ho); c.materials.append(hairm); hs.append(ho)
+    global PLUMB; ho.shape_key_add(name='Basis'); PLUMB = ho.shape_key_add(name='plumb'); i = 0                 # head tilts sideways: the lengths still fall straight down
+    for sp in c.splines:
+        for p_ in sp.points: x_, y_, z_ = p_.co[:3]; PLUMB.data[i].co = (x_ - min(0., z_ + .06) * math.tan(.39) * .82, y_, z_); i += 1
     for o in hs: o.parent = head
 build_figure()
 FIG = [o for o in bpy.data.objects if o.parent in (fg, head)]; bsdf = lambda m: next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); STAT, CAMLED = bsdf(mStat), bsdf(mCam)
@@ -558,10 +561,10 @@ def stage(f):
     """per-frame light levels and figure position (set directly: no in-between motion)"""
     t = f / M.FPS
     for u, (v, e, st) in TUBES.items(): k = M.lamp(t, u); v.default_value = st * k + .004; e.default_value = st * k
-    x, y, sw, tilt, on = M.figure(t); fg.location = (x, y, -.045); fg.rotation_euler = (.010 * math.sin(t * 1.7), sw * .35, sw); head.rotation_euler = (.30, tilt, 0)
+    x, y, sw, tilt, on = M.figure(t); fg.location = (x, y, -.045); fg.rotation_euler = (.010 * math.sin(t * 1.7), sw * .35, sw); head.rotation_euler = (.30, tilt, 0); PLUMB.value = min(1., math.tan(max(0., tilt)) / math.tan(.39))
     for o in FIG: o.hide_render = not on
     red, k = M.robot_led(t); e = STAT.inputs; e['Emission Color'].default_value = c4(1., .05, .03) if red else c4(.75, .90, 1.); e['Emission Strength'].default_value = 4.5 * k if red else 5.
-    CAMLED.inputs['Emission Strength'].default_value = 5. if t > M.AT['g3'] - 1.2 else 1.2; rg.energy = (.085 if t < M.OUT_A[0] else .048 if t < M.TURN + .5 else 3.2) * k if red else 0.; hl.energy = 2.6 * (0. if red else 1.)
+    CAMLED.inputs['Emission Strength'].default_value = 5. if t > M.AT['g6'] - 1.0 else 1.2; rg.energy = (.085 if t < M.OUT_A[0] else .048 if t < M.OUT_B[0] + .3 else 3.2) * k if red else 0.; hl.energy = 2.6 * (0. if red else 1.)
 
 # ---------------------------------------------------------------- camera + animation
 cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); COL.objects.link(co); S.camera = co; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = 27.5; cam.clip_start = .02; cam.clip_end = 400

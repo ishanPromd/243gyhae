@@ -10,7 +10,7 @@
 
 **Surface scans**: Poly Haven (CC0)
 
-**Sound**: Epidemic Sound library recordings (25), licensed through Higgsfield for this video. The source files are not in this repository.
+**Sound**: Epidemic Sound library recordings (41), licensed through Higgsfield for this video. The source files are not in this repository.
 
 **Voices**: synthetic. The man and the girlfriend were made with Chatterbox (Resemble AI, MIT licence), the vacuum with Kokoro-82M (Apache 2.0). No real person's voice was cloned; the reference voices are Kokoro's own.
 

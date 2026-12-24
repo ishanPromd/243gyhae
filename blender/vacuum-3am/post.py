@@ -38,7 +38,7 @@ def mist(L, Z, t):
     h0, w0 = Z.shape; h, w = h0 // 4, w0 // 4; o, d = rays(t, h, w); n = 46; FAR = 46.; PW = 1.9
     e = np.linspace(0, 1, n + 1)**PW; jit = np.random.default_rng(int(t * 30 + .5) + 900).random((h, w)).astype('float32') * .8; S_ = np.zeros((h, w, 3), 'float32'); tr = np.ones((h, w), 'float32'); ln = np.linalg.norm(d, axis=-1); far = FAR; VS = np.zeros((n + 1, h, w, 3), 'float32'); VT = np.ones((n + 1, h, w), 'float32')
     lights = [((.82, M.LAMP_Y[u], 2.42), {3: (1., .96, .74), 4: (.92, 1., .80)}.get(u, (.96, 1., .82)), 1.0 * M.lamp(t, u)) for u in M.LAMP_Y] + [RED, GRN, (HALL[0], HALL[1], HALL[2] * float(np.clip(M.door(t) / 50, 0, 1)))]
-    rd, k_ = M.robot_led(t); rx, ry = [float(v) for v in M.robot(t)[:2]]; lights.append(((rx, ry, .16), (.03, .05, 1.), (.035 if t < M.OUT_A[0] else .020 if t < 20 else .22) * k_ * rd))
+    rd, k_ = M.robot_led(t); rx, ry = [float(v) for v in M.robot(t)[:2]]; lights.append(((rx, ry, .16), (.03, .05, 1.), (.035 if t < M.OUT_A[0] else .020 if t < M.OUT_B[0] + .3 else .22) * k_ * rd))
     for i in range(n):
         s = (e[i] + (e[i + 1] - e[i]) * jit) * far; ds = (e[i + 1] - e[i]) * far * ln; P = o + d * s[..., None]
         q = [((P[..., 0] * 1.5 + .10 * t) * 9) % 64, ((P[..., 1] * .75 - .16 * t) * 9) % 64, ((P[..., 2] * 1.9 - .05 * t) * 9) % 64]; dn = map_coordinates(FOG, q, order=1, mode='wrap')
