@@ -3,21 +3,21 @@ import numpy as np
 FPS = 30
 # ---- a phone call at 3 a.m.: key, speaker, start, length, caption ----
 LINES = [
-    ('m1', 'man', .35, 3.07, "Babe, wake up. My vacuum|just left my apartment."),
+    ('m1', 'man', 0.35, 3.07, "Babe, wake up. My vacuum|just left my apartment."),
     ('g1', 'gal', 3.55, 1.96, "What? It's 3 a.m."),
     ('m2', 'man', 5.62, 2.11, "The door's wide open.|And I locked it."),
     ('g2', 'gal', 7.95, 1.61, "Then... who opened it?"),
-    ('v1', 'vac', 9.62, 1.51, "Obstacle detected."),
-    ('m3', 'man', 12.32, .80, "What the\u2014"),
-    ('g3', 'gal', 13.75, 1.60, "What? What happened?"),
-    ('g4', 'gal', 16.10, 2.20, "Hey... what happened?|Talk to me!"),
+    ('v1', 'vac', 10.16, 1.51, "Obstacle detected."),
+    ('m3', 'man', 12.32, 0.73, "What the\u2014"),
+    ('g3', 'gal', 13.75, 1.50, "What? What happened?"),
+    ('g4', 'gal', 16.10, 2.19, "Hey... what happened?|Talk to me!"),
     ('v2', 'vac', 18.90, 1.59, "Please move your feet."),
-    ('g5', 'gal', 23.60, 1.60, "Hello? Say something!"),
+    ('g5', 'gal', 23.60, 1.93, "Hello? Say something!"),
     ('g6', 'gal', 25.85, 1.95, "Wait... I'm on your|door camera."),
-    ('g7', 'gal', 28.30, 1.10, "Don't turn around."),
-    ('v1b', 'vac', 31.55, 1.51, "Obstacle detected."),
-    ('g8', 'gal', 33.35, 1.40, "Hello? ...Hello?"),
-    ('v3', 'vac', 37.55, 2.01, "Cleaning complete.|Returning home."),
+    ('g7', 'gal', 28.30, 1.33, "Don't turn around."),
+    ('v1b', 'vac', 31.85, 1.51, "Obstacle detected."),
+    ('g8', 'gal', 33.62, 2.21, "Hello? ...Hello?"),
+    ('v3', 'vac', 38.25, 2.01, "Cleaning complete.|Returning home."),
 ]
 HOOK = (0., 3.50, "It's 3 a.m. My vacuum|just left my apartment.")      # readable from the first frame; stands in for the first caption
 AT = {k: t for k, _, t, _, _ in LINES}; LEN = {k: d for k, _, _, d, _ in LINES}
@@ -32,11 +32,11 @@ GONE = OUT_B[1]; M4 = GONE + .35; C5 = M4 + 1.95
 LOOK = AT['g6'] + 1.30                   # "...door camera": the phone whips round to it
 BACK = AT['g7'] + LEN['g7'] + .05                   # lights start to die: back to the corridor
 _d = AT['g7'] + LEN['g7'] + .10
-DYING = [(4, _d), (3, _d + .22), (2, _d + .62), (1, _d + 1.02)]      # tubes go out one by one towards the camera
-SHUT = (_d + .55, _d + 1.60)             # the door swings to and takes the last light with it
+DYING = [(4, _d), (3, _d + .20), (2, _d + .55), (1, _d + .88)]      # tubes go out one by one towards the camera
+SHUT = (_d + .42, _d + 1.36)             # the door swings to and takes the last light with it
 ROUND = AT['v1b'] + .55                  # he cannot help it: he starts to turn round
 CUT = AT['v1b'] + 1.45                   # picture is black from here on
-HANG = AT['g8'] + LEN['g8'] + 1.25                   # the call drops
+HANG = AT['g8'] + LEN['g8'] + .95                   # the call drops
 DUR = AT['v3'] + 2.35; N = int(CUT * FPS); NT = int(round(DUR * FPS))
 STEPS = [(t, a, i % 2) for i, (t, a) in enumerate(zip([.42, 1.20, 2.02, 2.78, 3.66, 4.52, 5.50, 6.34, 7.30, 8.12], [.80, .95, .72, .90, .70, .86, .62, .74, .55, .42]))]
 # the fright: he jumps the moment he sees her, four stumbling steps back, his back hits the railing, then he freezes and shakes
