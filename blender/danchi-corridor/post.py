@@ -22,31 +22,58 @@ def bloom(L):
 def curve(x):
     x = np.maximum(x, 0); y = np.where(x < .0031308, 12.92 * x, 1.055 * np.power(np.maximum(x, 1e-6), 1 / 2.4) - .055); k = .80
     return np.where(y > k, k + (1 - k) * (1 - np.exp(-(y - k) / (1 - k) * .85)), y)
+# ---- mist: ray-marched in the real corridor, lit by the same tubes, using the render's depth ----
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import motion as M
+from scipy.ndimage import map_coordinates
+def fbm3(n=64):
+    k = np.sqrt(sum(a**2 for a in np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n, np.fft.rfftfreq(n) * n, indexing='ij'))); amp = np.where(k > 0, np.maximum(k, 2.)**-2.1, 0); a = np.fft.irfftn(np.fft.rfftn(np.random.default_rng(8).normal(size=(n,) * 3)) * amp, s=(n,) * 3, axes=(0, 1, 2)); return (a / a.std()).astype('float32')
+FOG = fbm3(); SIG = .026
+RED, GRN, HALL = ((.12, 7.10, 1.83), (.05, .06, 1.), .05), ((.81, 31.8, 2.25), (.35, 1., .15), .16), ((.05, 11.72, 1.35), (.72, .86, 1.), .16)
+def rays(t, h, w):
+    x, y, z, p, yw, ro = [float(v) for v in M.camera(t)]; c, s_ = np.cos, np.sin
+    Rz = lambda a: np.array([[c(a), -s_(a), 0], [s_(a), c(a), 0], [0, 0, 1]]); Rx = lambda a: np.array([[1, 0, 0], [0, c(a), -s_(a)], [0, s_(a), c(a)]])
+    R = Rz(yw) @ Rx(np.pi / 2 + p) @ Rz(ro); f = 27.5 / 36 * h; v, u = np.mgrid[:h, :w]; d = np.stack([(u + .5 - w / 2) / f, -(v + .5 - h / 2) / f, -np.ones((h, w))], -1); return np.array([x, y, z]), (d @ R.T).astype('float32')
+def mist(L, Z, t):
+    h0, w0 = Z.shape; h, w = h0 // 4, w0 // 4; z = cv2.resize(np.minimum(Z, 70), (w, h), interpolation=cv2.INTER_AREA).astype('float32'); o, d = rays(t, h, w); n = 30
+    e = np.linspace(0, 1, n + 1)**1.6; jit = rng.random((h, w)).astype('float32') * .8; S_ = np.zeros((h, w, 3), 'float32'); tr = np.ones((h, w), 'float32'); ln = np.linalg.norm(d, axis=-1); far = np.minimum(z, 46.)
+    lights = [((.82, M.LAMP_Y[u], 2.42), {3: (1., .96, .74), 4: (.92, 1., .80)}.get(u, (.96, 1., .82)), 1.0 * M.lamp(t, u)) for u in M.LAMP_Y] + [RED, GRN, HALL]; tl = M.torch(t); tp = o + np.array([.02, 0, .02])
+    for i in range(n):
+        s = (e[i] + (e[i + 1] - e[i]) * jit) * far; ds = (e[i + 1] - e[i]) * far * ln; P = o + d * s[..., None]
+        q = [((P[..., 0] * 1.5 + .10 * t) * 9) % 64, ((P[..., 1] * .75 - .16 * t) * 9) % 64, ((P[..., 2] * 1.9 - .05 * t) * 9) % 64]; dn = map_coordinates(FOG, q, order=1, mode='wrap')
+        zc = np.maximum(P[..., 2], 0); out = P[..., 0] > 1.80; rho = SIG * np.clip(.72 + .95 * dn, .04, 4) * (.75 + 2.2 * np.exp(-zc / .38)); rho = np.where(out, SIG * .55, rho); a = np.exp(-rho * ds); J = np.zeros((h, w, 3), 'float32') + np.where(out, .0022, .0004)[..., None] * np.array([1.12, 1., .92], 'float32')
+        for (lx, ly, lz), col, I in lights:
+            if I < .002: continue
+            r2_ = (P[..., 0] - lx)**2 + (P[..., 1] - ly)**2 + (P[..., 2] - lz)**2; J += (.36 * I / (r2_ + .06) * np.where(out, .25, 1))[..., None] * np.array(col, 'float32')
+        if tl > 0: J += (.075 * tl / (s**2 + .30))[..., None] * np.array([1., .98, .95], 'float32')
+        S_ += (tr * (1 - a))[..., None] * J; tr *= a
+    S_ = cv2.resize(G(S_, .8), (w0, h0), interpolation=cv2.INTER_CUBIC); tr = cv2.resize(G(tr, .6), (w0, h0), interpolation=cv2.INTER_CUBIC); return L * tr[..., None] + np.maximum(S_, 0)
 files = sorted(glob.glob(f'{A.src}/*.exr')); prevL = None; ev = None; prevN = None; pipe = None
 if not A.stills:
     tmp = A.out + '.pre.mp4'
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '9M', '-maxrate', '12M', '-bufsize', '12M', '-g', '30', '-bf', '0', '-pix_fmt', 'yuv420p', '-color_range', 'tv', tmp], stdin=subprocess.PIPE)
 for n, f in enumerate(files):
-    L = OpenEXR.File(f).channels()['RGB'].pixels[..., ::-1].astype('float32'); hot = np.maximum(L - 1.2, 0); L = np.minimum(L, 1.2) + G(np.minimum(hot, 16), 1.15); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
+    ch = {k: v for p_ in OpenEXR.File(f).parts for k, v in p_.channels.items()}; ck = next(k for k in ch if 'Combined' in k); zk = next(k for k in ch if 'Depth' in k)
+    L = ch[ck].pixels[..., 2::-1].astype('float32'); Zb = ch[zk].pixels.astype('float32'); Zb = Zb[..., 0] if Zb.ndim == 3 else Zb; L = mist(np.maximum(L, 0), Zb, int(os.path.basename(f)[:4]) / 30)
+    hot = np.maximum(L - 1.2, 0); L = np.minimum(L, 1.2) + G(np.minimum(hot, 16), 1.15); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
     if not A.stills:                                                                                  # autofocus hunts once, just after the view drops to the robot
-        q = n / 30 - 9.25; fz = .9 * np.exp(-(q / .10)**2) + .45 * np.exp(-((q - .32) / .09)**2)
+        q = n / 30 - 10.12; fz = .9 * np.exp(-(q / .10)**2) + .45 * np.exp(-((q - .32) / .09)**2)
         if fz > .04: z = 1 + .007 * fz; L = cv2.warpAffine(G(L, .4 + 2.6 * fz), np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    lum = L @ np.array([.07, .72, .21], 'float32'); m = np.exp(np.log(np.minimum(lum, 2) + 1e-3).mean()); tgt = np.log(.16 / m)
-    ev = tgt if (ev is None or A.stills) else ev + (tgt - ev) * .055                                   # lagging auto-exposure
-    L = L * np.exp(ev * .8 + .2 * np.log(.16 / .05)) * np.array([1.0, .985, 1.01], 'float32')
+    lum = L @ np.array([.07, .72, .21], 'float32'); m = np.exp(np.log(np.minimum(lum, 2) + 1e-3).mean()); tgt = np.clip(np.log(.105 / m), 1.2, 2.45)
+    ev = tgt if (ev is None or A.stills) else ev + (tgt - ev) * .035                                   # lagging auto-exposure
+    L = L * np.exp(ev * .8 + .2 * np.log(.085 / .017)) * np.array([1.0, .985, 1.01], 'float32')
     L = (L + bloom(L)) * VIG + .0002
     # sensor noise in linear, then the phone's temporal + chroma denoise eats most of it, unevenly
     sh = np.sqrt(L * .0011 + 5e-6); last, nz = pick(POOL, last)
     nz = .55 * nz.mean(-1, keepdims=True) * 1.5 + .45 * nz
-    L = L * (1 + .55 * np.exp(-G(L.mean(-1), 12) / .05))[..., None]                                  # night-mode shadow lift
+    L = L * (1 + .12 * np.exp(-G(L.mean(-1), 12) / .05))[..., None]                                  # night-mode shadow lift
     L = L + sh * nz * .75
     if prevL is not None and not A.stills:
         d = G(np.abs(L - prevL).mean(-1), 2.5) / (G(L.mean(-1), 2.5) + .01); w = (.42 * np.exp(-(d / .16)**2))[..., None]; L = L * (1 - w) + prevL * w
     prevL = L; I = curve(L).astype('float32')
     Y = I @ np.array([.114, .587, .299], 'float32'); C = I - Y[..., None]; C = G(cv2.resize(C, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 2.0); C = cv2.resize(C + .0055 * pick(BLOT)[1] * np.clip(1.1 - 2.2 * cv2.resize(Y, (W // 2, H // 2)), 0, 1)[..., None], (W, H))
     base = cv2.bilateralFilter(Y, 5, .045, 2.2); Y = .55 * base + .45 * Y                               # watercolour smear
-    mk = 1 - np.clip((cv2.dilate(G(Y, 2), np.ones((9, 9))) - .72) / .2, 0, 1); Y = Y + 0.30 * mk * (Y - G(Y, 1.3)); Y = Y + .30 * Y * (1 - np.clip(Y, 0, 1)) * (Y - .46)                      # oversharpen + local tone mapping
-    sat = 1.22 * np.clip(Y * 6, .35, 1)[..., None]; I = Y[..., None] + C * sat
+    mk = 1 - np.clip((cv2.dilate(G(Y, 2), np.ones((9, 9))) - .72) / .2, 0, 1); Y = Y + 0.30 * mk * (Y - G(Y, 1.3)); Y = Y + .42 * Y * (1 - np.clip(Y, 0, 1)) * (Y - .40)                      # oversharpen + local tone mapping
+    Y = np.maximum(Y - .032, 0) / .968; sat = 1.38 * np.clip(Y * 6, .35, 1)[..., None]; I = Y[..., None] + C * sat
     I = I + pick(FINE)[1] * .010 * np.clip(1.25 - Y, .25, 1)[..., None]; u8 = (np.clip(I, 0, 1) * 255 + .5).clip(0, 255).astype('uint8')
     if A.stills: os.makedirs(A.out, exist_ok=True); cv2.imwrite(f'{A.out}/{os.path.basename(f)[:-4]}.jpg', u8, [1, 82])
     else: pipe.stdin.write(u8.tobytes())

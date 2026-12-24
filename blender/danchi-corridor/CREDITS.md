@@ -10,4 +10,4 @@
 
 **Surface scans**: Poly Haven (CC0)
 
-**Sound**: Epidemic Sound library recordings, licensed through Higgsfield. The source files are not in this repository.
+**Sound**: Epidemic Sound library recordings (12), licensed through Higgsfield. The source files are not in this repository.

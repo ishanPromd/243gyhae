@@ -46,12 +46,13 @@ def camera(t):
     x = .90 + .030 * lat * walk + .035 * wander(t, 1, .08, .35) - .05 * smooth(t, 8, 10)
     z = 1.47 - .017 * np.cos(2 * np.pi * (ph - .08)) * walk - .006 * impulse(t, 2, 6.5, 11) + .006 * wander(t, 3, .2, .9)
     z = z - .05 * smooth(t, 9, 10.4)
-    pitch = -(6.0 + 2 * smooth(t, 4.6, 6) + 3 * smooth(t, 5.9, 7.3) + 5.5 * settle(t, 7.55, .9) + 4 * settle(t, 9.05, 1.2) + 5.5 * settle(t, 10.15, .85))
+    pitch = -(6.0 + 2 * smooth(t, 4.6, 6) + 3 * smooth(t, 5.9, 7.3) + 5.5 * settle(t, 7.55, .9) + 4 * settle(t, 9.00, 1.2) - 9.0 * settle(t, 9.98, 1.35) + 1.6 * settle(t, 11.0, 1.1))
     pitch = pitch + .85 * impulse(t, 4, 5.2, 8) * -1 + .28 * np.cos(2 * np.pi * (ph + .1)) * walk + .55 * wander(t, 5, .25, 2.2) + .075 * wander(t, 6, 5, 11)
-    yaw = -7.5 * smooth(t, 1.1, 2.3) + 10.5 * smooth(t, 3.4, 5.4) - 3.2 * settle(t, 7.2, .8) - 2.4 * settle(t, 9.3, 1.1) + 1.0 * settle(t, 10.6, 1.0)
+    yaw = -7.5 * smooth(t, 1.1, 2.3) + 10.5 * smooth(t, 3.4, 5.4) - 3.2 * settle(t, 7.2, .8) - 2.4 * settle(t, 9.3, 1.1) + .8 * settle(t, 10.0, 1.2)
     yaw = yaw + .62 * lat * walk + .50 * impulse(t, 7, 4.3, 7) + .72 * wander(t, 8, .2, 1.9) + .075 * wander(t, 9, 5, 11)
     roll = .8 + .62 * np.sin(np.pi * (ph + .3)) * walk + .55 * impulse(t, 10, 4.7, 7) + .6 * wander(t, 11, .15, 1.3)
     # startled flinch, a beat before the step back
+    sh = smooth(t, 10.0, 10.5); pitch = pitch + sh * .16 * wander(t, 20, 5, 9); yaw = yaw + sh * .14 * wander(t, 21, 5, 9)      # the hand starts to tremble
     fl = np.where(t > 10.55, np.exp(-np.maximum(t - 10.55, 0) * 5) * np.sin(np.maximum(t - 10.55, 0) * 13), 0)
     return x, y, z, (pitch + 1.6 * fl) * D, (yaw + .8 * fl) * D, (roll + .7 * fl) * D
 
@@ -67,3 +68,36 @@ def robot(t):
     d = .47 * np.maximum(g - 1.55, 0); y = 11.62 + .07 * smooth(t, 7.1, WALL_BUMP) + .006 * np.sin(t * 5.1); y = y - d; x = x - .10 * np.sin(np.minimum(d, 1.2) * 1.5)
     sill = -.035 * np.exp(-((x + .20) / .05) ** 2) + .05 * np.exp(-((x - .06) / .05) ** 2)
     return x, y, h, np.where(t < 8, sill, 0) + .004 * np.sin(t * 31) * (t > 5)
+
+# ---- lights and the figure -------------------------------------------------------------
+LAMP_Y = {u: u * 6.4 + 3.4 for u in range(-1, 5)}
+BLACKOUTS = [(6.92, 7.06), (9.62, 9.94), (11.36, 11.52)]        # every corridor tube drops out; the figure has moved when they return
+def _strike(d):
+    """Old tube re-striking after a cut: two false starts, then up to level."""
+    return float(np.interp(d, [0, .02, .05, .07, .13, .16, .19, .22, .5], [0, .75, .5, .08, .05, .9, .6, .85, 1.]))
+def lamp(t, u):
+    """0..1 brightness of tube u at time t"""
+    lv = {-1: 1., 0: 1., 1: .92, 2: 0., 3: .85, 4: .8}[u]
+    if u == 3:                                                      # the bad one: irregular sputter all along
+        r = np.random.default_rng(int(t * 15) + 77); bad = np.sin(t * 2.1) + np.sin(t * 5.3 + 1) > .55
+        lv *= r.choice([.12, .3, .7, 1.]) if bad else .93 + .07 * r.random()
+    for a, b in BLACKOUTS:
+        if a <= t < b: return .0 if t > a + .035 else lv * .35
+        if b <= t < b + .5: lv *= _strike(t - b)
+    if t > 9.94 and u == 1: lv *= .55 + .06 * np.sin(t * 41)          # never fully recovers
+    if t > 11.52 and u == 1: lv *= 1.25 if int(t * 30) % 5 else .45
+    return float(lv)
+def figure(t):
+    """x, y, facing sway (rad), head tilt - only ever moves while the lights are out"""
+    k = 0 if t < 6.98 else 1 if t < 9.78 else 2 if t < 11.44 else 3
+    x, y = [(1.16, 25.2), (1.10, 19.6), (1.12, 15.4), (1.06, 13.35)][k]
+    return x, y, .025 * np.sin(t * .9), (.03, .05, .09, .13)[k]
+
+TORCH_ON = 10.50
+def torch(t):
+    """phone flashlight: thumbed on after the scare, browns out with the last blackout"""
+    if t < TORCH_ON: return 0.
+    for a, b in BLACKOUTS:
+        if a <= t < b: return 0. if t > a + .03 else .4
+        if b <= t < b + .3: return float(np.interp(t - b, [0, .03, .06, .10, .3], [0, .9, .25, .8, 1.]))
+    return 1.

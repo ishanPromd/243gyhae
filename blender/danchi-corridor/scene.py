@@ -121,9 +121,13 @@ def floor_mat():
     d = g.math('MINIMUM', g.math('ADD', d, g.math('MULTIPLY', seam, .55)), .95)
     k = g.math('MULTIPLY', g.scan('concrete_floor_worn_001', 1.5, 4.5), g.scan('garage_floor', 2.2, .8)); g.set(Base_Color=g.tint(g.mix(d, c4(.225, .24, .243), c4(.062, .064, .064)), k), Specular_IOR_Level=.42)
     g.set(Roughness=g.math('ADD', g.math('ADD', g.ramp(g.noise(3.1, 6, .66, (1, .2, 1)), .33, .68, .20, .27), g.math('MULTIPLY', g.scan('garage_floor', 2.2, 1, 'rough'), .13)), g.math('MULTIPLY', path, .16)))
+    wet = g.ramp(g.math('ADD', g.noise(1.15, 5, .6, (1, .45, 1)), g.math('MULTIPLY', g.noise(9), .16)), .60, .67)                    # standing water
+    damp = g.ramp(g.noise(.8, 4, .6, (1, .6, 1)), .38, .58)
+    rs = g.b.inputs['Roughness'].links[0].from_socket; cs = g.b.inputs['Base Color'].links[0].from_socket
+    g.set(Roughness=g.mixf(wet, g.math('SUBTRACT', rs, g.math('MULTIPLY', damp, .12)), .045), Base_Color=g.mix(g.math('ADD', g.math('MULTIPLY', damp, .35), g.math('MULTIPLY', wet, .30)), cs, c4(.030, .034, .035)))
     # embossed non-slip texture
     h = g.math('ADD', g.math('ADD', g.math('MULTIPLY', g.noise(95, im=DOTS), .45), g.math('MULTIPLY', g.scan('concrete_floor_worn_001', 1.5, 1, 'disp'), 1.8)), g.math('ADD', g.math('MULTIPLY', g.noise(1.4, 4), .12), g.math('MULTIPLY', seam, -1.5)))
-    g.bump(h, .0005); return g.cheap((.165, .176, .178))
+    bp = g.bump(h, .0005); g.l(g.math('SUBTRACT', 1., g.math('MULTIPLY', wet, .93)), bp.inputs['Strength']); return g.cheap((.165, .176, .178))
 
 def tex_mat(name, img, rough=.5, emit=0., metal=0.):
     g = G(name); i = g.n('TexImage'); i.image = bpy.data.images.load(os.path.abspath(img)); i.extension = 'EXTEND'
@@ -164,6 +168,11 @@ mTube.cycles.emission_sampling = mTube2.cycles.emission_sampling = 'NONE'
 def emitter(n, col, st):
     g = G(n); e = g.n('Emission'); e.inputs[0].default_value = c4(*col); e.inputs[1].default_value = st; g.l(e.outputs[0], g.o.inputs[0]); return g.m
 mEmA = emitter('emA', (.93, 1., .95), 45); mTube3 = simple('tube3', (.8, .8, .8), .4, emit=(1, .95, .86), es=22, var=0); mEmC = emitter('emC', (1, .95, .86), 21); mEmB = emitter('emB', (.86, .97, 1.), 32)
+TORCH_W = 72.; TUBES = {}
+def tube_pair(u):
+    col, st = {-1: ((.84, 1., .97), 46), 0: ((.80, 1., .96), 46), 1: ((.84, 1., .98), 44), 2: ((.8, 1, 1), 30), 3: ((.74, .96, 1.), 48), 4: ((.80, 1., .92), 36)}[u]
+    v = simple(f'tubev{u}', (.5, .5, .5), .4, emit=col, es=st, var=0); e = emitter(f'tubee{u}', col, st)
+    TUBES[u] = (next(n for n in v.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'], next(n for n in e.node_tree.nodes if n.type == 'EMISSION').inputs[1], st); return v, e
 def light(kind, loc, col, watts, size):
     l = bpy.data.lights.new('l', kind); l.color = col; l.energy = watts; o = bpy.data.objects.new('l', l); COL.objects.link(o); o.location = loc
     if kind == 'AREA': l.shape = 'DISK'; l.size = size
@@ -358,12 +367,12 @@ for u in range(-1, NU):
     for zz in (.35, 1.45, 2.3): cyl((W - .075, yd, zz), (W - .075, yd, zz + .022), .053, mSt, 28); box(W - .03, W, yd - .012, yd + .012, zz, zz + .022, mSt, 0) if zz < 1.2 else None
     cyl((W - .075, yd, -.03), (W - .075, yd, .10), .056, mPipe, 28); cyl((W - .075, yd, -.03), (W - .075, yd, .012), .075, mSkirt, 28, r2=.060); cyl((W - .075, yd, 1.06), (W - .075, yd, 1.15), .055, mPipe, 28)
     # reflector batten light with a bare tube
-    yc = y0 + UNIT / 2 + .2; xc = .82; t = (mTube, mTube2, mTube, mTube3, mTube2, mTube)[(u + 1) % 6]
+    yc = y0 + UNIT / 2 + .2; xc = .82; t, te = tube_pair(u)
     me = bpy.data.meshes.new('refl'); hl = .33; pr = [(-.075, 0), (.075, 0), (.075, -.012), (.022, -.052), (-.022, -.052), (-.075, -.012)]
     me.from_pydata([(xc + x, yc + s * hl, H + z) for s in (-1, 1) for x, z in pr], [], [tuple(range(6)), tuple(range(11, 5, -1))] + [(i, i + 6, (i + 1) % 6 + 6, (i + 1) % 6) for i in range(6)]); me.update(); obj('refl', me, mPl)
     vis = cyl((xc, yc - .295, H - .078), (xc, yc + .295, H - .078), .0155, t, 16, name='tube')      # what the lens sees
     vis.visible_diffuse = vis.visible_shadow = vis.visible_glossy = False
-    lamp = cyl((xc, yc - .295, H - .078), (xc, yc + .295, H - .078), .017, {mTube: mEmA, mTube2: mEmB, mTube3: mEmC}[t], 5, name='lamp')   # what lights the scene: 5 sides, no caps
+    lamp = cyl((xc, yc - .295, H - .078), (xc, yc + .295, H - .078), .017, te, 5, name='lamp')   # what lights the scene: 5 sides, no caps
     bm = bmesh.new(); bm.from_mesh(lamp.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) == 5], context='FACES_ONLY'); bm.to_mesh(lamp.data); bm.free(); lamp.visible_camera = False
     for s in (-1, 1): box(xc - .014, xc + .014, yc + s * .312 - .012, yc + s * .312 + .012, H - .10, H - .045, mPl, .003); cyl((xc, yc + s * .30, H - .078), (xc, yc + s * .275, H - .078), .0162, mAl, 16)
 # conduit run + junction boxes along wall top, and an untidy phone cable
@@ -466,7 +475,7 @@ for y in (3.1, 9.5, 15.9, 22.3): cyl((W - .085, y, -.022), (W - .085, y, -.016),
 # outside: opposite blocks, dark ground, a few street lamps
 block('fA', 9, 8, 3, (7, 66), (1, .30), -14.5); block('fB', 12, 6, 5, (-8, 128), (1, .06), -13)
 box(2, 160, -20, 200, -12.2, -12, mNight, 0)
-wd = bpy.data.worlds.new('w'); S.world = wd; wd.use_nodes = True; bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.42, .46, .55, 1); bg.inputs[1].default_value = .008
+wd = bpy.data.worlds.new('w'); S.world = wd; wd.use_nodes = True; bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.42, .46, .55, 1); bg.inputs[1].default_value = .0045
 
 # ---------------------------------------------------------------- robot vacuum
 rb = bpy.data.objects.new('robot', None); COL.objects.link(rb); rb.rotation_mode = 'XYZ'
@@ -477,10 +486,61 @@ for k in range(3): c = curve([(0, 0, 0), (.05 * math.cos(k * 2.094), .05 * math.
 for o in rp: o.parent = rb
 for tc in VTC: tc.object = rb
 
+# ---------------------------------------------------------------- the figure
+fg = bpy.data.objects.new('figure', None); COL.objects.link(fg); head = bpy.data.objects.new('head', None); COL.objects.link(head); head.parent = fg; head.location = (0, 0, 1.40)
+def build_figure():
+    # local space: faces -y (towards the camera), 1.58 m tall, hem never reaches the floor
+    r = random.Random(11); g = G('gown'); st = g.ramp(g.noise(5, 5, .6, (1, 1, .4)), .42, .72); lo_ = g.ramp(g.xyz()[2], .15, .75, .75, 0)
+    g.set(Base_Color=g.mix(g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', st, .4), lo_), .9), c4(.72, .73, .72), c4(.12, .115, .105)), Roughness=.9); g.bump(g.noise(260), .0006); gown = g.m
+    skin = simple('skin', (.47, .49, .48), .45, var=.08); hairm = simple('hair', (.006, .006, .007), .33); V, F = [], []; n, m = 120, 46
+    zs = np.linspace(1.385, .13, m); wx = np.interp(zs, [.13, .5, .95, 1.12, 1.28, 1.34, 1.385], [.235, .20, .150, .142, .172, .165, .062]); wy = np.interp(zs, [.13, .5, .95, 1.12, 1.28, 1.385], [.170, .145, .105, .100, .105, .055])
+    ph = [r.uniform(0, 6.28) for _ in range(6)]
+    for i, z in enumerate(zs):
+        d = np.clip((1.12 - z) / 1.0, 0, 1)
+        for j in range(n):
+            a = j / n * 2 * math.pi; f = d * (.10 * math.sin(a * 7 + ph[0] + z * 1.2) + .07 * math.sin(a * 12 + ph[1] - z * 2) + .04 * math.sin(a * 19 + ph[2])) + .012 * math.sin(a * 5 + z * 23 + ph[3])
+            hem = (.05 * math.sin(a * 9 + ph[4]) + .035 * math.sin(a * 23 + ph[5])) * (i / (m - 1)) ** 14; V.append((wx[i] * (1 + f) * math.cos(a), wy[i] * (1 + f * 1.3) * math.sin(a), z + hem))
+    F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
+    me = bpy.data.meshes.new('gown'); me.from_pydata(V, [], F); me.update(); out = [obj('gown', me, gown, smooth=True)]
+    for sd in (-1, 1):                                                                       # sleeves, wrists, long hands
+        V, n2, m2 = [], 28, 26
+        for i in range(m2):
+            q = i / (m2 - 1); cx = sd * (.150 + .055 * math.sin(q * 1.9)); cy = -.012 - .055 * q * q; z = 1.315 - .60 * q; rad = np.interp(q, [0, .12, .5, .9, 1], [.045, .056, .050, .062, .066])
+            for j in range(n2): a = j / n2 * 2 * math.pi; w = rad * (1 + .10 * math.sin(a * 5 + q * 9 + sd) * q + .07 * math.sin(q * 34 + a * 2) * (.3 < q < .75)); V.append((cx + w * math.cos(a) * .85, cy + w * math.sin(a), z))
+        F = [(i * n2 + j, i * n2 + (j + 1) % n2, (i + 1) * n2 + (j + 1) % n2, (i + 1) * n2 + j) for i in range(m2 - 1) for j in range(n2)]
+        me = bpy.data.meshes.new('sleeve'); me.from_pydata(V, [], F); me.update(); out.append(obj('sleeve', me, gown, smooth=True)); hx, hy = sd * .202, -.068
+        out.append(cyl((hx, hy, .76), (hx, hy - .004, .665), .021, skin, 16, r2=.018)); out.append(ball((hx, hy - .006, .635), .036, skin, (.52, .9, 1.15)))
+        for k in range(4):
+            fx = hy - .036 + k * .020; ln = (.070, .082, .078, .060)[k]; out.append(curve([(hx, fx, .61), (hx - sd * .004, fx - .002, .61 - ln * .5), (hx - sd * .014, fx - .004, .61 - ln)], .0066, skin))
+        out.append(curve([(hx - sd * .008, hy - .034, .645), (hx - sd * .016, hy - .050, .612), (hx - sd * .018, hy - .050, .585)], .0072, skin))
+    for o in out: o.parent = fg
+    hs = [ball((0, 0, .075), .088, skin, (.80, .96, 1.22)), cyl((0, .012, -.07), (0, .008, .02), .044, skin, 20), ball((0, -.080, .055), .014, skin, (.8, 1, 1.5))]
+    for sx in (-1, 1): hs.append(ball((sx * .030, -.071, .088), .0165, mBk, (1.1, .55, .75)))
+    hs.append(ball((0, -.076, .012), .012, mBk, (1.5, .5, .55)))
+    c = bpy.data.curves.new('hair', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .0026; c.bevel_resolution = 0; c.resolution_u = 5
+    for i in range(3000):
+        a = r.uniform(0, 2 * math.pi); e = r.uniform(.15, 1.0); front = -math.sin(a)                       # roots over the scalp, parting on top
+        if front > .86 and r.random() < .75: continue                                                       # thin gap down the face
+        rt = np.array([.074 * math.cos(a) * math.sin(e * 1.45), .088 * math.sin(a) * math.sin(e * 1.45), .078 + .110 * math.cos(e * 1.45)]); ln = r.uniform(.44, .66) * (1 if r.random() < .9 else .6); out_ = np.array([math.cos(a), math.sin(a), 0]); cl = round(a * 9) / 9 - a
+        w1 = .092 + r.uniform(0, .014); pts = [rt, rt * 1.02 + out_ * .012 + [0, 0, -.01], np.array([w1 * math.cos(a) * .93, w1 * math.sin(a) * 1.08, .05]), np.array([(w1 + .008) * math.cos(a + cl * .5), (w1 + .012) * math.sin(a + cl * .5), -.10]), np.array([.128 * math.cos(a + cl * .8) + r.gauss(0, .008), .150 * math.sin(a + cl * .8) + r.gauss(0, .008), -.10 - ln * .55]), np.array([.118 * math.cos(a + cl) + r.gauss(0, .014), .152 * math.sin(a + cl) + r.gauss(0, .014), -.10 - ln])]
+        pts = [np.array(p_) + [0, min(0, p_[2]) * math.tan(.30), 0] for p_ in pts]                       # head is bowed: hair still hangs plumb
+        sp = c.splines.new('NURBS'); sp.points.add(5); sp.use_endpoint_u = True; sp.order_u = 4
+        for p_, q_, rr in zip(sp.points, pts, (1, 1, 1, 1, 1, .45)): p_.co = (*q_, 1); p_.radius = rr
+    ho = bpy.data.objects.new('hair', c); COL.objects.link(ho); c.materials.append(hairm); hs.append(ho)
+    for o in hs: o.parent = head
+build_figure()
+def stage(f):
+    """per-frame light levels and figure position (set directly: no in-between motion)"""
+    t = f / M.FPS
+    for u, (v, e, st) in TUBES.items(): k = M.lamp(t, u); v.default_value = st * k + .004; e.default_value = st * k
+    td.energy = TORCH_W * M.torch(t); to.hide_render = td.energy < .01
+    x, y, sw, tilt = M.figure(t); fg.location = (x, y, 0); fg.rotation_euler = (0, sw * .4, sw); head.rotation_euler = (.30, tilt, 0)
+
 # ---------------------------------------------------------------- camera + animation
 cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); COL.objects.link(co); S.camera = co; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = 27.5; cam.clip_start = .02; cam.clip_end = 400
 cam.dof.use_dof = True; cam.dof.focus_distance = 4.5; cam.dof.aperture_fstop = 11
 co.rotation_mode = 'YXZ'
+td = bpy.data.lights.new('torch', 'SPOT'); td.color = (.96, .98, 1.); td.spot_size = math.radians(84); td.spot_blend = 1.; td.shadow_soft_size = .004; to = bpy.data.objects.new('torch', td); COL.objects.link(to); to.parent = co; to.location = (.014, .018, .0)
 from mathutils import Matrix
 co.rotation_mode = 'QUATERNION'; prev = None
 for f in range(-1, M.N + 2):
@@ -493,7 +553,7 @@ for f in range(-1, M.N + 2):
 
 # ---------------------------------------------------------------- render
 r = S.render; r.engine = 'CYCLES'; r.resolution_x = A.w; r.resolution_y = A.w * 16 // 9; r.resolution_percentage = 100; r.fps = 30; r.use_persistent_data = True
-r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'ZIP'
+r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.view_layers[0].use_pass_z = True; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'ZIP'
 r.use_motion_blur = True; r.motion_blur_shutter = .8
 c = S.cycles; c.device = 'CPU'; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.adaptive_min_samples = 16; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'
 c.max_bounces = 5; c.diffuse_bounces = 4; c.glossy_bounces = 2; c.transmission_bounces = 1; c.sample_clamp_indirect = 3; c.caustics_reflective = False; c.caustics_refractive = False; c.use_light_tree = not A.nolt; c.rolling_shutter_type = 'TOP'; c.rolling_shutter_duration = .35; c.blur_glossy = .6
@@ -501,4 +561,4 @@ if __name__ == '__main__':
     for f in ([int(v) for v in A.frames.split(',')] if A.frames else range(A.a, A.b, A.step)):
         fn = f'{A.out}/{f:04d}.exr'
         if os.path.exists(fn): continue
-        S.frame_set(f); c.seed = f; r.filepath = fn; bpy.ops.render.render(write_still=True)
+        S.frame_set(f); stage(f); c.seed = f; r.filepath = fn; bpy.ops.render.render(write_still=True)

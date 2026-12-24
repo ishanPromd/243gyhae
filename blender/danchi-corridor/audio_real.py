@@ -1,5 +1,5 @@
 """Soundtrack cut from real recordings, timed by motion.py. python audio_real.py SFXDIR OUT.wav
-SFXDIR (licensed, keep out of git): steps night lamp robot cloth clunk handle .mp3"""
+SFXDIR (licensed, keep out of git): steps wet night lamp tube robot cloth clunk handle wind drip breath .mp3"""
 import os, subprocess, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,8 +11,7 @@ import motion as M
 
 SR = 48000; n = int(SR * M.DUR); t = np.arange(n) / SR
 LUFS, CEIL = -20.0, -3.0                     # integrated target; sample-peak ceiling (true peak ends under -2)
-LAMP_Y0, LAMP_DY = 3.4, 6.4
-NIGHT_AT, ROBOT_AT, LAMP_AT = 32.0, 24.0, 5.0  # seconds into each recording; 32-44 s of the night bed has no faint chirps
+NIGHT_AT, ROBOT_AT, LAMP_AT, WIND_AT = 32.0, 24.0, 5.0, 89.0  # seconds into each recording; 32-44 s of the night bed has no faint chirps; a gust peaks at 101 s of the wind
 db = lambda x: 10 ** (np.asarray(x, float) / 20)
 rms = lambda x: np.sqrt(np.mean(np.square(x)) + 1e-15)
 def filt(x, f, kind, o=2, zero=False):
@@ -59,6 +58,18 @@ def footsteps(d, rng):
             add(bus, i - L - int(.004 * SR), filt(drag, [500, 6000], 'band') * shape(L, .07, .03), db(-43) * loud / ref)
     return limit(bus[:, None], db(-11.5))[:, 0], log                # the small capsule rounds off the heel peaks
 
+def damp(d):
+    """The thin film of water: only the hiss and peel of wet soles, tucked under the dry steps."""
+    x = filt(load(d, 'wet').mean(1), [1300, 6500], 'band', zero=True); on = onsets(x, .10); on = on[(on > 5 * SR) & (on < 45 * SR)]; L = int(.36 * SR); pre = int(.006 * SR); c = []
+    for a in on:                                                   # squeaky ones show up as a sharp spectral line; leave those out
+        p = np.abs(np.fft.rfft(x[a:a + L] * np.hanning(L))) ** 2; p = uniform_filter1d(p, 9); f = np.arange(len(p)) * SR / L; b = p[(f > 1500) & (f < 6000)]
+        c.append(b.max() / b.mean())
+    pick = np.sort(np.argsort(c)[:len(M.STEPS)]); bus = np.zeros(n)
+    for k, (ts, loud, _) in enumerate(M.STEPS):
+        a = on[pick[k % len(pick)]]; s = x[a - pre:a - pre + L] * shape(L, .004, .15); s = limit((s / rms(s[pre:pre + int(.03 * SR)]))[:, None], 2.5)[:, 0]
+        add(bus, int(round(ts * SR)) - pre, s, db(-36) * loud)
+    return bus
+
 def clothes(d, rng):
     x = load(d, 'cloth').mean(1); x = filt(x, [350, 4500], 'band'); e = uniform_filter1d(np.abs(x), int(.12 * SR))
     pk, _ = find_peaks(e, distance=int(.38 * SR), height=.5 * e.max()); pk = pk[(pk > .4 * SR) & (pk < len(x) - .4 * SR)]
@@ -71,7 +82,7 @@ def clothes(d, rng):
 def handling(d):
     """Fingers on the phone, only when the hand jolts after the walk has stopped (the flinch)."""
     q = np.arange(0, M.DUR, .01); a = np.stack(M.camera(q)[3:5]); j = np.sqrt((np.gradient(np.gradient(a, .01, axis=1), .01, axis=1) ** 2).sum(0))
-    st = [s[0] for s in M.STEPS]; g = int(np.argmax(np.diff(st))); j[(q < st[g] + .5) | (q > M.DUR - .6)] = 0
+    st = [s[0] for s in M.STEPS]; g = int(np.argmax(np.diff(st))); j[(q < max(st[g] + .5, M.BLACKOUTS[1][1] + .3)) | (q > min(st[g + 1], M.DUR - .6))] = 0
     x = filt(load(d, 'handle').mean(1), [120, 5000], 'band'); s = x[int(3.85 * SR):int(4.35 * SR)]; bus = np.zeros(n)
     at = float(q[np.argmax(j)]); add(bus, int((at - .10) * SR), s * shape(len(s), .05, .15) / rms(s), db(-48)); return bus, at
 
@@ -96,6 +107,39 @@ def knocks(d, sc):
     add(bus, int(M.WALL_BUMP * SR) - 48, s, db(-39))
     c = int(np.argmax(sc['x'] > .04)); add(bus, int(sc['q'][c] * SR) - 48, resample_poly(s, 10, 9), db(-46))     # wheels drop off the sill
     return bus
+
+def tubes(d, rng):
+    """Hum follows the brightness of every tube; each strike or drop-out ticks, with real distance and travel time."""
+    q = np.arange(0, M.DUR, .002); cx, cy = M.camera(q)[:2]; hum = np.zeros(len(q)); bus = np.zeros(n); log = []
+    x = filt(load(d, 'tube').mean(1), [500, 9000], 'band', zero=True); e = maximum_filter1d(np.abs(x), 96); e[:int(.5 * SR)] = 0
+    pk, _ = find_peaks(e, height=12 * np.median(e), distance=int(.12 * SR)); pk = pk[(pk > SR) & (pk < len(x) - SR)]; ticks = []
+    for p in pk: s = x[p - int(.003 * SR):p + int(.05 * SR)] * shape(int(.003 * SR) + int(.05 * SR), .002, .03); ticks.append(s / np.abs(s).max())
+    for u, ly in M.LAMP_Y.items():
+        b = np.array([M.lamp(v, u) for v in q]); hum += b * (.12 + .95 / (1 + ((cy - ly) / 1.3) ** 2)); dist = np.hypot(ly - cy, 1.0)
+        w = 10; jump = np.r_[b[w:] - b[:-w], np.zeros(w)]
+        for sg, thr, g0 in ((1, .28, 1.), (-1, .32, .45)):
+            for i in find_peaks(sg * jump, height=thr, distance=25)[0]:
+                at = q[i] + .012 + dist[i] / 343 + rng.uniform(-.006, .006); g = db(-22) * g0 * abs(jump[i]) * rng.uniform(.5, 1.1) * 2.6 / (dist[i] + 1.6)
+                add(bus, int(at * SR), ticks[rng.integers(len(ticks))], g); log.append((round(float(q[i]), 3), u, sg))
+    return uniform_filter1d(np.interp(t, q, hum), int(.012 * SR)), bus, sorted(log)
+
+def wind(d):
+    x = load(d, 'wind').mean(1); i = int(WIND_AT * SR); x = filt(x, [190, 2500], 'band')[i:i + n]; a = M.BLACKOUTS[1][0]
+    return x / rms(x[-2 * SR:]) * db(-43) * M.smooth(t, a - .7, M.DUR + .5) ** .8
+
+def drips(d):
+    x = load(d, 'drip').mean(1); a = int(np.argmax(np.abs(x) > .1 * np.abs(x).max())); s = x[a - 96:a + int(.3 * SR)]; s = s * shape(len(s), .001, .12) / rms(s[:int(.05 * SR)]); bus = np.zeros(n)
+    for (a, b), up, dn, g in zip(M.BLACKOUTS[1:], (10, 9), (9, 10), (-43, -41)): add(bus, int((a + .72 * (b - a)) * SR), resample_poly(s, up, dn), db(g))
+    return bus
+
+def breathing(d):
+    """The person filming: a caught breath once the lights are back, held, let out in shivers, then in again."""
+    x = filt(load(d, 'breath').mean(1), [150, 7500], 'band'); x = x / np.sqrt(uniform_filter1d(x ** 2, int(.08 * SR)) + 1e-8) ** .62      # near phone, so evened out
+    q = np.arange(len(x)) / SR; x = x * db(np.interp(q, [2.21, 2.27, 2.9, 3.0], [0, 4, 4, 0]))      # the let-out is far weaker in the take
+    ref = rms(x[int(1.95 * SR):int(2.15 * SR)]); bus = np.zeros(n); at = M.BLACKOUTS[1][1] + .41
+    for a, b, w, g in ((1.76, 2.98, at, -35), (.10, .84, at + 1.27, -36.5)):
+        s = x[int(a * SR):int(b * SR)]; add(bus, int(w * SR), s * shape(len(s), .03, .05) / ref, db(g))
+    return bus, at
 
 def corridor(rng):
     """Early slaps of a 1.8 x 2.4 m concrete gallery open on one side, then a very short tail."""
@@ -122,14 +166,14 @@ def limit(x, c):
 def render(d):
     rng = np.random.default_rng(5)
     step, order = footsteps(d, rng); cloth = clothes(d, rng); hand, flinch = handling(d); direct, room, side, sc = vacuum(d); knock = knocks(d, sc); ir = corridor(rng)
-    y = M.camera(t)[1]; u = np.abs((y - LAMP_Y0 + LAMP_DY / 2) % LAMP_DY - LAMP_DY / 2)
-    hum = bed(d, 'lamp', LAMP_AT, -52).mean(1) * (.75 + .75 / (1 + (u / 1.1) ** 2))
+    glow, tick, strikes = tubes(d, np.random.default_rng(21)); hum = bed(d, 'lamp', LAMP_AT, -47).mean(1) * glow
+    wetfoot = damp(d); moan = wind(d); drip = drips(d); breath, gasp = breathing(d)
     night = bed(d, 'night', NIGHT_AT, -42)
-    send = step * .55 + (room + knock) * .9
+    send = (step + wetfoot) * .55 + (room + knock) * .9 + tick * .8 + drip * 1.6 + breath * .12
     wet = np.stack([fftconvolve(send, ir[:, c])[:n] for c in (0, 1)], 1)
-    mono = step + cloth + hand + knock + hum
+    mono = step + wetfoot + cloth + hand + knock + hum + tick + drip * .5 + moan + breath
     pan = .30 * side; mix = np.stack([mono + direct * (1 - pan), mono + direct * (1 + pan)], 1) + wet + night
-    stems = dict(step=step, cloth=cloth, hand=hand, robot=direct, knock=knock, hum=hum, night=night.mean(1), wet=wet.mean(1))
+    stems = dict(step=step, cloth=cloth, hand=hand, robot=direct, knock=knock, hum=hum, night=night.mean(1), room=wet.mean(1), wetfoot=wetfoot, tick=tick, moan=moan, drip=drip, breath=breath)
     # one phone: narrow stereo, small-capsule band, slow gain riding
     mid = mix.mean(1, keepdims=True); mix = mid + (mix - mid) * .55
     mix = filt(filt(mix, 90, 'high'), 14000, 'low', 4)
@@ -138,7 +182,7 @@ def render(d):
     g = db(LUFS - loudness(mix))
     for _ in range(6): out = limit(mix * g, db(CEIL)); g *= db(LUFS - loudness(out))
     e = int(.015 * SR); out[:e] *= np.linspace(0, 1, e)[:, None]; out[-e:] *= np.linspace(1, 0, e)[:, None]
-    return out, stems, dict(order=order, flinch=flinch, limited=float(20 * np.log10(np.abs(mix * g).max()) - CEIL), **sc)
+    return out, stems, dict(order=order, flinch=flinch, gasp=gasp, strikes=strikes, limited=float(20 * np.log10(np.abs(mix * g).max()) - CEIL), **sc)
 
 if __name__ == '__main__':
     out, _, info = render(sys.argv[1]); wavfile.write(sys.argv[2], SR, np.round(out * 32767).astype('<i2'))
