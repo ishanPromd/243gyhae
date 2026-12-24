@@ -1,10 +1,26 @@
-# Good Boy - a 34 second night video without Blender
+# Night bridge - phone videos made from one real photo, without Blender
 
-A man films the lamps on a bridge going out one by one. Somebody is walking his dog there. `good_boy.mp4` is the finished video (1080x1920, 30 fps, sound mixed for headphones).
+`walk/` is the current direction: the camera really walks into the photo and the other man stays a dark, moving shape.
+
+The rest of this folder is the first full version ("Good Boy", 34 seconds). It was not finished: in the light of the phone the man looked like a game character and the synthetic voices had no life. Its timing, lead, collar and paw prints are still useful.
 
 The first 15 seconds are one real 360-degree night photo with a switch on every lamp. When the phone light comes on, everything near the phone is a small 3D scene, path-traced with Mitsuba 3 and laid over the same photo.
 
-## Files
+## The walk (`walk/`)
+
+| file | what it does |
+| --- | --- |
+| `wmotion.py` | steps of the cameraman, phone shake, zoom, lamps, where the other man is |
+| `world.py` | cuts the photo into ground, bridge deck, fences, lamps, bollards, trees and sky, gives each its real distance, fills what was hidden behind them, and shows it from any place within about 6 m |
+| `walker.py`, `world_geo.py` | the other man walking (joint angles of normal human gait, feet that do not slide), lit only by the lamps (Mitsuba) |
+| `walk.py` | picture: photo world, man, snow standing in the world, phone look |
+| `wsound.py` | 3D sound: each footstep on the frame where the heel lands |
+
+    cd models_folder && PLYDIR=tmp MAN=.. python ../walk/walker.py ../walk/man 78 330 1
+    cd walk && DATA=. PANO=night_bridge_8k.png python walk.py picture.mp4 0 360     # plate.npz and view.py beside it
+    SND=../sound.py python wsound.py SFX KEMAR.npz sound.wav
+
+## Files of the first version
 
 | file | what it does |
 | --- | --- |

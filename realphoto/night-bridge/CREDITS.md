@@ -1,4 +1,4 @@
-# Credits for "Good Boy"
+# Credits for the night bridge videos
 
 Paste this under the video (the three clothing models are CC BY and need it):
 
