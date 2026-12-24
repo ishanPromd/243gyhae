@@ -114,7 +114,7 @@ def _strike(d): return float(np.interp(d, [0, .02, .05, .07, .13, .16, .19, .22,
 def lamp(t, u):
     """0..1 brightness of tube u at time t"""
     if t < SEEN - .1: lv = {-1: 1., 0: 1., 1: 1., 2: .20, 3: .75, 4: .8}[u]
-    elif t < OUT_B[1] - .1: lv = {-1: 0., 0: .12, 1: .065, 2: .95, 3: .5, 4: .8}[u]          # only the tube behind her comes back
+    elif t < OUT_B[1] - .1: lv = {-1: 0., 0: .15, 1: .17, 2: .95, 3: .5, 4: .8}[u]          # only the tube behind her comes back
     else: lv = {-1: .5, 0: .55, 1: .80, 2: .75, 3: .8, 4: .8}[u]
     r = np.random.default_rng(int(t * 15) * 7 + u + 77)
     if u == 2 and t < SEEN: lv *= r.choice([.05, .2, .8, 1.5]) if np.sin(t * 2.1) + np.sin(t * 5.3 + 1) > .4 else .9 + .1 * r.random()

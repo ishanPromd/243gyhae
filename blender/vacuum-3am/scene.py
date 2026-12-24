@@ -123,7 +123,8 @@ def floor_mat():
     g.set(Roughness=g.math('ADD', g.math('ADD', g.ramp(g.noise(3.1, 6, .66, (1, .2, 1)), .33, .68, .20, .27), g.math('MULTIPLY', g.scan('garage_floor', 2.2, 1, 'rough'), .13)), g.math('MULTIPLY', path, .16)))
     wet = g.ramp(g.math('ADD', g.noise(1.15, 5, .6, (1, .36, 1)), g.math('MULTIPLY', g.noise(9), .16)), .575, .70)                    # standing water
     damp = g.ramp(g.noise(.8, 4, .6, (1, .6, 1)), .38, .58)
-    rs = g.b.inputs['Roughness'].links[0].from_socket; cs = g.b.inputs['Base Color'].links[0].from_socket
+    dry = g.math('MULTIPLY', g.ramp(p[0], .55, .72, 1, 0), g.ramp(g.math('ABSOLUTE', g.math('SUBTRACT', p[1], 13.0)), .70, 1.0, 1, 0)); wet = g.math('MULTIPLY', wet, g.math('SUBTRACT', 1., dry)); damp = g.math('MULTIPLY', damp, g.math('SUBTRACT', 1., dry))
+    rs = g.math('ADD', g.b.inputs['Roughness'].links[0].from_socket, g.math('MULTIPLY', dry, .35)); cs = g.b.inputs['Base Color'].links[0].from_socket
     g.set(Roughness=g.mixf(wet, g.math('SUBTRACT', rs, g.math('MULTIPLY', damp, .12)), .045), Base_Color=g.mix(g.math('ADD', g.math('MULTIPLY', damp, .35), g.math('MULTIPLY', wet, .30)), cs, c4(.030, .034, .035)))
     # embossed non-slip texture
     h = g.math('ADD', g.math('ADD', g.math('MULTIPLY', g.noise(95, im=DOTS), .45), g.math('MULTIPLY', g.scan('concrete_floor_worn_001', 1.5, 1, 'disp'), 1.8)), g.math('ADD', g.math('MULTIPLY', g.noise(1.4, 4), .12), g.math('MULTIPLY', seam, -1.5)))
@@ -513,26 +514,26 @@ for tc in VTC: tc.object = rb
 fg = bpy.data.objects.new('figure', None); COL.objects.link(fg); head = bpy.data.objects.new('head', None); COL.objects.link(head); head.parent = fg; head.location = (0, 0, 1.40)
 def build_figure():
     # local space: faces -y (towards the camera), 1.58 m tall, hem never reaches the floor
-    r = random.Random(11); g = G('gown'); st = g.ramp(g.noise(5, 5, .6, (1, 1, .4)), .42, .72); lo_ = g.ramp(g.xyz()[2], .15, .75, .75, 0)
-    g.set(Base_Color=g.mix(g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', st, .4), lo_), .9), c4(.72, .73, .72), c4(.12, .115, .105)), Roughness=.9); g.bump(g.noise(260), .0006); gown = g.m
+    r = random.Random(11); g = G('gown'); st = g.ramp(g.noise(5, 5, .6, (1, 1, .4)), .42, .72); lo_ = g.ramp(g.xyz()[2], .12, .50, .42, 0)
+    g.set(Base_Color=g.mix(g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', st, .25), lo_), .9), c4(.72, .73, .72), c4(.12, .115, .105)), Roughness=.9); g.bump(g.noise(260), .0006); gown = g.m
     skin = simple('skin', (.47, .49, .48), .45, var=.08); hairm = simple('hair', (.006, .006, .007), .33); V, F = [], []; n, m = 120, 46
-    zs = np.linspace(1.385, .13, m); wx = np.interp(zs, [.13, .5, .95, 1.12, 1.28, 1.34, 1.385], [.235, .20, .150, .142, .172, .165, .062]); wy = np.interp(zs, [.13, .5, .95, 1.12, 1.28, 1.385], [.170, .145, .105, .100, .105, .055])
+    zs = np.linspace(1.385, .13, m); wx = np.interp(zs, [.13, .5, .95, 1.12, 1.28, 1.34, 1.385], [.196, .172, .143, .138, .170, .163, .058]); wy = np.interp(zs, [.13, .5, .95, 1.12, 1.28, 1.385], [.170, .145, .105, .100, .105, .055])
     ph = [r.uniform(0, 6.28) for _ in range(6)]
     for i, z in enumerate(zs):
         d = np.clip((1.12 - z) / 1.0, 0, 1)
         for j in range(n):
-            a = j / n * 2 * math.pi; f = d * (.10 * math.sin(a * 7 + ph[0] + z * 1.2) + .07 * math.sin(a * 12 + ph[1] - z * 2) + .04 * math.sin(a * 19 + ph[2])) + .012 * math.sin(a * 5 + z * 23 + ph[3])
+            a = j / n * 2 * math.pi; f = d * (.13 * math.sin(a * 7 + ph[0] + z * 1.2) + .05 * math.sin(a * 2 + 1.1) + .08 * math.sin(a * 12 + ph[1] - z * 2) + .04 * math.sin(a * 19 + ph[2])) + .012 * math.sin(a * 5 + z * 23 + ph[3])
             hem = (.022 * math.sin(a * 2 + ph[4]) + .012 * math.sin(a * 5 + ph[5]) + .006 * math.sin(a * 7 + ph[0] + .8) + .0025 * math.sin(a * 13 + ph[1])) * (i / (m - 1)) ** 5; V.append((wx[i] * (1 + f) * math.cos(a), wy[i] * (1 + f * 1.3) * math.sin(a), z + hem))
     F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
     me = bpy.data.meshes.new('gown'); me.from_pydata(V, [], F); me.update(); out = [obj('gown', me, gown, smooth=True)]
     for sd in (-1, 1):                                                                       # sleeves, wrists, long hands
         V, n2, m2 = [], 28, 26
         for i in range(m2):
-            q = i / (m2 - 1); cx = sd * (.150 + .055 * math.sin(q * 1.9)); cy = -.012 - .055 * q * q; z = 1.315 - .60 * q; rad = np.interp(q, [0, .12, .5, .9, 1], [.045, .056, .050, .062, .066])
-            for j in range(n2): a = j / n2 * 2 * math.pi; w = rad * (1 + .10 * math.sin(a * 5 + q * 9 + sd) * q + .07 * math.sin(q * 34 + a * 2) * (.3 < q < .75)); fl = max(0, (q - .72) / .28) ** 1.5; V.append((cx + w * math.cos(a) * .85 - sd * .012 * fl, cy + w * math.sin(a), z - fl * (.022 + .030 * math.sin(a + 1.1 * sd) + .012 * math.sin(a * 3 + sd * 2.1) + .008 * math.sin(a * 7 + 1))))
+            q = i / (m2 - 1); qo = q * .54; cx = sd * (.150 + .055 * math.sin(qo * 1.9)); cy = -.012 - .055 * qo * qo; z = 1.315 - .60 * qo; rad = np.interp(q, [0, .2, .65, 1], [.045, .056, .055, .062])
+            for j in range(n2): a = j / n2 * 2 * math.pi; w = rad * (1 + .10 * math.sin(a * 5 + q * 9 + sd) * q + .07 * math.sin(q * 34 + a * 2) * (.3 < q < .75)); fl = max(0, (q - .72) / .28) ** 1.5; V.append((cx + w * math.cos(a) * .85 - sd * .012 * fl, cy + w * math.sin(a), z - fl * (.010 + .016 * math.sin(a + 1.1 * sd) + .012 * math.sin(a * 3 + sd * 2.1) + .008 * math.sin(a * 7 + 1))))
         F = [(i * n2 + j, i * n2 + (j + 1) % n2, (i + 1) * n2 + (j + 1) % n2, (i + 1) * n2 + j) for i in range(m2 - 1) for j in range(n2)]
         me = bpy.data.meshes.new('sleeve'); me.from_pydata(V, [], F); me.update(); out.append(obj('sleeve', me, gown, smooth=True)); hx, hy = sd * .202, -.068
-        out.append(cyl((hx, hy, .76), (hx, hy - .004, .665), .021, skin, 16, r2=.018)); out.append(ball((hx, hy - .006, .635), .036, skin, (.52, .9, 1.15)))
+        out.append(cyl((sd * .1935, -.024, 1.04), (hx, hy, .70), .032, skin, 18, r2=.0205)); out.append(cyl((hx, hy, .702), (hx, hy - .004, .655), .0205, skin, 16, r2=.020)); out.append(ball((hx, hy - .006, .635), .036, skin, (.52, .9, 1.15)))
         for k in range(4):
             fx = hy - .036 + k * .020; ln = (.070, .082, .078, .060)[k]; out.append(curve([(hx, fx, .61), (hx - sd * .004, fx - .002, .61 - ln * .5), (hx - sd * .014, fx - .004, .61 - ln)], .0066, skin))
         out.append(curve([(hx - sd * .008, hy - .034, .645), (hx - sd * .016, hy - .050, .612), (hx - sd * .018, hy - .050, .585)], .0072, skin))
@@ -545,7 +546,7 @@ def build_figure():
         a = r.uniform(0, 2 * math.pi); e = r.uniform(.15, 1.0); front = -math.sin(a)                       # roots over the scalp, parting on top
         if front > .86 and r.random() < .75: continue                                                       # thin gap down the face
         rt = np.array([.074 * math.cos(a) * math.sin(e * 1.45), .088 * math.sin(a) * math.sin(e * 1.45), .078 + .110 * math.cos(e * 1.45)]); ln = (r.uniform(.40, .64) + .10 * math.sin(a * 5 + 1.3) * math.sin(a * 11)) * r.choice((1, 1, 1, 1, 1, 1.14, 1.24, .8, .62)); out_ = np.array([math.cos(a), math.sin(a), 0]); cl = round(a * 9) / 9 - a
-        w1 = .092 + r.uniform(0, .014); pts = [rt, rt * 1.02 + out_ * .012 + [0, 0, -.01], np.array([w1 * math.cos(a) * .93, w1 * math.sin(a) * 1.08, .05]), np.array([(w1 + .008) * math.cos(a + cl * .5), (w1 + .012) * math.sin(a + cl * .5), -.10]), np.array([.128 * math.cos(a + cl * .8) + r.gauss(0, .008), .150 * math.sin(a + cl * .8) + r.gauss(0, .008), -.10 - ln * .55]), np.array([.118 * math.cos(a + cl) + r.gauss(0, .014), .152 * math.sin(a + cl) + r.gauss(0, .014), -.10 - ln])]
+        w1 = .083 + r.uniform(0, .012); fz = r.random() < .06; k_ = 1.22 if fz else 1.; sg_ = .030 if fz else .009; a_ = a - .42 * math.sin(2 * a); pts = [rt, rt * 1.02 + out_ * .012 + [0, 0, -.01], np.array([w1 * math.cos(a) * .93, w1 * math.sin(a) * 1.08, .05]), np.array([(w1 - .010) * k_ * math.cos(a + cl * .5), (w1 + .010) * k_ * math.sin(a + cl * .5), -.10]), np.array([.112 * k_ * math.cos(a_ + cl * .8) + r.gauss(0, sg_), .152 * math.sin(a_ + cl * .8) + r.gauss(0, .008), -.10 - ln * .55]), np.array([.098 * k_ * math.cos(a_ + cl) + r.gauss(0, sg_ + .006), .152 * math.sin(a_ + cl) + r.gauss(0, .014), -.10 - ln])]
         pts = [np.array(p_) + [0, min(0, p_[2]) * math.tan(.30), 0] for p_ in pts]                       # head is bowed: hair still hangs plumb
         sp = c.splines.new('NURBS'); sp.points.add(5); sp.use_endpoint_u = True; sp.order_u = 4
         for p_, q_, rr in zip(sp.points, pts, (1, 1, 1, 1, 1, .45)): p_.co = (*q_, 1); p_.radius = rr
@@ -560,7 +561,7 @@ def stage(f):
     x, y, sw, tilt, on = M.figure(t); fg.location = (x, y, -.045); fg.rotation_euler = (.010 * math.sin(t * 1.7), sw * .35, sw); head.rotation_euler = (.30, tilt, 0)
     for o in FIG: o.hide_render = not on
     red, k = M.robot_led(t); e = STAT.inputs; e['Emission Color'].default_value = c4(1., .05, .03) if red else c4(.75, .90, 1.); e['Emission Strength'].default_value = 4.5 * k if red else 5.
-    CAMLED.inputs['Emission Strength'].default_value = 5. if t > M.AT['g3'] - 1.2 else 1.2; rg.energy = (.085 if t < M.TURN + .5 else 3.2) * k if red else 0.; hl.energy = 2.6 * (0. if red else 1.)
+    CAMLED.inputs['Emission Strength'].default_value = 5. if t > M.AT['g3'] - 1.2 else 1.2; rg.energy = (.085 if t < M.OUT_A[0] else .048 if t < M.TURN + .5 else 3.2) * k if red else 0.; hl.energy = 2.6 * (0. if red else 1.)
 
 # ---------------------------------------------------------------- camera + animation
 cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); COL.objects.link(co); S.camera = co; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = 27.5; cam.clip_start = .02; cam.clip_end = 400

@@ -38,7 +38,7 @@ def mist(L, Z, t):
     h0, w0 = Z.shape; h, w = h0 // 4, w0 // 4; o, d = rays(t, h, w); n = 46; FAR = 46.; PW = 1.9
     e = np.linspace(0, 1, n + 1)**PW; jit = np.random.default_rng(int(t * 30 + .5) + 900).random((h, w)).astype('float32') * .8; S_ = np.zeros((h, w, 3), 'float32'); tr = np.ones((h, w), 'float32'); ln = np.linalg.norm(d, axis=-1); far = FAR; VS = np.zeros((n + 1, h, w, 3), 'float32'); VT = np.ones((n + 1, h, w), 'float32')
     lights = [((.82, M.LAMP_Y[u], 2.42), {3: (1., .96, .74), 4: (.92, 1., .80)}.get(u, (.96, 1., .82)), 1.0 * M.lamp(t, u)) for u in M.LAMP_Y] + [RED, GRN, (HALL[0], HALL[1], HALL[2] * float(np.clip(M.door(t) / 50, 0, 1)))]
-    rd, k_ = M.robot_led(t); rx, ry = [float(v) for v in M.robot(t)[:2]]; lights.append(((rx, ry, .16), (.03, .05, 1.), (.035 if t < 20 else .22) * k_ * rd))
+    rd, k_ = M.robot_led(t); rx, ry = [float(v) for v in M.robot(t)[:2]]; lights.append(((rx, ry, .16), (.03, .05, 1.), (.035 if t < M.OUT_A[0] else .020 if t < 20 else .22) * k_ * rd))
     for i in range(n):
         s = (e[i] + (e[i + 1] - e[i]) * jit) * far; ds = (e[i + 1] - e[i]) * far * ln; P = o + d * s[..., None]
         q = [((P[..., 0] * 1.5 + .10 * t) * 9) % 64, ((P[..., 1] * .75 - .16 * t) * 9) % 64, ((P[..., 2] * 1.9 - .05 * t) * 9) % 64]; dn = map_coordinates(FOG, q, order=1, mode='wrap')
@@ -48,7 +48,7 @@ def mist(L, Z, t):
             r2_ = (P[..., 0] - lx)**2 + (P[..., 1] - ly)**2 + (P[..., 2] - lz)**2; J += (.36 * I / (r2_ + .06) * np.where(out, .25, 1))[..., None] * np.array(col, 'float32')
         S_ += (tr * (1 - a))[..., None] * J; tr = tr * a; VS[i + 1] = G(S_, .9); VT[i + 1] = G(tr, .9)
     k = (np.clip(Z, 0, FAR) / FAR)**(1 / PW) * n; v, u = np.mgrid[:h0, :w0].astype('float32'); co = [k, (v + .5) / 4 - .5, (u + .5) / 4 - .5]
-    S_ = np.stack([map_coordinates(VS[..., c], co, order=1, mode='nearest') for c in range(3)], -1); return L * G(map_coordinates(VT, co, order=1, mode='nearest'), .85)[..., None] + np.maximum(G(S_, .85), 0)      # depth is not anti-aliased, the picture is
+    S_ = np.stack([map_coordinates(VS[..., c], co, order=1, mode='nearest') for c in range(3)], -1); return L * G(map_coordinates(VT, co, order=1, mode='nearest'), 1.0)[..., None] + np.maximum(G(S_, 1.0), 0)      # depth is not anti-aliased, the picture is
 # ---- captions: small, inside the Reels / Shorts safe area (x 8-92 %, y 24-32 %), added after the phone look ----
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FONT = os.environ.get('CAP_FONT', '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'); TINT = dict(man=(255, 255, 255), gal=(196, 222, 255), vac=(255, 158, 146))
