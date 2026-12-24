@@ -11,7 +11,7 @@ LINES = [
     ('g3', 'gal', 11.15, 1.71, "Is that you breathing?"),
     ('m3', 'man', 12.84, 1.08, "That's not me."),
     ('m8', 'man', 15.62, 1.75, "Oh God... oh God."),
-    ('g4', 'gal', 16.70, 2.62, "Baby? What's happening?|Talk to me."),
+    ('g4', 'gal', 16.98, 2.34, "Baby? What's happening?|Talk to me."),
     ('v2', 'vac', 19.15, 1.59, "Please move your feet."),
     ('m7', 'man', 21.45, 1.47, "No. No, no, no."),
     ('m4', 'man', 23.80, 1.63, "She's... she's gone."),
