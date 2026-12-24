@@ -110,7 +110,7 @@ for n, (f, L) in enumerate(zip(files, pool.imap(prep, files, chunksize=2))):
     else: pipe.stdin.write(u8.tobytes())
 if pipe:
     for k in range(len(files), M.NT): pipe.stdin.write(caption(np.zeros((H, W, 3), 'uint8'), k / 30).tobytes())       # black: only the voice is left
-    pipe.stdin.close(); pipe.wait()
+    pool.terminate(); pool.join(); pipe.stdin.close(); pipe.wait()                                  # the workers hold a copy of the pipe: while they live ffmpeg never sees its end
     # second generation, like a clip that went through a messaging app
     au = ['-i', A.audio, '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest'] if A.audio else []
     subprocess.check_call(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp] + au[:2] + ['-c:v', 'libx264', '-preset', 'slow', '-b:v', '9M', '-maxrate', '13M', '-bufsize', '16M', '-pix_fmt', 'yuv420p'] + au[2:] + ['-movflags', '+faststart', A.out]); os.remove(tmp)
