@@ -1,6 +1,6 @@
 # "I live alone." – a horror clip that happens inside your own phone
 
-`i_live_alone_test.mp4` (38 s, 1080×1920) is one unbroken phone screen recording. No voices, no cuts, no camera filming a fake world:
+`i_live_alone.mp4` (38 s, 1080×1920) is one unbroken phone screen recording. No voices, no cuts, no camera filming a fake world:
 it is 3:07, an alert says somebody is in your living room, and every new alert is closer to your bed.
 
 Why this form: a screen recording really *is* code, so nothing has to be faked, and a cheap night camera is supposed to look bad.
@@ -24,7 +24,7 @@ Needs `numpy scipy opencv-python OpenEXR onnxruntime`, ffmpeg, node with Playwri
     for n in living stairs bed; do python feeds.py $n fe; done
     node shot.js fr 0 1140                                  # about 2 minutes; split the range to use more cores
     python snd.py SFX KEMAR.npz w.wav
-    ffmpeg -framerate 30 -i fr/%04d.jpg -i w.wav -vf "scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 17 -c:a aac -b:a 256k -t 38 i_live_alone_test.mp4
+    ffmpeg -framerate 30 -i fr/%04d.jpg -i w.wav -vf "scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 17 -c:a aac -b:a 256k -t 38 i_live_alone.mp4
 
 `python feeds.py --still bed 32.2 33.0` gives quick test pictures. `snd.py` reuses the measured-ears code in `blender/vacuum-3am/`.
 

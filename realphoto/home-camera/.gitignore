@@ -6,3 +6,4 @@ v_*.npz
 __pycache__/
 *.wav
 *.jpg
+!cover.jpg
