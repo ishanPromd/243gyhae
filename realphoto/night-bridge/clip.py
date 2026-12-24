@@ -5,7 +5,7 @@ src=open(REPO).read(); a=src.index("W, H = 1080, 1920"); b=src.index("# ---- mis
 i=src.index("from PIL import Image"); j=src.index("CARDS = ["); exec(src[i:j])
 cv2.setNumThreads(4)
 from plate import PW,PH,F,CX,CY,OX,OY; from view import rot
-X0,X1,Y0,Y1=int(OX)-250,int(OX)+1650,int(OY)-520,int(OY)+1780; P=np.load('plate.npz'); P={k:P[k][Y0:Y1,X0:X1] if k in('B','Off','Gl','gm') else P[k][:,Y0:Y1,X0:X1] for k in P.files}; ox,oy=OX-X0,OY-Y0
+X0,X1,Y0,Y1=int(OX)-250,int(OX)+1650,int(OY)-720,PH-4; P=np.load('plate.npz'); P={k:P[k][Y0:Y1,X0:X1] if k in('B','Off','Gl','gm') else P[k][:,Y0:Y1,X0:X1] for k in P.files}; ox,oy=OX-X0,OY-Y0
 yy_=np.mgrid[:Y1-Y0,:X1-X0][0].astype('f4')-oy; near=(1-.62*np.clip((yy_-860)/800,0,1)**.8)[...,None]            # the snow at his feet is far from any lamp
 for k in('B','Off'): P[k]=P[k]*(1+(near-1)*(P['gm'][...,None]))
 N,FPS=300,30; OUTS=dict(far=2.2,left=3.3,mid=4.5,near=6.35)
@@ -40,7 +40,7 @@ SL=[noise(i,.12,1.2) for i in range(3)]; FA=[noise(9+i,2.5,9.) for i in range(3)
 def cam(t):
     fear=np.interp(t,[0,3.4,3.7,4.7,5.0,6.3,7.05,7.3,10],[.18,.22,.45,.5,.8,.75,.9,2.2,1.7]); y=.55*SL[0](t)+.10*fear*FA[0](t); p=.45*SL[1](t)+.10*fear*FA[1](t); r=.6*SL[2](t)+.10*fear*FA[2](t)+.8
     y+=3.2-1.6*st_(t,3.75); p+=-4.2+.9*st_(t,3.75); y+=.9*(st_(t,4.86,2.2)-st_(t,5.15,1.3)); p+=1.6*(st_(t,4.86,2.4)-st_(t,5.12,1.3))
-    e=7.14; p+=5.5*st_(t,e,3.2,.42)-13*st_(t,e+.26,2.0,.5)+7.5*st_(t,e+.75,1.4,.55); y+=-4*st_(t,e,3.,.45)+10*st_(t,e+.30,2.,.5)-6.*st_(t,e+.85,1.3,.55); r+=-7*st_(t,e,3.2,.42)+11*st_(t,e+.30,2.1,.5)-4*st_(t,e+.8,1.5,.5)
+    e=7.14; p+=5.5*st_(t,e,3.2,.42)-11.5*st_(t,e+.26,2.0,.5)+6.0*st_(t,e+.75,1.4,.55); y+=-4*st_(t,e,3.,.45)+10*st_(t,e+.30,2.,.5)-6.*st_(t,e+.85,1.3,.55); r+=-7*st_(t,e,3.2,.42)+11*st_(t,e+.30,2.1,.5)-4*st_(t,e+.8,1.5,.5)
     for s in (e+.34,e+.60,e+.86): d=t-s; p+=0 if d<0 else -1.1*np.exp(-d*9)*np.sin(d*40)
     return y,p,r
 f=H/2/np.tan(np.radians(33)); K=np.array([[f,0,W/2],[0,f,H/2],[0,0,1.]]); Kp=np.array([[F,0,ox+700],[0,F,oy+500],[0,0,1.]])
@@ -61,7 +61,7 @@ def flakes(t,st):
     a_,b_=out; ok=(a_[:,0]>-60)&(a_[:,0]<W+60)&(a_[:,1]>-60)&(a_[:,1]<H+60)
     for i in np.nonzero(ok)[0]:
         px=SZ[i]*2*f/z[i]; co=f*.0016*abs(1/z[i]-1/9.); w=np.hypot(px,co); ln=np.hypot(*(a_[i]-b_[i])); c=0 if w<2.2 else 1 if w<9 else 2; op=min(1.,(px*px+.05)/((w*w+.6)*(1+ln/max(w,1.2)))); 
-        cv2.line(L[c],tuple(int(v*8) for v in a_[i]/2),tuple(int(v*8) for v in b_[i]/2),float(op*E[i]*.95),max(1,int(round(w/2))),cv2.LINE_AA,3) if z[i]>.5 else None
+        cv2.line(L[c],tuple(int(v*8) for v in a_[i]/2),tuple(int(v*8) for v in b_[i]/2),float(op*E[i]*1.5),max(1,int(round(w/2))),cv2.LINE_AA,3) if z[i]>.5 else None
     return cv2.resize(L[0]+G(L[1],.9)+G(L[2],2.6),(W,H),interpolation=cv2.INTER_LINEAR)[...,None]*np.array([1.04,1.,.96],'f4')
 HOOK=card("The bridge lights are going out.|One by one.",(255,255,255),54,520)
 pipe=None if STILL else subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','medium','-b:v','11M','-maxrate','15M','-bufsize','15M','-g','30','-bf','0','-pix_fmt','yuv420p',OUT],stdin=subprocess.PIPE)

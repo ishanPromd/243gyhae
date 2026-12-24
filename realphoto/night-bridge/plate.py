@@ -1,6 +1,6 @@
 # real night photo -> relightable plate: every lamp on the bridge gets its own switch
 import cv2,numpy as np; from view import *
-PW,PH,F=2400,2800,1539.; CX,CY=PW/2,PH/2; OX,OY=CX-700,CY-500                       # (x,y) of the working crop -> plate
+PW,PH,F=2400,3600,1539.; CX,CY=PW/2,PH/2; OX,OY=CX-700,CY-500                       # (x,y) of the working crop -> plate
 G=lambda a,s: cv2.GaussianBlur(a,(0,0),s); lin=lambda x: np.where(x<.04045,x/12.92,((x+.055)/1.055)**2.4)
 def build():
     P=cv2.imread('pano/night_bridge_8k.png'); a=look(P,rays(PW,PH,2*np.degrees(np.arctan(PH/2/F)),36,3)).astype('f4')/255; L=lin(a).astype('f4')
