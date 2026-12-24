@@ -83,10 +83,10 @@ def _poly(pts, tt, t):
     """Smooth path through waypoints, softened corners."""
     s = 0; q = np.linspace(-.28, .28, 15); w = np.hanning(17)[1:-1]; w /= w.sum(); pts = np.array(pts, float)
     return [sum(wi * np.interp(t + qi, tt, pts[:, k]) for qi, wi in zip(q, w)) for k in (0, 1)]
-_P1 = [(-.55, 11.66), (-.02, 11.60), (.62, 11.40), (1.05, 11.42), (1.12, 11.95), (1.12, RB_Y)]
+_P1 = [(-.55, 11.66), (-.02, 11.60), (.62, 11.40), (1.05, 11.42), (1.11, 11.95), (.96, RB_Y)]
 _T1 = [-1.2, .10, 1.95, 3.1, 4.4, BUMP]
 TURN = AT['v2'] + 1.75                         # it has asked politely; now it leaves
-_P2 = [(1.10, RB_Y - .20), (1.15, 12.9), (1.24, 11.6), (1.30, 10.3), (1.30, 9.0), (1.22, 7.9)]
+_P2 = [(.96, RB_Y - .20), (1.06, 12.9), (1.24, 11.6), (1.30, 10.3), (1.30, 9.0), (1.22, 7.9)]
 _T2 = [TURN + 1.15, TURN + 2.5, AT['m4'] + 1.2, AT['g3'] + .75, AT['g4'] - .25, AT['g4'] + 1.9]
 def robot(t):
     """x, y, heading (0 = +x across the corridor), pitch"""
@@ -114,7 +114,7 @@ def _strike(d): return float(np.interp(d, [0, .02, .05, .07, .13, .16, .19, .22,
 def lamp(t, u):
     """0..1 brightness of tube u at time t"""
     if t < SEEN - .1: lv = {-1: 1., 0: 1., 1: 1., 2: .20, 3: .75, 4: .8}[u]
-    elif t < OUT_B[1] - .1: lv = {-1: 0., 0: .10, 1: .035, 2: .95, 3: .5, 4: .8}[u]          # only the tube behind her comes back
+    elif t < OUT_B[1] - .1: lv = {-1: 0., 0: .12, 1: .065, 2: .95, 3: .5, 4: .8}[u]          # only the tube behind her comes back
     else: lv = {-1: .5, 0: .55, 1: .80, 2: .75, 3: .8, 4: .8}[u]
     r = np.random.default_rng(int(t * 15) * 7 + u + 77)
     if u == 2 and t < SEEN: lv *= r.choice([.05, .2, .8, 1.5]) if np.sin(t * 2.1) + np.sin(t * 5.3 + 1) > .4 else .9 + .1 * r.random()
@@ -133,5 +133,5 @@ def door(t):
 def figure(t):
     """x, y, turn, head tilt, visible. She breathes and sways, and tilts her head when asked to move."""
     v = OUT_A[0] + .1 < t < OUT_B[0] + .35; s = t - SEEN
-    sway = .030 * np.sin(s * 1.15) + .012 * np.sin(s * 2.7 + 1); return 1.13 + .5 * sway, 14.22, sway + .06, .05 + .34 * float(smooth(t, AT['v2'] + .9, AT['v2'] + 2.6)), v
+    sway = .030 * np.sin(s * 1.15) + .012 * np.sin(s * 2.7 + 1); return .94 + .5 * sway, 14.22, sway + .06, .05 + .34 * float(smooth(t, AT['v2'] + .9, AT['v2'] + 2.6)), v
 def torch(t): return 0.

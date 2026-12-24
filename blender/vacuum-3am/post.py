@@ -34,8 +34,8 @@ def rays(t, h, w):
     Rz = lambda a: np.array([[c(a), -s_(a), 0], [s_(a), c(a), 0], [0, 0, 1]]); Rx = lambda a: np.array([[1, 0, 0], [0, c(a), -s_(a)], [0, s_(a), c(a)]])
     R = Rz(yw) @ Rx(np.pi / 2 + p) @ Rz(ro); f = 27.5 / 36 * h; v, u = np.mgrid[:h, :w]; d = np.stack([(u + .5 - w / 2) / f, -(v + .5 - h / 2) / f, -np.ones((h, w))], -1); return np.array([x, y, z]), (d @ R.T).astype('float32')
 def mist(L, Z, t):
-    h0, w0 = Z.shape; h, w = h0 // 4, w0 // 4; z = cv2.resize(np.minimum(Z, 70), (w, h), interpolation=cv2.INTER_AREA).astype('float32'); o, d = rays(t, h, w); n = 30
-    e = np.linspace(0, 1, n + 1)**1.6; jit = rng.random((h, w)).astype('float32') * .8; S_ = np.zeros((h, w, 3), 'float32'); tr = np.ones((h, w), 'float32'); ln = np.linalg.norm(d, axis=-1); far = np.minimum(z, 46.)
+    h0, w0 = Z.shape; h, w = h0 // 4, w0 // 4; o, d = rays(t, h, w); n = 46; FAR = 46.; PW = 1.9
+    e = np.linspace(0, 1, n + 1)**PW; jit = np.random.default_rng(int(t * 30 + .5) + 900).random((h, w)).astype('float32') * .8; S_ = np.zeros((h, w, 3), 'float32'); tr = np.ones((h, w), 'float32'); ln = np.linalg.norm(d, axis=-1); far = FAR; VS = np.zeros((n + 1, h, w, 3), 'float32'); VT = np.ones((n + 1, h, w), 'float32')
     lights = [((.82, M.LAMP_Y[u], 2.42), {3: (1., .96, .74), 4: (.92, 1., .80)}.get(u, (.96, 1., .82)), 1.0 * M.lamp(t, u)) for u in M.LAMP_Y] + [RED, GRN, (HALL[0], HALL[1], HALL[2] * float(np.clip(M.door(t) / 50, 0, 1)))]
     rd, k_ = M.robot_led(t); rx, ry = [float(v) for v in M.robot(t)[:2]]; lights.append(((rx, ry, .16), (.03, .05, 1.), (.035 if t < 20 else .22) * k_ * rd))
     for i in range(n):
@@ -45,8 +45,9 @@ def mist(L, Z, t):
         for (lx, ly, lz), col, I in lights:
             if I < .002: continue
             r2_ = (P[..., 0] - lx)**2 + (P[..., 1] - ly)**2 + (P[..., 2] - lz)**2; J += (.36 * I / (r2_ + .06) * np.where(out, .25, 1))[..., None] * np.array(col, 'float32')
-        S_ += (tr * (1 - a))[..., None] * J; tr *= a
-    S_ = cv2.resize(G(S_, .8), (w0, h0), interpolation=cv2.INTER_CUBIC); tr = cv2.resize(G(tr, .6), (w0, h0), interpolation=cv2.INTER_CUBIC); return L * tr[..., None] + np.maximum(S_, 0)
+        S_ += (tr * (1 - a))[..., None] * J; tr = tr * a; VS[i + 1] = G(S_, .9); VT[i + 1] = G(tr, .9)
+    k = (np.clip(Z, 0, FAR) / FAR)**(1 / PW) * n; v, u = np.mgrid[:h0, :w0].astype('float32'); co = [k, (v + .5) / 4 - .5, (u + .5) / 4 - .5]
+    S_ = np.stack([map_coordinates(VS[..., c], co, order=1, mode='nearest') for c in range(3)], -1); return L * G(map_coordinates(VT, co, order=1, mode='nearest'), .85)[..., None] + np.maximum(G(S_, .85), 0)      # depth is not anti-aliased, the picture is
 # ---- captions: small, inside the Reels / Shorts safe area (x 8-92 %, y 24-32 %), added after the phone look ----
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FONT = os.environ.get('CAP_FONT', '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'); TINT = dict(man=(255, 255, 255), gal=(196, 222, 255), vac=(255, 158, 146))
@@ -67,9 +68,11 @@ files = sorted(glob.glob(f'{A.src}/*.exr')); prevL = None; ev = None; prevN = No
 if not A.stills:
     tmp = A.out + '.pre.mp4'
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '10M', '-maxrate', '14M', '-bufsize', '14M', '-g', '30', '-bf', '0', '-pix_fmt', 'yuv420p', '-color_range', 'tv', tmp], stdin=subprocess.PIPE)
-for n, f in enumerate(files):
-    ch = {k: v for p_ in OpenEXR.File(f).parts for k, v in p_.channels.items()}; ck = next(k for k in ch if 'Combined' in k); zk = next(k for k in ch if 'Depth' in k)
-    L = ch[ck].pixels[..., 2::-1].astype('float32'); Zb = ch[zk].pixels.astype('float32'); Zb = Zb[..., 0] if Zb.ndim == 3 else Zb; L = mist(np.maximum(L, 0), Zb, int(os.path.basename(f)[:4]) / 30)
+def prep(f):
+    cv2.setNumThreads(1); ch = {k: v for p_ in OpenEXR.File(f).parts for k, v in p_.channels.items()}; ck = next(k for k in ch if 'Combined' in k); zk = next(k for k in ch if 'Depth' in k)
+    L = ch[ck].pixels[..., 2::-1].astype('float32'); Zb = ch[zk].pixels.astype('float32'); Zb = Zb[..., 0] if Zb.ndim == 3 else Zb; return mist(np.maximum(L, 0), Zb, int(os.path.basename(f)[:4]) / 30).astype('float32')
+import multiprocessing as mp; pool = mp.get_context('fork').Pool(int(os.environ.get('JOBS', 3)))                          # mist frame by frame in parallel; the phone look below needs the frames in order
+for n, (f, L) in enumerate(zip(files, pool.imap(prep, files, chunksize=2))):
     hot = np.maximum(L - 1.2, 0); L = np.minimum(L, 1.2) + G(np.minimum(hot, 16), 1.15); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
     if not A.stills:                                                                                  # autofocus hunts once, when she appears
         q = n / 30 - M.SEEN - .30; fz = .9 * np.exp(-(q / .10)**2) + .45 * np.exp(-((q - .32) / .09)**2)

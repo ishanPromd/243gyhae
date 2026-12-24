@@ -121,7 +121,7 @@ def floor_mat():
     d = g.math('MINIMUM', g.math('ADD', d, g.math('MULTIPLY', seam, .55)), .95)
     k = g.math('MULTIPLY', g.scan('concrete_floor_worn_001', 1.5, 4.5), g.scan('garage_floor', 2.2, .8)); g.set(Base_Color=g.tint(g.mix(d, c4(.225, .24, .243), c4(.062, .064, .064)), k), Specular_IOR_Level=.42)
     g.set(Roughness=g.math('ADD', g.math('ADD', g.ramp(g.noise(3.1, 6, .66, (1, .2, 1)), .33, .68, .20, .27), g.math('MULTIPLY', g.scan('garage_floor', 2.2, 1, 'rough'), .13)), g.math('MULTIPLY', path, .16)))
-    wet = g.ramp(g.math('ADD', g.noise(1.15, 5, .6, (1, .45, 1)), g.math('MULTIPLY', g.noise(9), .16)), .60, .67)                    # standing water
+    wet = g.ramp(g.math('ADD', g.noise(1.15, 5, .6, (1, .36, 1)), g.math('MULTIPLY', g.noise(9), .16)), .575, .70)                    # standing water
     damp = g.ramp(g.noise(.8, 4, .6, (1, .6, 1)), .38, .58)
     rs = g.b.inputs['Roughness'].links[0].from_socket; cs = g.b.inputs['Base Color'].links[0].from_socket
     g.set(Roughness=g.mixf(wet, g.math('SUBTRACT', rs, g.math('MULTIPLY', damp, .12)), .045), Base_Color=g.mix(g.math('ADD', g.math('MULTIPLY', damp, .35), g.math('MULTIPLY', wet, .30)), cs, c4(.030, .034, .035)))
@@ -145,7 +145,7 @@ def door_mat():
     g.set(Base_Color=g.tint(g.mix(d, c4(.060, .165, .18), c4(.045, .064, .066)), g.scan('green_metal_rust', 1.1, 1.5)), Roughness=g.ramp(g.noise(5, 5), .3, .7, .30, .46)); g.bump(g.scan('green_metal_rust', 1.1, 1, 'disp'), .0012); return g.cheap((.058, .15, .163))
 
 def steel(n, col, k, rough=.42):
-    g = G(n); p = g.xyz(); low = g.math('MULTIPLY', g.ramp(p[2], .02, .22, .55, 0), g.ramp(g.noise(12), .42, .62)); rust = g.ramp(g.noise(31), .70, .76)
+    g = G(n); p = g.xyz(); low = g.math('MULTIPLY', g.ramp(p[2], .02, .22, .55, 0), g.ramp(g.noise(12), .42, .62)); rust = g.math('MULTIPLY', g.ramp(g.noise(31), .68, .76), g.math('MAXIMUM', g.ramp(p[2], .06, .30, 1, 0), g.ramp(g.noise(1.7, 3), .60, .72, 0, .8)))
     g.set(Base_Color=g.tint(g.mix(g.math('MULTIPLY', rust, .55), g.mix(low, c4(*col), c4(.09, .085, .08)), c4(.13, .06, .035)), g.scan('green_metal_rust', 1.2, k)), Roughness=g.ramp(g.scan('green_metal_rust', 1.2, 1, 'rough'), .2, .8, rough - .1, rough + .16)); g.bump(g.scan('green_metal_rust', 1.2, 1, 'disp'), .001); return g.cheap(col)
 mD = door_mat(); mFr = steel('frame', (.095, .185, .19), 1.4); mPS = steel('ps', (.38, .405, .40), .9)
 mAl = simple('alu', (.52, .54, .56), .38, .85); mSt = simple('steel', (.50, .51, .51), .46, 1., var=0);
@@ -155,9 +155,15 @@ def inner_door():
 mInD = inner_door(); 
 def paper(fn, w, h, bg, head, title, rows):
     r = random.Random(fn); im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); d.rectangle((0, 0, w, h * .17), fill=head); d.text((w / 2, h * .085), title, font=font(int(h * .11)), fill=(235, 235, 232), anchor='mm')
-    for i in range(rows):
-        y = h * (.24 + .72 * i / rows); d.line((w * .05, y, w * .95, y), fill=(120, 124, 128), width=2)
-        for j in range(7): c = r.choice([(70, 74, 80)] * 4 + [(180, 60, 50), (60, 110, 160), (70, 130, 80)]); d.rectangle((w * (.07 + .127 * j), y + 7, w * (.07 + .127 * j) + r.uniform(14, 40), y + 7 + h * .036), fill=c)
+    if rows == 7:
+        for j, c in enumerate('日月火水木金土'): d.text((w * (.10 + .133 * j), h * .215), c, font=font(int(h * .036)), fill=((176, 60, 52) if j == 0 else (60, 96, 150) if j == 6 else (70, 74, 80)), anchor='mm')
+        for k in range(1, 32):
+            i, j = divmod(k + 2, 7); x, y = w * (.10 + .133 * j), h * (.285 + .135 * i); d.line((w * .04, y - h * .038, w * .96, y - h * .038), fill=(150, 154, 156), width=2); d.text((x, y), str(k), font=font(int(h * .048)), fill=(176, 60, 52) if j == 0 else (58, 62, 68), anchor='mm')
+            t_ = {2: ('可燃', (176, 74, 60)), 5: ('可燃', (176, 74, 60)), 3: ('資源', (66, 122, 86)), 4: ('プラ', (64, 104, 152))}.get(j)
+            if t_: d.text((x, y + h * .046), t_[0], font=font(int(h * .026)), fill=t_[1], anchor='mm')
+    else:
+        for i, l in enumerate(('水漏れ・つまり', 'トイレ 台所 浴室', '24時間 受付中', '見積り無料', 'お気軽にどうぞ')): d.text((w * .5, h * (.27 + .115 * i)), l, font=font(int(h * (.066 if i < 1 else .050))), fill=(150, 48, 44) if i in (0, 3) else (56, 60, 68), anchor='mm')
+        d.rectangle((w * .08, h * .84, w * .92, h * .95), fill=(52, 84, 132))
     p = f'{TEX}/{fn}.png'; im.filter(ImageFilter.GaussianBlur(1.2)).save(p); return tex_mat(fn, p, .6)
 mBk = simple('black', (.012, .012, .013), .4)
 mPl = simple('plastic', (.60, .61, .61), .38); mPipe = simple('pipe', (.27, .285, .285), .5, var=.12); mRed = simple('red', (.50, .015, .012), .33)
@@ -187,7 +193,7 @@ def used(n, col, dust, rough, amt):
     film = g.ramp(g.noise(9), .36, .70, .05, .55); specks = g.ramp(g.noise(150), .66, .72); hair = g.ramp(g.noise(60, 4, .5, (.12, 1, 1)), .70, .73); scr = g.ramp(g.noise(70, 4, .5, (1, .06, 1)), .69, .73)
     d = g.math('MINIMUM', g.math('ADD', g.math('MULTIPLY', film, amt), g.math('MULTIPLY', g.math('MAXIMUM', g.math('MAXIMUM', specks, hair), g.math('MULTIPLY', scr, .7)), .5)), .9)
     return g.set(Base_Color=g.mix(d, c4(*col), c4(*dust)), Roughness=g.math('ADD', g.math('MULTIPLY', d, .45), rough))
-mVac = used('vac', (.44, .44, .425), (.20, .19, .175), .28, .45); mVacD = used('vacd', (.018, .019, .021), (.13, .125, .115), .09, .30); mCloth = simple('mat', (.050, .052, .056), .97, var=.5); mUmb = simple('umb', (.02, .035, .10), .45, var=.3)
+mVac = used('vac', (.44, .44, .425), (.20, .19, .175), .28, .45); mVacD = used('vacd', (.016, .017, .019), (.085, .083, .078), .07, .16); mCloth = simple('mat', (.050, .052, .056), .97, var=.5); mUmb = simple('umb', (.02, .035, .10), .45, var=.3)
 g = G('blk'); mNight = g.set(Base_Color=c4(.02, .021, .024), Roughness=1.)
 
 # ---------------------------------------------------------------- geometry helpers
@@ -228,6 +234,9 @@ def plate(num, name):
     d.rectangle((6, 6, 413, 293), outline=(120, 124, 126), width=4); d.text((210, 92), num, font=font(120), fill=(38, 42, 46), anchor='mm'); d.line((30, 175, 390, 175), fill=(120, 124, 126), width=3)
     if name: d.text((210, 232), name, font=font(74), fill=(45, 45, 50), anchor='mm')
     p = f'{TEX}/p{num}.png'; im.filter(ImageFilter.GaussianBlur(1)).save(p); return tex_mat('p' + num, p, .35)
+def label(u):
+    im = Image.new('RGB', (600, 200), (178, 181, 176)); d = ImageDraw.Draw(im); d.rectangle((8, 8, 592, 192), outline=(70, 74, 78), width=4); d.text((300, 68), '水道・ガス メーター', font=font(54), fill=(48, 52, 58), anchor='mm'); d.text((300, 142), f'{401 + u} 号室', font=font(48), fill=(48, 52, 58), anchor='mm')
+    q = random.Random(u + 40); [d.ellipse((x, y, x + w, y + w * .7), fill=(120, 104, 84)) for x, y, w in ((q.uniform(0, 590), q.uniform(0, 190), q.uniform(2, 7)) for _ in range(26))]; p = f'{TEX}/label{u}.png'; im.filter(ImageFilter.GaussianBlur(1.1)).save(p); return tex_mat(f'label{u}', p, .5)
 def notice():
     im = Image.new('RGB', (840, 1188), (214, 217, 216)); d = ImageDraw.Draw(im)
     d.rectangle((60, 80, 780, 250), fill=(168, 40, 38)); d.text((420, 165), 'お 願 い', font=font(110), fill=(230, 230, 230), anchor='mm')
@@ -326,7 +335,7 @@ def doorset(y0, unit):
         P(box(xi - .016, xi, y0d + .045, y0d + .16, 1.25, 1.275, mSt, .003)); P(cyl((xi - .02, y0d + .15, 1.262), (xi - .02, y0d + .05, 1.262), .005, mSt)); P(cyl((xi - .010, ym, 1.47), (xi, ym, 1.47), .013, mSt))                   # guard bar, peephole
         for (yy, zz, w, h, m) in ((ym - .13, 1.20, .15, .21, paper('gomi', 430, 600, (214, 216, 210), (52, 104, 78), 'ごみ収集日', 7)), (ym + .06, 1.27, .092, .13, paper('chirashi', 420, 594, (205, 208, 212), (150, 52, 48), '水まわり修理', 5))):
             P(quad([(xi - .0045, yy + w, zz), (xi - .016, yy, zz + .006), (xi - .0045, yy, zz + h), (xi - .0045, yy + w, zz + h)], m))                      # curled corner
-            P(cyl((xi, yy + w * .5, zz + h - .012), (xi - .012, yy + w * .5, zz + h - .012), .011, mRed if w > .1 else mBk, 20, bevel=.002))
+            P(cyl((xi, yy + w * .5, zz + h - .003), (xi - .009, yy + w * .5, zz + h - .003), .0075, mRed if w > .1 else mBk, 20, bevel=.002))
         for zz in (.22, 1.0, 1.78): P(cyl((x0 + .004, y1d + .002, zz - .05), (x0 + .004, y1d + .002, zz + .05), .009, mSt))
         piv = bpy.data.objects.new('pivot', None); COL.objects.link(piv); piv.location = (x0, y1d - .01, 0)
         bpy.context.view_layer.update()
@@ -353,8 +362,8 @@ for u in range(-1, NU):
         # meter cupboard: two louvred doors
         p0, p1 = y0 + PS[0], y0 + PS[1]; box(0, .012, p0 - .03, p1 + .03, .08, 2.06, mFr, .003); box(.010, .026, p0, p1, .11, 2.03, mPS, .003)
         for zz in (.2, 1.78):
-            for i in range(7): box(.026, .031, p0 + .14, p1 - .14, zz + i * .022, zz + .010 + i * .022, mPS, .001)
-        box(.026, .034, p0 + .035, p0 + .075, 1.0, 1.11, mSt, .002); quad([(.0275, p0 + .2, 1.52), (.0275, p1 - .2, 1.52), (.0275, p1 - .2, 1.58), (.0275, p0 + .2, 1.58)], mPl)
+            for i in range(7): box(.026, .031, p0 + .14, p1 - .14, zz + i * .022, zz + .010 + i * .022, mPS, .001); box(.0255, .0266, p0 + .142, p1 - .142, zz + i * .022 - .011, zz + i * .022 - .001, mBk, 0)
+        box(.026, .034, p0 + .035, p0 + .075, 1.0, 1.11, mSt, .002); wallquad(.0275, p0 + .26, p1 - .26, 1.525, 1.575, label(u))
         # number plate + intercom on far side of door
         yp = y0 + DOOR[1] + .12; box(0, .008, yp, yp + .17, 1.50, 1.622, mPl, .002); wallquad(.0085, yp + .003, yp + .167, 1.503, 1.619, plate(str(401 + u), NAMES[u]))
         box(0, .024, yp + .035, yp + .125, 1.26, 1.39, mPl, .006); box(.024, .027, yp + .06, yp + .10, 1.275, 1.305, mGl, .003); box(.024, .0255, yp + .075, yp + .083, 1.365, 1.370, mLed, 0)
@@ -395,23 +404,6 @@ light('AREA', (-.75, oy + .42, 2.24), (1, .87, .76), 9, .20)
 yb = b - .004
 box(-.62, -.55, yb - .004, yb + .01, 1.12, 1.24, mPl, .003); box(-.60, -.57, yb - .008, yb, 1.15, 1.21, mPl, .002)                          # light switch
 box(-3.6, -.19, yb - .010, yb + .01, 0, .07, mInF, .002)
-for hx, m_, wd_ in ((-.34, simple('coat2', (.022, .026, .036), .95, var=.35), .13), (-.50, simple('coat', (.075, .072, .066), .95, var=.35), .15)):                                       # coats on hooks
-    rc = random.Random(int(-hx * 100)); V = []; m1, m2 = 40, 61; ph_ = [rc.uniform(0, 6.28) for _ in range(5)]                      # hung by the neck loop: collar gathered at the hook, shoulders slumped, folds running down from it
-    for i in range(m1):
-        t_ = i / (m1 - 1)
-        for j in range(m2):
-            q = j / (m2 - 1) * 2 - 1; aq = abs(q); top = 1.705 - .055 * aq ** .8 - .215 * aq ** 2.4; w_ = wd_ * (.94 + .16 * t_ - .10 * math.sin(t_ * math.pi)); bot = .90 + .012 * math.sin(q * 7 + ph_[0]); z = top - (top - bot) * t_
-            fo = .016 * math.sin(q * 6.5 / (.45 + .75 * t_) + ph_[1]) + .010 * math.sin(q * 13 / (.55 + .6 * t_) + ph_[2] + t_ * 1.4) + .005 * math.sin(q * 27 + t_ * 5 + ph_[3]); dep = .020 + .070 * max(0, 1 - aq ** 2.6) ** .6 * (.45 + .55 * min(1, t_ * 3.5))
-            V.append((hx + q * w_ + .006 * math.sin(t_ * 9 + ph_[4]), yb - dep - fo * (.35 + .65 * t_) * (1 - aq ** 6), z))
-    F = [(i * m2 + j, i * m2 + j + 1, (i + 1) * m2 + j + 1, (i + 1) * m2 + j) for i in range(m1 - 1) for j in range(m2 - 1)]; me = bpy.data.meshes.new('coat'); me.from_pydata(V, [], F); me.update(); obj('coat', me, m_, smooth=True)
-    for sd in (-1, 1):                                                                                                     # empty sleeves
-        V, k1, k2 = [], 34, 22; bx = hx + sd * wd_ * .86
-        for i in range(k1):
-            q = i / (k1 - 1); rr = np.interp(q, [0, .10, .5, .93, 1], [.026, .044, .040, .034, .037]); x_ = bx + sd * (.030 * math.sin(q * 1.7)) + .008 * math.sin(q * 6 + ph_[1]); z = 1.555 - .60 * q
-            for j in range(k2): a_ = j / k2 * 2 * math.pi; w_ = rr * (1 + .10 * math.sin(q * 38 + a_ * 2 + ph_[2]) * (.25 < q < .8) + .08 * math.sin(a_ * 3 + q * 8 + ph_[3])); V.append((x_ + w_ * math.cos(a_), yb - .062 + w_ * .72 * math.sin(a_), z))
-        F = [(i * k2 + j, i * k2 + (j + 1) % k2, (i + 1) * k2 + (j + 1) % k2, (i + 1) * k2 + j) for i in range(k1 - 1) for j in range(k2)]; me = bpy.data.meshes.new('slv'); me.from_pydata(V, [], F); me.update(); obj('slv', me, m_, smooth=True)
-    curve([(hx - .052, yb - .050, 1.655), (hx - .040, yb - .082, 1.690), (hx, yb - .092, 1.700), (hx + .040, yb - .082, 1.690), (hx + .052, yb - .050, 1.655)], .013, m_); cyl((hx, yb, 1.728), (hx, yb - .055, 1.722), .006, mSt, 12); ball((hx, yb - .058, 1.724), .011, mSt)
-
 def prop(name, scale, x, y, rot, z=0., lean=0., dim=1.):
     """Scanned GLB, scaled, turned, then rested by its bounding box: centre at x,y, lowest point at z."""
     from mathutils import Matrix, Vector
@@ -511,10 +503,10 @@ rp += [cyl((.0, s_ * .118, .022), (.0, s_ * .136, .022), .030, mBk, 28) for s_ i
 br = bpy.data.objects.new('brush', None); COL.objects.link(br); br.location = (.115, -.105, .010); br.parent = rb
 for k in range(3): c = curve([(0, 0, 0), (.05 * math.cos(k * 2.094), .05 * math.sin(k * 2.094), -.003), (.092 * math.cos(k * 2.094 + .25), .092 * math.sin(k * 2.094 + .25), -.007)], .0016, mBk); c.parent = br
 for o in rp: o.parent = rb
-hl = bpy.data.lights.new('headlight', 'SPOT'); hl.color = (.86, .94, 1.); hl.energy = 1.5; hl.spot_size = math.radians(86); hl.spot_blend = .8; hl.shadow_soft_size = .006      # small LED under the bumper lip
-ho_ = bpy.data.objects.new('headlight', hl); COL.objects.link(ho_); ho_.parent = rb; ho_.location = (.178, 0, .058); ho_.rotation_euler = (0, -math.radians(90 - 14), 0)
+hl = bpy.data.lights.new('headlight', 'SPOT'); hl.color = (.86, .94, 1.); hl.energy = 1.5; hl.spot_size = math.radians(104); hl.spot_blend = .8; hl.shadow_soft_size = .006      # small LED under the bumper lip
+ho_ = bpy.data.objects.new('headlight', hl); COL.objects.link(ho_); ho_.parent = rb; ho_.location = (.178, 0, .058); ho_.rotation_euler = (0, -math.radians(90 - 26), 0)
 rg = bpy.data.lights.new('redglow', 'POINT'); rg.color = (1., .035, .02); rg.shadow_soft_size = .02; rgo = bpy.data.objects.new('redglow', rg); COL.objects.link(rgo); rgo.parent = rb; rgo.location = (.10, 0, .125)
-led = ball((.1745, 0, .058), .0042, simple('hled', (.8, .8, .8), .3, emit=(.86, .94, 1.), es=60, var=0), (.4, 2.2, 1.)); led.parent = rb
+led = ball((.1745, 0, .058), .0042, simple('hled', (.8, .8, .8), .3, emit=(.86, .94, 1.), es=16, var=0), (.4, 2.2, 1.)); led.parent = rb
 for tc in VTC: tc.object = rb
 
 # ---------------------------------------------------------------- the figure
@@ -530,14 +522,14 @@ def build_figure():
         d = np.clip((1.12 - z) / 1.0, 0, 1)
         for j in range(n):
             a = j / n * 2 * math.pi; f = d * (.10 * math.sin(a * 7 + ph[0] + z * 1.2) + .07 * math.sin(a * 12 + ph[1] - z * 2) + .04 * math.sin(a * 19 + ph[2])) + .012 * math.sin(a * 5 + z * 23 + ph[3])
-            hem = (.030 * math.sin(a * 2 + ph[4]) + .022 * math.sin(a * 5 + ph[5]) + .016 * math.sin(a * 11 + ph[0]) + .010 * math.sin(a * 17 + ph[1]) + .012 * math.sin(a * 29 + ph[2]) * math.sin(a * 3 + ph[3])) * (i / (m - 1)) ** 9; V.append((wx[i] * (1 + f) * math.cos(a), wy[i] * (1 + f * 1.3) * math.sin(a), z + hem))
+            hem = (.022 * math.sin(a * 2 + ph[4]) + .012 * math.sin(a * 5 + ph[5]) + .006 * math.sin(a * 7 + ph[0] + .8) + .0025 * math.sin(a * 13 + ph[1])) * (i / (m - 1)) ** 5; V.append((wx[i] * (1 + f) * math.cos(a), wy[i] * (1 + f * 1.3) * math.sin(a), z + hem))
     F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
     me = bpy.data.meshes.new('gown'); me.from_pydata(V, [], F); me.update(); out = [obj('gown', me, gown, smooth=True)]
     for sd in (-1, 1):                                                                       # sleeves, wrists, long hands
         V, n2, m2 = [], 28, 26
         for i in range(m2):
             q = i / (m2 - 1); cx = sd * (.150 + .055 * math.sin(q * 1.9)); cy = -.012 - .055 * q * q; z = 1.315 - .60 * q; rad = np.interp(q, [0, .12, .5, .9, 1], [.045, .056, .050, .062, .066])
-            for j in range(n2): a = j / n2 * 2 * math.pi; w = rad * (1 + .10 * math.sin(a * 5 + q * 9 + sd) * q + .07 * math.sin(q * 34 + a * 2) * (.3 < q < .75)); V.append((cx + w * math.cos(a) * .85, cy + w * math.sin(a), z))
+            for j in range(n2): a = j / n2 * 2 * math.pi; w = rad * (1 + .10 * math.sin(a * 5 + q * 9 + sd) * q + .07 * math.sin(q * 34 + a * 2) * (.3 < q < .75)); fl = max(0, (q - .72) / .28) ** 1.5; V.append((cx + w * math.cos(a) * .85 - sd * .012 * fl, cy + w * math.sin(a), z - fl * (.022 + .030 * math.sin(a + 1.1 * sd) + .012 * math.sin(a * 3 + sd * 2.1) + .008 * math.sin(a * 7 + 1))))
         F = [(i * n2 + j, i * n2 + (j + 1) % n2, (i + 1) * n2 + (j + 1) % n2, (i + 1) * n2 + j) for i in range(m2 - 1) for j in range(n2)]
         me = bpy.data.meshes.new('sleeve'); me.from_pydata(V, [], F); me.update(); out.append(obj('sleeve', me, gown, smooth=True)); hx, hy = sd * .202, -.068
         out.append(cyl((hx, hy, .76), (hx, hy - .004, .665), .021, skin, 16, r2=.018)); out.append(ball((hx, hy - .006, .635), .036, skin, (.52, .9, 1.15)))
@@ -552,7 +544,7 @@ def build_figure():
     for i in range(3000):
         a = r.uniform(0, 2 * math.pi); e = r.uniform(.15, 1.0); front = -math.sin(a)                       # roots over the scalp, parting on top
         if front > .86 and r.random() < .75: continue                                                       # thin gap down the face
-        rt = np.array([.074 * math.cos(a) * math.sin(e * 1.45), .088 * math.sin(a) * math.sin(e * 1.45), .078 + .110 * math.cos(e * 1.45)]); ln = r.uniform(.44, .66) * (1 if r.random() < .9 else .6); out_ = np.array([math.cos(a), math.sin(a), 0]); cl = round(a * 9) / 9 - a
+        rt = np.array([.074 * math.cos(a) * math.sin(e * 1.45), .088 * math.sin(a) * math.sin(e * 1.45), .078 + .110 * math.cos(e * 1.45)]); ln = (r.uniform(.40, .64) + .10 * math.sin(a * 5 + 1.3) * math.sin(a * 11)) * r.choice((1, 1, 1, 1, 1, 1.14, 1.24, .8, .62)); out_ = np.array([math.cos(a), math.sin(a), 0]); cl = round(a * 9) / 9 - a
         w1 = .092 + r.uniform(0, .014); pts = [rt, rt * 1.02 + out_ * .012 + [0, 0, -.01], np.array([w1 * math.cos(a) * .93, w1 * math.sin(a) * 1.08, .05]), np.array([(w1 + .008) * math.cos(a + cl * .5), (w1 + .012) * math.sin(a + cl * .5), -.10]), np.array([.128 * math.cos(a + cl * .8) + r.gauss(0, .008), .150 * math.sin(a + cl * .8) + r.gauss(0, .008), -.10 - ln * .55]), np.array([.118 * math.cos(a + cl) + r.gauss(0, .014), .152 * math.sin(a + cl) + r.gauss(0, .014), -.10 - ln])]
         pts = [np.array(p_) + [0, min(0, p_[2]) * math.tan(.30), 0] for p_ in pts]                       # head is bowed: hair still hangs plumb
         sp = c.splines.new('NURBS'); sp.points.add(5); sp.use_endpoint_u = True; sp.order_u = 4
@@ -565,10 +557,10 @@ def stage(f):
     """per-frame light levels and figure position (set directly: no in-between motion)"""
     t = f / M.FPS
     for u, (v, e, st) in TUBES.items(): k = M.lamp(t, u); v.default_value = st * k + .004; e.default_value = st * k
-    x, y, sw, tilt, on = M.figure(t); fg.location = (x, y, 0); fg.rotation_euler = (.010 * math.sin(t * 1.7), sw * .35, sw); head.rotation_euler = (.30, tilt, 0)
+    x, y, sw, tilt, on = M.figure(t); fg.location = (x, y, -.045); fg.rotation_euler = (.010 * math.sin(t * 1.7), sw * .35, sw); head.rotation_euler = (.30, tilt, 0)
     for o in FIG: o.hide_render = not on
-    red, k = M.robot_led(t); e = STAT.inputs; e['Emission Color'].default_value = c4(1., .05, .03) if red else c4(.75, .90, 1.); e['Emission Strength'].default_value = 7. * k if red else 3.
-    CAMLED.inputs['Emission Strength'].default_value = 5. if t > M.AT['g3'] - 1.2 else 1.2; rg.energy = (.20 if t < M.TURN + .5 else 5.5) * k if red else 0.; hl.energy = 2.6 * (.15 if red else 1.)
+    red, k = M.robot_led(t); e = STAT.inputs; e['Emission Color'].default_value = c4(1., .05, .03) if red else c4(.75, .90, 1.); e['Emission Strength'].default_value = 4.5 * k if red else 5.
+    CAMLED.inputs['Emission Strength'].default_value = 5. if t > M.AT['g3'] - 1.2 else 1.2; rg.energy = (.085 if t < M.TURN + .5 else 3.2) * k if red else 0.; hl.energy = 2.6 * (0. if red else 1.)
 
 # ---------------------------------------------------------------- camera + animation
 cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); COL.objects.link(co); S.camera = co; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = 27.5; cam.clip_start = .02; cam.clip_end = 400
