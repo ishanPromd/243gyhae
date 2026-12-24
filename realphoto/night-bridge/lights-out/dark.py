@@ -35,7 +35,7 @@ def person(n,t,st):
         k=(t*1/3.6)%1.; mo=P@(F0+UP*1.66-C); mu,mv=mo[0]/mo[2],mo[1]/mo[2]                                                        # breath: he is alive
         if k<.55 and max(st[:2])>0: e=np.sin(np.pi*k/.55)**1.5*np.exp(-k*2.2); g=sum(w_*np.exp(-(((xx-mu-ppm*(ox+.16*k))/(sx*ppm*(.5+1.6*k)))**2+((yy-mv+ppm*(oy+.22*k))/(sx*ppm*(.42+1.2*k)))**2)) for ox,oy,sx,w_ in((.05,-.02,.10,1.),(.13,.04,.08,.7),(-.02,.07,.09,.6))); I=I+(g*e*.20)[...,None]*b
         return I
-    return dict(paint=paint,front=z<10.9)
+    return dict(paint=paint,front=z<10.9,z=z)
 # ---- the torch: brightest close by, almost no shadows because it sits next to the lens ----
 def beam(r2,c): return 8.6*(.03+.97*np.exp(-((1-c)/.055)**1.0))/(r2+.12)/(1+r2/26.)
 def pano_rays(R,C,f,w,h,tor,amb):
@@ -48,7 +48,7 @@ def turned(t):
     """looking away from the bridge: straight from the panorama, with him in the way"""
     f=f0; n_=12; out=0; az,ds=np.radians(M.BEHIND[0]),M.BEHIND[1]; m,rm=shp(9.); w,h=W//2,H//2; r=np.random.default_rng(int(t*30))
     for s in np.linspace(-.0165,.0165,n_):
-        R,C=RT(t+s),C_(t+s); I,sn,th,g=pano_rays(R,C,f,w,h,1.,0); I=np.minimum(I,.42)*np.array([1.0,.78,.66],'f4')*.20*(1-.75*g[...,None])+sn*.55+th*.5
+        R,C=RT(t+s),C_(t+s); I,sn,th,g=pano_rays(R,C,f,w,h,1.,0); I=np.minimum(I,.42)*np.array([1.0,.78,.66],'f4'); I=I*.45+I.mean(-1,keepdims=True)*.55*np.array([1.06,1.,.98],'f4'); yw=M.look(t)[0]; up_=float(M.ss(yw,18,86)); I=I*.20*(.10+.90*up_)*(1-.75*g[...,None])+sn*(1-.45*up_)+th*.5
         F0=cam(M.pos(t+s))+np.array([np.sin(az)*ds,0,np.cos(az)*ds]); F0[1]=1.62; P=np.diag([.5,.5,1])@Km(f)@R.T; dd=C-F0; rr=np.cross(UP,dd); rr/=np.linalg.norm(rr); A=np.stack([rr,UP,F0],1); Hf=P@(A-np.outer(C,e3))@T2M
         ctr=P@(F0+UP*1.5-C)
         if ctr[2]>.15: a_=cv2.warpPerspective(m,Hf,(w,h),flags=cv2.INTER_LINEAR)[...,None]; q_=cv2.warpPerspective(rm,Hf,(w,h),flags=cv2.INTER_LINEAR)[...,None]; I=I*(1-a_)+a_*np.array([.0016,.0015,.0014],'f4')*(1+5.*q_)

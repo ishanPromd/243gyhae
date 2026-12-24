@@ -48,7 +48,7 @@ def look(t):
 zoom=lambda t:1+.95*float(ss(t,4.95,6.15))*(1-float(ss(t,9.22,9.60)))+.18*float(ss(t,7.75,8.35))*(1-float(ss(t,9.22,9.60)))
 # ---- the other one. He is never seen moving. x, z, tilt of the head (deg), turn of the body
 def him(t):
-    if t<LEFT+.30: return (-.85,33.,0.)
+    if t<LEFT+.30: return (-1.35,33.,0.)
     if t<B1[0]: return (-.52,28.6,0.)
     if t<B1[1]: return None
     if t<MID+.15: return (-.02,23.9,5.)

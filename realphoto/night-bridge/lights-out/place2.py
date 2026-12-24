@@ -118,11 +118,14 @@ class Place:
         v,u=np.mgrid[0:H+16:16,0:W+16:16].astype('f4'); q=np.stack([u,v,np.ones_like(u)],-1)@(R@Ki).T
         def ahead(n,h): return cv2.warpAffine(np.clip(((q@n)*np.sign(h-n@C)-.002)/.004,0,1).astype('f4'),np.array([[1/16,0,0],[0,1/16,0]]),(W,H),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP)[...,None]
         I=ov(ov(I,g*ahead(NG,HG)),d*ahead(ND,HD)); I=ov(I,wp(L['fr'],M['fr'])*ahead(NR,HR)); aL=ahead(NL,HL); I=ov(I,wp(L['fl'],M['fl'])*aL); I=ov(I,wp(s.ftex(st),M['fn'])*aL)
+        def gl(k): (gx,gy),gi=s.glare[k]; return wp(gi.astype('f4'),np.array([[1,0,-gx],[0,1,-gy],[0,0,1.]])@M['glare'][k])*np.float32(st[k])
+        back=[k for k in(1,2,3) if st[k]>0 and mid is not None and s.gz[k]>mid['z']]                             # lamps he stands in front of
+        for k in back: q=gl(k); I=I+q*.92
         if mid is not None and not mid.get('front'): I=mid['paint'](I)
         I=ov(ov(I,wp(L['lamp'],M['lamp'])),wp(L['boll'],M['boll']))
         if mid is not None and mid.get('front'): I=mid['paint'](I)
         for k in range(4):
-            if st[k]>0: (gx,gy),gi=s.glare[k]; I=I+wp(gi.astype('f4'),np.array([[1,0,-gx],[0,1,-gy],[0,0,1.]])@M['glare'][k])*np.float32(st[k])
+            if st[k]>0: I=I+(gl(k) if k not in back else G(gl(k),9.)*.08)
         return I
 
 def place(d,pano):
