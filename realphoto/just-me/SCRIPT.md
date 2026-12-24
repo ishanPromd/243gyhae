@@ -105,7 +105,7 @@ NINA: The second belt just came off. Go. Go!
 **2:32 – Are you safe?**
 *The phone is on the floor. Nina's voice is small and far down.*
 NINA: Daniel? Daniel, are you okay?
-*A seat creaks. A dark back and a cap climb past you into the front, in no hurry. The door is pulled shut. The ding stops. The phone is picked up. Click: the driver's belt turns green. The back seat in the mirror is empty.*
+*A seat creaks. A dark back and a cap climb past you into the front, in no hurry. The door is pulled shut. The ding stops. The phone is picked up. Click: the driver's belt turns green, and the gauges say "Key found". The back seat in the mirror is empty.*
 NINA: Are you safe?
 THE OTHER ONE *(close, calm)*: Yes.
 NINA: Okay. Okay, good. The police are coming. Is he still in the car?
@@ -113,7 +113,7 @@ THE OTHER ONE: Yes.
 *Nina stops breathing. The line goes dead.*
 
 **2:46 – The survey** *(the dark laugh)*
-*A gloved hand presses START. "Key found". The engine starts on the first try. Headlights. Far down the road, two people stop running and look back. The display asks: "How safe did you feel tonight?" and shows five empty stars.*
+*A gloved hand presses START. The engine starts on the first try. Headlights. Far down the road, two people stop running and look back. The display asks: "How safe did you feel tonight?" and shows five empty stars.*
 RECORDED VOICE: Thank you for calling. From one to five, how safe did you feel tonight?
 *A long pause.*
 THE OTHER ONE: Five.

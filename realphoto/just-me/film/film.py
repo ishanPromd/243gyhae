@@ -160,8 +160,8 @@ def screens(t):
     if t>T.PICK+1.6: m='keyok'
     if t>T.ROLL-.2: gear='D'
     kc=(int(mph(t)),b,hz,m,fl,gear,ck(t)); c=scr('c',kc,lambda:ui.clu(kc[0],b,hz,m,fl,gear,True,kc[6]),QC)
-    mode='call'; sp=not(T.EAR<t<T.RUN+.4); stars=0; o1,o2=A.get('o01',T.DEAD+1.),A['o03']
-    if t>o1-.3: mode='survey'; stars=5 if t>o2+.45 else 0
+    mode='call'; sp=not(T.EAR<t<T.RUN+.4); stars=0; o1,o2=A['r01'],A['o03']                          # the survey belongs to the recorded voice
+    if t>o1-.12: mode='survey'; stars=5 if t>o2+.45 else 0
     kd=(mode,s//60,s%60,ck(t),sp,stars); d=scr('d',kd,lambda:ui.disp(mode,s//60,s%60,kd[3],sp,stars=stars),QD); return c,d
 # ---------- the mirror ----------
 MB=(690,1400,440,720); MK=json.load(open(P_('mirror.json'))) if os.path.exists(P_('mirror.json')) else {}; MC={}

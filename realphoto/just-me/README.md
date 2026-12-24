@@ -3,7 +3,7 @@
 You sit in a parked car at night in the rain, on the phone with a roadside help line. Told almost entirely by sound, with 3D audio for headphones. Everything seen is computer generated; no real person is shown.
 
 - `SCRIPT.md`: the whole script and every voice line
-- `look_test.jpg`: three moments of the film (work in progress, the last frames are still rendering)
+- `look_test.jpg`: four moments from the finished film
 
 ## How the picture is made
 
