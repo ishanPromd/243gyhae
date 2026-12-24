@@ -2,6 +2,7 @@
 import OpenEXR, os
 import cv2, numpy as np, sys, glob, subprocess, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--stills', action='store_true'); ap.add_argument('--audio'); ap.add_argument('--nocap', action='store_true'); A = ap.parse_args()
+cv2.setNumThreads(0)                                              # no OpenCV threads before the fork below
 W, H = 1080, 1920; rng = np.random.default_rng(3); G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 yy, xx = np.mgrid[:H, :W].astype('float32'); r2 = ((xx - W / 2)**2 + (yy - H / 2)**2) / (W**2 / 4 + H**2 / 4); VIG = (1 / (1 + .55 * r2))[..., None]**1.3
 smudge = np.clip(G(rng.normal(size=(H, W)).astype('float32'), 90) * 110 + .55, .15, 1.2)[..., None]        # greasy lens
@@ -69,9 +70,10 @@ if not A.stills:
     tmp = A.out + '.pre.mp4'
     pipe = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', '10M', '-maxrate', '14M', '-bufsize', '14M', '-g', '30', '-bf', '0', '-pix_fmt', 'yuv420p', '-color_range', 'tv', tmp], stdin=subprocess.PIPE)
 def prep(f):
-    cv2.setNumThreads(1); ch = {k: v for p_ in OpenEXR.File(f).parts for k, v in p_.channels.items()}; ck = next(k for k in ch if 'Combined' in k); zk = next(k for k in ch if 'Depth' in k)
+    ch = {k: v for p_ in OpenEXR.File(f).parts for k, v in p_.channels.items()}; ck = next(k for k in ch if 'Combined' in k); zk = next(k for k in ch if 'Depth' in k)
     L = ch[ck].pixels[..., 2::-1].astype('float32'); Zb = ch[zk].pixels.astype('float32'); Zb = Zb[..., 0] if Zb.ndim == 3 else Zb; return mist(np.maximum(L, 0), Zb, int(os.path.basename(f)[:4]) / 30).astype('float32')
 import multiprocessing as mp; pool = mp.get_context('fork').Pool(int(os.environ.get('JOBS', 3)))                          # mist frame by frame in parallel; the phone look below needs the frames in order
+cv2.setNumThreads(4)
 for n, (f, L) in enumerate(zip(files, pool.imap(prep, files, chunksize=2))):
     hot = np.maximum(L - 1.2, 0); L = np.minimum(L, 1.2) + G(np.minimum(hot, 16), 1.15); L = cv2.resize(L, (W, H), interpolation=cv2.INTER_CUBIC); L = np.maximum(L, 0)
     if not A.stills:                                                                                  # autofocus hunts once, when she appears
