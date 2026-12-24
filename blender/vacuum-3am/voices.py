@@ -34,8 +34,8 @@ def tremble(x,depth,seed):
     """a frightened throat: 5-7 Hz wobble of pitch (time warp, no vocoder) and level, never quite regular"""
     r=np.random.default_rng(seed); t=np.arange(len(x))/SR; f=6.1+.7*np.interp(t,np.arange(0,t[-1]+.5,.25),r.normal(size=len(np.arange(0,t[-1]+.5,.25)))); p=2*np.pi*np.cumsum(f)/SR; a=np.clip(.75+.35*np.interp(t,np.arange(0,t[-1]+.5,.2),r.normal(size=len(np.arange(0,t[-1]+.5,.2)))),.2,1.3)
     return np.interp(t+depth/(2*np.pi*6.1)*a*np.sin(p),t,x)*10**(-1.6*depth/.025*a*(.5+.5*np.sin(p+1.1))/20)
-WH={'m1':.40,'m2':.42,'m3':.62,'m8':.50,'m7':.30,'m4':.58}                      # how much whisper is mixed in
-TR={'m3':.012,'m8':.030,'m7':.026,'m4':.028,'g4':.010,'g6':.012,'g7':.022,'g8':.020}      # tremble (pitch depth)
-for n,k in enumerate(['m1','m2','m3','m4','m7','m8','g1','g2','g3','g4','g5','g6','g7','g8','v1','v2','v3']):
+WH={'m1':.40,'m2':.42,'m3':.12}                      # how much whisper is mixed in
+TR={'g4':.010,'g5':.012,'g6':.012,'g7':.018,'g8':.020}      # tremble (pitch depth)
+for n,k in enumerate(['m1','m2','m3','g1','g2','g3','g4','g5','g6','g7','g8','v1','v2','v3']):
     x=load(sorted(glob.glob(f'{T}/{k}.*'))[0]); x=tremble(x,TR[k],n) if k in TR else x; y=man(x,WH[k]) if k[0]=='m' else gal(x) if k[0]=='g' else vac(x)
     sf.write(f'{O}/{k}.wav',y,SR,subtype='PCM_16'); print(k,round(len(y)/SR,2),'peak',round(20*np.log10(np.abs(y).max()),1))

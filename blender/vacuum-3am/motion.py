@@ -7,33 +7,31 @@ LINES = [
     ('g1', 'gal', 3.55, 1.96, "What? It's 3 a.m."),
     ('m2', 'man', 5.62, 2.11, "The door's wide open.|And I locked it."),
     ('g2', 'gal', 7.95, 1.61, "Then... who opened it?"),
-    ('v1', 'vac', 9.60, 1.51, "Obstacle detected."),
-    ('g3', 'gal', 11.15, 1.71, "Is that you breathing?"),
-    ('m3', 'man', 12.84, 1.08, "That's not me."),
-    ('m8', 'man', 15.62, 1.75, "Oh God... oh God."),
-    ('g4', 'gal', 16.98, 2.34, "Baby? What's happening?|Talk to me."),
-    ('v2', 'vac', 19.15, 1.59, "Please move your feet."),
-    ('m7', 'man', 21.45, 1.47, "No. No, no, no."),
-    ('m4', 'man', 23.80, 1.63, "She's... she's gone."),
-    ('g5', 'gal', 25.35, 1.19, "Who's gone?"),
-    ('g6', 'gal', 26.60, 1.95, "Wait... I'm on your|door camera."),
-    ('g7', 'gal', 28.75, 2.23, "Oh my God.|Don't turn around."),
-    ('v1b', 'vac', 31.70, 1.51, "Obstacle detected."),
-    ('g8', 'gal', 33.45, 1.64, "Baby? ...Baby?"),
-    ('v3', 'vac', 37.50, 2.01, "Cleaning complete.|Returning home."),
+    ('v1', 'vac', 9.62, 1.51, "Obstacle detected."),
+    ('m3', 'man', 12.32, .80, "What the\u2014"),
+    ('g3', 'gal', 13.75, 1.60, "What? What happened?"),
+    ('g4', 'gal', 16.10, 2.20, "Hey... what happened?|Talk to me!"),
+    ('v2', 'vac', 18.90, 1.59, "Please move your feet."),
+    ('g5', 'gal', 23.60, 1.60, "Hello? Say something!"),
+    ('g6', 'gal', 25.85, 1.95, "Wait... I'm on your|door camera."),
+    ('g7', 'gal', 28.30, 1.10, "Don't turn around."),
+    ('v1b', 'vac', 31.55, 1.51, "Obstacle detected."),
+    ('g8', 'gal', 33.35, 1.40, "Hello? ...Hello?"),
+    ('v3', 'vac', 37.55, 2.01, "Cleaning complete.|Returning home."),
 ]
 HOOK = (0., 3.50, "It's 3 a.m. My vacuum|just left my apartment.")      # readable from the first frame; stands in for the first caption
 AT = {k: t for k, _, t, _, _ in LINES}; LEN = {k: d for k, _, _, d, _ in LINES}
 BUMP = 8.55                              # robot meets something that is not there
-OUT_A = (13.35, 13.95)                   # "That's not me." - all tubes drop; when they return she is standing at the robot
+BEEP = .50                               # the vacuum beeps this long before it speaks
+OUT_A = (11.70, 12.15)                   # all tubes drop; when they return she is standing at the robot
 SEEN = OUT_A[1]
 TURN = AT['v2'] + LEN['v2'] + .05        # it has asked politely; now it turns away
 J1, J2 = (AT['v2'] + 1.80, AT['v2'] + 1.92), (AT['v2'] + 2.45, AT['v2'] + 2.55)      # two flickers: each time she is closer
-OUT_B = (AT['v2'] + 3.40, AT['v2'] + 4.30)       # long dark: nothing but his heart; when they return she is not there
-C5 = AT['m4'] + 1.95
+OUT_B = (AT['v2'] + 3.25, AT['v2'] + 4.15)       # long dark: nothing but his heart; when they return she is not there
+GONE = OUT_B[1]; M4 = GONE + .35; C5 = M4 + 1.95
 LOOK = AT['g6'] + 1.30                   # "...door camera": the phone whips round to it
-BACK = AT['g7'] + 1.30                   # lights start to die: back to the corridor
-_d = AT['g7'] + 1.35
+BACK = AT['g7'] + LEN['g7'] + .05                   # lights start to die: back to the corridor
+_d = AT['g7'] + LEN['g7'] + .10
 DYING = [(4, _d), (3, _d + .22), (2, _d + .62), (1, _d + 1.02)]      # tubes go out one by one towards the camera
 SHUT = (_d + .55, _d + 1.60)             # the door swings to and takes the last light with it
 ROUND = AT['v1b'] + .55                  # he cannot help it: he starts to turn round
@@ -41,28 +39,34 @@ CUT = AT['v1b'] + 1.45                   # picture is black from here on
 HANG = AT['g8'] + LEN['g8'] + 1.25                   # the call drops
 DUR = AT['v3'] + 2.35; N = int(CUT * FPS); NT = int(round(DUR * FPS))
 STEPS = [(t, a, i % 2) for i, (t, a) in enumerate(zip([.42, 1.20, 2.02, 2.78, 3.66, 4.52, 5.50, 6.34, 7.30, 8.12], [.80, .95, .72, .90, .70, .86, .62, .74, .55, .42]))]
-# the fright: flinch (.2 s), four stumbling steps back, his back hits the railing, then he freezes and shakes
-FLINCH = SEEN + .20; RAIL = SEEN + 1.46
-STUMBLE = [(SEEN + .50, 1.7, 1), (SEEN + .79, 2.1, 0), (SEEN + 1.05, 1.8, 1), (SEEN + 1.30, 1.4, 0)]
+# the fright: he jumps the moment he sees her, four stumbling steps back, his back hits the railing, then he freezes and shakes
+FLINCH = SEEN + .09; RAIL = SEEN + 1.14
+STUMBLE = [(SEEN + .34, 1.9, 1), (SEEN + .58, 2.3, 0), (SEEN + .80, 2.0, 1), (SEEN + 1.01, 1.5, 0)]
 SHUFFLE = [(J1[1] + .34, 1.0, 1), (J2[1] + .28, 1.2, 0), (J2[1] + .52, .8, 1)]
-CREEP = [(AT['m4'] + 1.55, .50, 0), (C5 + .65, .55, 1)]
+CREEP = [(M4 + 1.55, .50, 0), (C5 + .65, .55, 1)]
 STEPS += STUMBLE + SHUFFLE + CREEP
 # how afraid he is, 0..1: music, haunting sounds, heart, hands and breath all follow this one curve
-_F = [(0, .30), (1.5, .22), (3.6, .12), (5.4, .20), (6.0, .32), (8.4, .36), (BUMP, .46), (9.6, .52), (11.2, .60), (12.7, .74), (13.3, .92), (SEEN, 1.), (SEEN + 1.6, .96), (AT['g4'], .80), (AT['v2'], .74), (J1[0], .84), (J1[1] + .1, .94), (J2[1] + .1, 1.), (OUT_B[0], 1.), (OUT_B[1], .50), (AT['m4'] + 1.5, .36), (C5, .38), (AT['g6'], .46), (LOOK, .60), (AT['g7'], .74), (AT['g7'] + 1.0, .86), (SHUT[1], 1.), (CUT, 1.), (CUT + .1, .30), (DUR, .20)]
+_F = [(0, .30), (1.5, .22), (3.6, .12), (5.4, .20), (6.0, .32), (8.4, .36), (BUMP, .46), (9.6, .52), (11.1, .60), (OUT_A[0], .86), (SEEN, 1.), (SEEN + 1.6, .96), (AT['g4'], .82), (AT['v2'], .74), (J1[0], .84), (J1[1] + .1, .94), (J2[1] + .1, 1.), (OUT_B[0], 1.), (OUT_B[1], .50), (GONE + 1.8, .40), (AT['g6'], .46), (LOOK, .60), (AT['g7'], .76), (AT['g7'] + LEN['g7'], .88), (SHUT[1], 1.), (CUT, 1.), (CUT + .1, .30), (DUR, .20)]
 def fear(t): return np.interp(t, [p[0] for p in _F], [p[1] for p in _F])
 def _heart():
-    """beats (time, strength 0..1). Fright: it misses a beat, one huge thud, then it races; in the dark it is all there is."""
-    rate = [(BUMP - 1.2, 76), (BUMP, 88), (11.3, 98), (13.2, 122), (SEEN + .6, 118), (SEEN + 1.6, 158), (SEEN + 3.0, 166), (AT['v2'], 148), (J1[0], 152), (J2[1], 176), (OUT_B[1], 170), (AT['m4'] + 1.5, 122), (AT['g6'], 112), (LOOK, 128), (AT['g7'] + .6, 134), (AT['g7'] + 1.7, 172), (CUT, 184)]
-    vol = [(BUMP - 1.2, .06), (BUMP, .16), (11.3, .30), (13.2, .52), (SEEN, .55), (SEEN + .6, 1.), (SEEN + 3., .92), (AT['v2'], .80), (J1[0], .80), (J2[1], .95), (OUT_B[0], 1.), (OUT_B[1], .95), (AT['m4'] + 1.5, .56), (AT['g6'], .44), (AT['g7'], .58), (AT['g7'] + 1.7, .92), (CUT, 1.)]
-    f = lambda c, q: float(np.interp(q, [p[0] for p in c], [p[1] for p in c])); r = np.random.default_rng(3); out = []; t = BUMP - 1.2; skip = [(SEEN - .10, SEEN + .72), (AT['g7'] + .95, AT['g7'] + 1.62)]
+    """beats (time, strength 0..1). His heart is not heard until he sees her: one huge thud, then it races with his breath; in the dark it is all there is."""
+    g7 = AT['g7'] + LEN['g7']; rate = [(SEEN, 112), (SEEN + 1.2, 156), (SEEN + 2.4, 170), (AT['v2'], 158), (J1[0], 160), (J2[1], 180), (OUT_B[1], 172), (GONE + 2.2, 140), (AT['g6'], 126), (LOOK, 132), (AT['g7'], 138), (g7 + .8, 176), (CUT, 186)]
+    vol = [(SEEN, 1.), (SEEN + .8, 1.), (SEEN + 3., .95), (AT['v2'], .84), (J1[0], .84), (J2[1], .97), (OUT_B[0], 1.), (OUT_B[1], .97), (GONE + 2.2, .72), (AT['g6'], .56), (AT['g7'], .64), (g7 + .8, .95), (CUT, 1.)]
+    f = lambda c, q: float(np.interp(q, [p[0] for p in c], [p[1] for p in c])); r = np.random.default_rng(3); out = []; t = SEEN + .26; skip = [(SEEN, SEEN + .26), (g7 - .10, g7 + .52)]
     while t < CUT - .05:
         out.append((t, f(vol, t) * (1.25 if any(abs(t - b) < 1e-6 for _, b in skip) else 1.))); t += 60 / f(rate, t) * r.uniform(.97, 1.03)
         for a, b in skip:
             if a < t < b: t = b
     return out
 HEART = _heart()
-# breaths after the fright: (start of the breath in, depth). First he cannot breathe at all.
-BREATHS = [(SEEN + 3.35, 1.), (SEEN + 4.15, .8), (SEEN + 4.95, .75), (SEEN + 5.8, .7), (AT['v2'] + 1.0, .7), (OUT_B[1] - .06, 1.), (AT['m4'] + 1.70, .7), (AT['m4'] + 2.6, .5), (AT['g6'] + .9, .4), (AT['g7'] + 1.0, .6)]
+# his breathing: also starts with her. Fast and heavy; stops dead in the blackout; one gulp of air; stops again at "Don't turn around".
+def _breaths():
+    out = []; r = np.random.default_rng(6)
+    for a, b, d0, d1, k0, k1 in ((SEEN + 1.36, OUT_B[0] - .35, .72, .80, 1., .90), (GONE + .06, GONE + .1, 1., 1., 1.2, 1.2), (GONE + 1.02, AT['g7'] + .2, .86, 1.12, .95, .55)):
+        t = a
+        while t < b: q = (t - a) / (b - a); out.append((t, (k0 + (k1 - k0) * q) * r.uniform(.88, 1.1))); t += (d0 + (d1 - d0) * q) * r.uniform(.94, 1.06)
+    return out
+BREATHS = _breaths()
 NW = 10; DCY = 11.165
 T = np.linspace(-0.5, DUR + 0.5, 20001)
 
@@ -85,8 +89,8 @@ _ph = np.where(T < STEPS[0][0], (T - STEPS[0][0]) / .8, _ph)
 _v = _v * (1 + .30 * np.cos(2 * np.pi * (_ph - .35)))       # creeping: every step is a small push and a stop
 _y = np.cumsum(_v) * (T[1] - T[0]); _y += Y0 - np.interp(0, T, _y)
 _s = T - SEEN                                                # backwards, in bursts, one per step
-_y -= .07 * smooth(_s, .18, .34) + .27 * smooth(_s, .34, .60) + .36 * smooth(_s, .60, .87) + .30 * smooth(_s, .87, 1.14) + .20 * smooth(_s, 1.14, 1.48) - .05 * smooth(_s, 1.50, 1.75)
-_y += .22 * smooth(T, AT['m4'] + 1.05, AT['m4'] + 1.75) + .26 * smooth(T, C5 + .15, C5 + .85)      # she is gone: two careful steps towards his own door
+_y -= .07 * smooth(_s, .07, .20) + .32 * smooth(_s, .18, .42) + .38 * smooth(_s, .42, .66) + .28 * smooth(_s, .66, .88) + .15 * smooth(_s, .88, 1.15) - .05 * smooth(_s, 1.18, 1.42)
+_y += .22 * smooth(T, M4 + 1.05, M4 + 1.75) + .26 * smooth(T, C5 + .15, C5 + .85)      # she is gone: two careful steps towards his own door
 _y -= .15 * smooth(T, J1[1] + .16, J1[1] + .50) + .24 * smooth(T, J2[1] + .12, J2[1] + .55)
 
 def impulse(t, seed, freq, damp):
@@ -102,37 +106,37 @@ def jolt(t, t0, f, damp): d = np.maximum(np.asarray(t, float) - t0, 0); return n
 def heave(t):
     """chest: quick breath in, shaky breath out"""
     out = np.zeros_like(np.asarray(t, float))
-    for a, k in BREATHS: out = out + k * smooth(t, a, a + .30) * (1 - smooth(t, a + .34, a + .95))
+    for a, k in BREATHS: out = out + k * smooth(t, a, a + .27) * (1 - smooth(t, a + .29, a + .72))
     return out
 def pulse(t):
     """every heartbeat reaches the hands"""
     t = np.asarray(t, float); out = np.zeros_like(t)
     for b, k in HEART: d = np.maximum(t - b - .06, 0); out = out + np.where(d < .6, k * k * np.exp(-d * 13) * np.sin(6.283 * 4.6 * d), 0)
     return out
-SHAKE = [(SEEN + .2, 0.), (SEEN + .5, .55), (SEEN + 1.8, 1.), (SEEN + 4.0, .62), (J1[0], .60), (J1[1] + .3, 1.), (OUT_B[0], 1.10), (OUT_B[1] + 1., .75), (AT['m4'] + 2., .40), (LOOK, .30), (AT['g7'] + .8, .32), (AT['g7'] + 1.8, .80), (CUT, 1.)]
+SHAKE = [(SEEN + .06, 0.), (SEEN + .25, .8), (SEEN + 1.4, 1.25), (SEEN + 4.0, .85), (J1[0], .75), (J1[1] + .3, 1.), (OUT_B[0], 1.10), (OUT_B[1] + 1., .75), (M4 + 2., .40), (LOOK, .30), (AT['g7'] + .4, .32), (AT['g7'] + LEN['g7'] + .4, .80), (CUT, 1.)]
 DOORCAM = (.01, DCY, 1.41)
 def _aims():
     """where the phone points after the fright: (time, pitch, yaw, speed, damping), absolute degrees"""
     def at(p, x, y, z=1.42): d = np.array(p, float) - (x, y, z); return float(np.degrees(np.arctan2(d[2], np.hypot(d[0], d[1])))), float(np.degrees(np.arctan2(-d[0], d[1])))
     y0 = float(np.interp(SEEN + 2.5, T, _y)); y1 = float(np.interp(OUT_B[1] + .4, T, _y)); y2 = float(np.interp(LOOK, T, _y)); q = []; add = lambda t, a, f, z, dp=0, dy=0: q.append((t, a[0] + dp, a[1] + dy, f, z))
     h = [figure(v)[:2] for v in (SEEN + 2, J1[1] + .05, J2[1] + .05)]
-    add(FLINCH, (-4.5, -3.0), 3.2, .42); add(SEEN + .42, (-26., -9.), 1.9, .60); add(SEEN + .80, (-15., -19.), 1.8, .60); add(SEEN + 1.10, (-32., -8.), 2.0, .55); add(RAIL + .02, (-19., 5.), 2.4, .40)
-    her = at((h[0][0], h[0][1], .82), 1.20, y0); add(SEEN + 1.84, her, 1.15, .40, 0, -.8); add(AT['v2'] + .35, her, .8, .7, -2.2, -.6)
+    add(FLINCH, (-1.5, -3.5), 3.8, .40); add(SEEN + .27, (-27., -9.), 2.3, .58); add(SEEN + .58, (-14., -20.), 2.1, .58); add(SEEN + .84, (-33., -8.), 2.3, .55); add(RAIL + .02, (-19., 5.), 2.6, .40)
+    her = at((h[0][0], h[0][1], .82), 1.20, y0); add(SEEN + 1.46, her, 1.25, .40, 0, -.8); add(SEEN + 3.75, her, .7, .75, -7.5, 1.8); add(SEEN + 4.65, her, 1.5, .45, .5, -.8); add(AT['v2'] + .35, her, .8, .7, -2.2, -.6)          # staring over the phone, it sags; then he jerks it back up
     a = at((h[1][0], h[1][1], .95), 1.21, y0 - .1); add(J1[1] + .15, a, 3.0, .40, 5.5, -3.0); add(J1[1] + .42, a, 1.5, .50)
     a = at((h[2][0], h[2][1], 1.08), 1.22, y1); add(J2[1] + .13, a, 3.2, .38, 6.0, 3.5); add(J2[1] + .38, a, 1.7, .45, -1.5)
     b = OUT_B[1]; add(b + .22, at((.80, 15.5, .95), 1.15, y1), 1.5, .5); add(b + .72, (-9., -7.5), 1.1, .62); add(b + 1.35, (-13., 9.), 1.0, .62)
-    for v in (AT['m4'] + .75, AT['m4'] + 1.5, C5 - .1): rx, ry, *_ = [float(k) for k in robot(v + .45)]; add(v, at((rx, ry, .10), 1.05, float(np.interp(v + .45, T, _y))), .9, .75, 10.)
+    for v in (M4 + .75, M4 + 1.5, C5 - .1): rx, ry, *_ = [float(k) for k in robot(v + .45)]; add(v, at((rx, ry, .10), 1.05, float(np.interp(v + .45, T, _y))), .9, .75, 10.)
     add(C5 + .85, at((.42, 12.0, 1.0), 1.04, y2), .85, .72)                                                        # his own door, still open
-    add(LOOK, at(DOORCAM, 1.03, y2, 1.44), .85, .68, .5, -1.); add(AT['g7'] + .45, at(DOORCAM, 1.03, y2, 1.44), 2.2, .5, 0, 1.); add(BACK, at((.95, 17., 1.15), 1.03, y2), .95, .62)
+    add(LOOK, at(DOORCAM, 1.03, y2, 1.44), .85, .68, .5, -1.); add(AT['g7'] + .30, at(DOORCAM, 1.03, y2, 1.44), 2.2, .5, 0, 1.); add(BACK, at((.95, 17., 1.15), 1.03, y2), .95, .62)
     return q
 def camera(t):
     t = np.asarray(t, float); ph = np.interp(t, T, _ph); y = np.interp(t, T, _y); D = np.pi / 180
     walk = 1 - smooth(t, 6.8, 8.6); lat = np.sin(np.pi * (ph + .1)); breath = np.sin(6.283 * (.31 * t + .02 * np.sin(t)))
-    e = t - SEEN; fw = smooth(e, .15, .5); tr = np.interp(t, [p[0] for p in SHAKE], [p[1] for p in SHAKE]) * (.72 + .28 * wander(t, 30, .7, 2.2)); ht = pulse(t); ch = heave(t); br = breath * (1 - .8 * fw)
-    x = .94 + .028 * lat * walk + .030 * wander(t, 1, .08, .35) - .10 * smooth(t, 7.5, 10) + .10 * smooth(e, .34, .62) - .05 * smooth(e, .62, .86) + .12 * smooth(e, .86, 1.12) + .16 * smooth(e, 1.12, 1.47) - .16 * smooth(t, OUT_B[1] + .8, OUT_B[1] + 2.6)
+    e = t - SEEN; fw = smooth(e, .05, .3); tr = np.interp(t, [p[0] for p in SHAKE], [p[1] for p in SHAKE]) * (.72 + .28 * wander(t, 30, .7, 2.2)); ht = pulse(t); ch = heave(t); br = breath * (1 - .8 * fw)
+    x = .94 + .028 * lat * walk + .030 * wander(t, 1, .08, .35) - .10 * smooth(t, 7.5, 10) + .10 * smooth(e, .18, .42) - .05 * smooth(e, .42, .64) + .12 * smooth(e, .64, .86) + .16 * smooth(e, .86, 1.15) - .16 * smooth(t, OUT_B[1] + .8, OUT_B[1] + 2.6)
     x = x - .022 * jolt(t, RAIL, 4.2, 7) + tr * .0016 * wander(t, 31, 6, 10)
     y = y + .010 * jolt(t, RAIL, 5., 8)
-    z = 1.46 - .014 * np.cos(2 * np.pi * (ph - .08)) * walk - .005 * impulse(t, 2, 6.5, 11) + .005 * wander(t, 3, .2, .9) + .0035 * br + .035 * smooth(e, .19, .30) - .085 * smooth(e, .32, 1.0) - .030 * jolt(t, SEEN + .60, 3.2, 5) + .045 * smooth(t, OUT_B[1] + .3, OUT_B[1] + 2.2) + .010 * ch + tr * .0016 * wander(t, 32, 6, 10)
+    z = 1.46 - .014 * np.cos(2 * np.pi * (ph - .08)) * walk - .005 * impulse(t, 2, 6.5, 11) + .005 * wander(t, 3, .2, .9) + .0035 * br + .040 * smooth(e, .08, .18) - .090 * smooth(e, .20, .80) - .034 * jolt(t, SEEN + .42, 3.4, 5) + .045 * smooth(t, OUT_B[1] + .3, OUT_B[1] + 2.2) + .010 * ch + tr * .0016 * wander(t, 32, 6, 10)
     pitch = -(8.0 + 2.6 * settle(t, .9, .7) + 1.5 * settle(t, BUMP + .2, 1.)); yaw = -.6 - 2.0 * smooth(t, .8, 2.4) + 7.5 * settle(t, 5.45, .8, .7) - 5.6 * settle(t, 8.15, .8)
     p0, w0 = -12.1, -.7
     for ta, p1, w1, f, zt in AIMS: k = settle(t, ta, f, zt); pitch = pitch + (p1 - p0) * k; yaw = yaw + (w1 - w0) * k; p0, w0 = p1, w1
@@ -140,7 +144,7 @@ def camera(t):
     yaw = yaw + .55 * lat * walk + .45 * impulse(t, 7, 4.3, 7) + .60 * wander(t, 8, .2, 1.8) + .07 * wander(t, 9, 5, 11)
     roll = .8 + .55 * np.sin(np.pi * (ph + .3)) * walk + .5 * impulse(t, 10, 4.7, 7) + .55 * wander(t, 11, .15, 1.3)
     # the fright in the hands: phone snatched to the chest, thrown about by every backward step, knocked by the railing, then a real tremor
-    roll = roll + 6.5 * settle(e, .20, 2.8, .45) - 12.5 * settle(e, .46, 1.9, .5) + 9.0 * settle(e, .84, 1.8, .5) - 5.5 * settle(e, 1.14, 2.0, .5) + 4.5 * settle(e, 1.80, 1.1, .6) + 4.5 * jolt(t, RAIL, 5.2, 7) - 2.5 * jolt(t, J1[1] + .15, 3.4, 6) + 3.0 * jolt(t, J2[1] + .13, 3.6, 6) - 1.5 * settle(t, OUT_B[1] + 1., .8)
+    roll = roll + 8.0 * settle(e, .09, 3.4, .42) - 14.5 * settle(e, .30, 2.2, .5) + 10.0 * settle(e, .61, 2.0, .5) - 6.0 * settle(e, .87, 2.2, .5) + 4.5 * settle(e, 1.44, 1.2, .6) + 4.5 * jolt(t, RAIL, 5.2, 7) - 2.5 * jolt(t, J1[1] + .15, 3.4, 6) + 3.0 * jolt(t, J2[1] + .13, 3.6, 6) - 1.5 * settle(t, OUT_B[1] + 1., .8)
     pitch = pitch + 3.6 * jolt(t, RAIL, 5.6, 7) + tr * .34 * wander(t, 20, 6.2, 10.5) + .20 * ht + .95 * ch; yaw = yaw - 3.0 * jolt(t, RAIL, 4.8, 7) + tr * .30 * wander(t, 21, 6.2, 10.5) + .07 * ht; roll = roll + tr * .26 * wander(t, 22, 6.2, 10.5) + .35 * ch
     yaw = yaw + 62 * smooth(t, ROUND, ROUND + 1.5); pitch = pitch - 4 * smooth(t, ROUND, ROUND + 1.2)
     return x, y, z, pitch * D, yaw * D, roll * D
@@ -154,7 +158,7 @@ def _poly(pts, tt, t):
 _P1 = [(-.55, 11.66), (-.02, 11.60), (.62, 11.40), (1.05, 11.42), (1.11, 11.95), (.96, RB_Y)]
 _T1 = [-1.2, .10, 1.95, 3.1, 4.4, BUMP]
 _P2 = [(.96, RB_Y - .20), (1.06, 12.9), (1.16, 11.6), (.78, 10.3), (.50, 9.0), (.52, 7.4)]
-_T2 = [OUT_B[1] - .5, OUT_B[1] + .45, AT['m4'] + 1.2, C5 + .15, C5 + 1.55, LOOK + 1.4]
+_T2 = [OUT_B[1] - .5, OUT_B[1] + .45, M4 + 1.2, C5 + .15, C5 + 1.55, LOOK + 1.4]
 def robot(t):
     """x, y, heading (0 = +x across the corridor), pitch"""
     t = np.asarray(t, float); e = .02
@@ -171,7 +175,7 @@ def robot(t):
     return x, y, h, np.where(t < 3, sill, 0) + .004 * np.sin(t * 31)
 def robot_led(t):
     """status light: 0 white, 1 red (blocked)"""
-    r = BUMP < t < TURN + .5 or t > AT['v1b'] - .5
+    r = BUMP < t < TURN + .5 or t > AT['v1b'] - BEEP - .05
     return (1., .28 + .72 * float(np.clip(.5 + 1.6 * np.sin(t * 6.283 * 1.15), 0, 1))) if r else (0., 1.)
 
 # ---- lights, door and the figure ----
