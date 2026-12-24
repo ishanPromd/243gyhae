@@ -1,6 +1,6 @@
 # Night bridge - phone videos made from one real photo, without Blender
 
-`lights-out/` is the current direction: "He only moves when the lights go out." Everything in the picture is one real 360-degree photo, falling snow and an outline; the other man is never lit and never seen moving.
+The newest direction is [`../home-camera/`](../home-camera/README.md). `lights-out/` was the one before: "He only moves when the lights go out." Everything in the picture is one real 360-degree photo, falling snow and an outline; the other man is never lit and never seen moving.
 
 `walk/` was the test before it.
 

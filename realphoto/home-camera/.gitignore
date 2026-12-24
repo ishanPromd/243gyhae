@@ -1,0 +1,8 @@
+hd/
+dep/
+fe/
+fr/
+v_*.npz
+__pycache__/
+*.wav
+*.jpg
