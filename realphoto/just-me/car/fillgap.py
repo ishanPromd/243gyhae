@@ -21,7 +21,7 @@ if __name__=='__main__':
         if not FI<=i<FA or not os.path.exists(p) or __import__('time').time()-os.path.getmtime(p)<90: continue
         z=np.load(p)
         if 'a' not in z.files or 'fill' in z.files: continue
-        if t and i not in (749,767,787): continue
+        if t and i not in (753,768,784,802): continue
         o=fill(z,1. if i<=LA else (FA-i)/(FA-LA))
         if o is None: print(i,'nothing'); continue
         if t: f=lambda L:np.clip((L['amb'].astype('f4')*3)**.45*255,0,255).astype('u1')[...,::-1]; cv2.imwrite(f'../prev/fill{i}.jpg',np.hstack([f(z),f(o)])[int(z['a'].shape[0]*.4):]); continue

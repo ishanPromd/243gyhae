@@ -1,6 +1,6 @@
 """turned to the back seat, thin slivers of his body can poke through the leather of the seat: loose specks are taken out of the arm pictures. python specks.py [test]"""
 import sys,os,json,time,numpy as np,cv2
-U=json.load(open('fg/use.json')); t=len(sys.argv)>1; n=0; tot=0
+U=json.load(open('use.json')); t=len(sys.argv)>1; n=0; tot=0
 for j in json.load(open('jobs.json')):
     i=j['id']; p=f'fg/{i:04d}.npz'
     if not 728<=i<=850 or not os.path.exists(p) or time.time()-os.path.getmtime(p)<30: continue
