@@ -19,7 +19,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `pano.py`, `merge.py`, `dm.py` | the empty car in all directions, from the driver's seat and turned to the back |
 | `body6.py`, `hand6.py`, `jacket.py` | his body in a sweater and jeans, his hands, the jacket as moving cloth |
 | `fg6.py` | his arms, hands and legs for every pose (`plan`, `run WORKER WORKERS`) |
-| `fgp6.py`, `fillgap.py` | pictures for looks added later; closes dark gaps in the jacket |
+| `fgp6.py`, `fillgap.py`, `specks.py` | pictures for looks added later; closes dark gaps in the jacket; removes loose specks |
 | `fgm6.py` | the empty seat, the dark figure that climbs in, and his gloved hands |
 | `sitter6.py`, `mirror6.py` | the one on the back seat, seen in the inside mirror |
 | `ext6.py` | the truck beside you, the man at your window |
@@ -36,7 +36,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `alk6.py` | how much extra head movement the rendered arms allow |
 | `road6.py`, `out6.py`, `glass6.py` | the road at night, people and truck on it, drops, runs and wipers |
 | `film6.py` | puts every frame together (`snap`, `still OUT.jpg T..`, `part FIRST LAST OUT.mp4`) |
-| `sched.py` | renders the film in pieces, each as soon as its pictures are there |
+| `sched.py`, `join6.sh` | renders the film in pieces, each as soon as its pictures are there; joins them with the sound |
 | `snd6.py` | 3D sound for headphones that turns with his head: `python snd6.py SOUNDS VOICES kemar.npz story.wav` |
 | `voice6.py` | how loud each voice is in every frame (moves the bars on the display) |
 | `voices.py`, `stt.py`, `subs.py` | voices through the ElevenLabs API, speech check against the script, captions |
