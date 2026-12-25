@@ -124,7 +124,7 @@ def blown_leaves(col, tw, wf, count=70, keepout=None):
     for i in range(count):
         o = geo.add(f"FX_leaf_{i:02d}", meshes[i % 3], col)
         p = np.array([rng.uniform(-4.2, 3.4), rng.uniform(-2.6, 2.6), rng.uniform(0.12, 2.6)])
-        while keepout is not None and np.min(np.linalg.norm(keepout - p, axis=1)) < 0.55:   # never hang in the lens
+        while keepout is not None and np.min(np.linalg.norm(keepout - p, axis=1)) < 0.80:   # never hang in the lens
             p = np.array([rng.uniform(-4.2, 3.4), rng.uniform(-2.6, 2.6), rng.uniform(0.12, 2.6)])
         v = np.array([rng.uniform(-7.5, -3.0), rng.uniform(-1.4, 1.0), rng.uniform(-0.5, 1.3)])
         w = tw - wf

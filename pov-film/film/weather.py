@@ -192,7 +192,7 @@ def rain(col, count=24000):
     me.shade_smooth()
     lib = geo.collection("SOURCES")
     drop = geo.add("raindrop", me, lib)
-    ng, ids = _group("RainField", [("Time", "NodeSocketFloat"), ("Rate", "NodeSocketFloat"), ("Centre", "NodeSocketVector")])
+    ng, ids = _group("RainField", [("Time", "NodeSocketFloat"), ("Rate", "NodeSocketFloat"), ("Centre", "NodeSocketVector"), ("Eye", "NodeSocketVector")])
     g = GN(ng)
     gi = g.N.new("NodeGroupInput")
     p0 = g.N.new("GeometryNodeInputPosition").outputs[0]
@@ -209,12 +209,15 @@ def rain(col, count=24000):
     d = g.v("ABSOLUTE", g.v("DIVIDE", g.v("SUBTRACT", pos, gi.outputs["Centre"]), tuple(b / 2 for b in RAIN_BOX)))
     q = g.sep(d)
     edge = g.rng(g.m("MAXIMUM", g.m("MAXIMUM", q[0], q[1]), q[2]), 1.0, 0.92)
-    near = g.rng(g.v("LENGTH", g.v("SUBTRACT", pos, gi.outputs["Centre"])), 0.32, 0.55)
+    dist = g.v("LENGTH", g.v("SUBTRACT", pos, gi.outputs["Eye"]))
+    near = g.rng(dist, 0.30, 0.50)
     above = g.rng(g.sep(pos)[2], 0.0, 0.03)
     s = g.m("MULTIPLY", g.attr("size", "FLOAT"), g.m("MULTIPLY", g.m("MULTIPLY", edge, near), above))
     stretch = g.m("ADD", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], 24.0))
     thin = g.rng(gi.outputs["Rate"], 0.0, 1.0, 1.0, 0.42)
-    sxy = g.m("MULTIPLY", s, thin)
+    # a falling drop close to the lens is a blur, not a rod: thin the nearest streaks while time runs
+    slim = g.m("SUBTRACT", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], g.rng(dist, 0.5, 4.5, 0.82, 0.0)))
+    sxy = g.m("MULTIPLY", s, g.m("MULTIPLY", thin, slim))
     scale = g.xyz(sxy, sxy, g.m("MULTIPLY", s, stretch))
     al = g.N.new("FunctionNodeAlignRotationToVector")
     al.axis = "Z"

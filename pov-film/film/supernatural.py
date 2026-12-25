@@ -12,7 +12,7 @@ UP = Vector((0, 0, 1))
 
 
 def ghost_mat(name="Spirit", tint=(0.50, 0.78, 1.0), rim=1.2, opacity=0.70, albedo=(0.07, 0.12, 0.20), fade=(0.02, 0.62),
-              relief=0.012, inner=0.04):
+              relief=0.012, inner=0.04, cavity=0.0):
     """A body made of fog that remembers its surface. Lamps and dusk light it like cloth or skin
     (diffuse share), silhouettes glow (Fresnel), and slow wisps eat holes toward the ground."""
     m, t = material(name)
@@ -33,6 +33,8 @@ def ghost_mat(name="Spirit", tint=(0.50, 0.78, 1.0), rim=1.2, opacity=0.70, albe
     crease = t.noise(t.scale(v, (1, 1, 0.45)), 17, 5, 0.6, 0.8)
     nrm = t.bump(crease, 0.45, relief)
     shade = t.rng(crease, 0.30, 0.70, 0.62, 1.12)
+    if cavity:                                  # age: wrinkles, sockets and knuckle folds hold the dark
+        shade = t.mul(shade, t.rng(ge.outputs["Pointiness"], 0.440, 0.515, 1.0 - cavity, 1.10))
     df = t.node("ShaderNodeBsdfDiffuse", {"Color": t.vmath("SCALE", tuple(albedo), scale=shade), "Normal": nrm}).outputs[0]
     em = t.node("ShaderNodeEmission", {"Color": tint, "Strength": t.add(t.mul(f, rim), t.mul(t.fmix(wisp, 0.5, 1.0), inner))}).outputs[0]
     lit = t.node("ShaderNodeAddShader", {0: em, 1: df}).outputs[0]
@@ -122,8 +124,8 @@ class Keeper:
         self.col, self.bike = col, bike
         self.root = geo.empty("KEEPER_root", col, (C.LANE_X, -9, 0))
         g = ghost_mat("SpiritKeeper", (0.42, 0.70, 1.0), 0.95, 0.72, (0.050, 0.092, 0.165))
-        face = ghost_mat("SpiritFace", (0.55, 0.78, 1.0), 0.45, 0.93, (0.33, 0.41, 0.50), relief=0.003, inner=0.02)
-        hair = ghost_mat("SpiritHair", (0.70, 0.86, 1.0), 0.25, 0.92, (0.52, 0.60, 0.68), relief=0.0, inner=0.02)
+        face = ghost_mat("SpiritFace", (0.55, 0.78, 1.0), 0.40, 0.95, (0.27, 0.34, 0.42), relief=0.004, inner=0.012, cavity=0.80)
+        hair = ghost_mat("SpiritHair", (0.70, 0.86, 1.0), 0.25, 0.92, (0.42, 0.49, 0.56), relief=0.0, inner=0.012)
         brass = ghost_mat("SpiritBrass", (0.75, 0.88, 1.0), 0.8, 0.95, (0.55, 0.62, 0.70), relief=0.0, inner=0.10)
         h = self.h = Human("KEEPER", female=0.0, old=0.95, height=0.45, stature=1.80)
         h.scale_hand = 1.06
@@ -133,6 +135,11 @@ class Keeper:
         hip = h.J["joint-pelvis"][2]
         p["skirt"] = h.region("KEEPER_skirt", col, lambda c, f: c[2] > 0.36, g, 0.045, smooth_iter=6, group="helper-skirt",
                               noise=lambda P: 0.014 * np.sin(np.arctan2(P[:, 1], P[:, 0]) * 9) * np.clip((hip + 0.05 - P[:, 2]) / 0.4, 0, 1))
+        # thighs are covered by the greatcoat: leave them out so the coat reads as one garment through his haze
+        tr0 = p["trousers"]
+        z = np.array([v.co.z for v in tr0.data.vertices])
+        tr0.vertex_groups.new(name="below_coat").add([int(i) for i in np.where(z < 0.50)[0]], 1.0, "REPLACE")
+        tr0.modifiers.new("under_coat", "MASK").vertex_group = "below_coat"
         for k in ("jacket",):
             m = p[k].modifiers.new("sub", "SUBSURF")
             m.levels = m.render_levels = 1
@@ -231,7 +238,7 @@ class Keeper:
             return np.clip((P[:, 2] - (top - 0.10)) / 0.06, 0, 1)
 
         def wind(t):   # a wind that belongs only to him
-            return (35 * math.sin(t * 1.3), -70 - 45 * math.sin(t * 0.9 + 1), 12 * math.sin(t * 2.1))
+            return (12 * math.sin(t * 1.3), -9 - 11 * math.sin(t * 0.9 + 1), 4 * math.sin(t * 2.1))
         SM.cloth(h, sk, body, "keeper_coat", seconds, wind, pin, bend=1.0, stiff=12, mass=0.35)
         sk.modifiers.remove(sk.modifiers["thick"])      # single skin keeps the spirit airy
         body.hide_viewport = True

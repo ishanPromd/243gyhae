@@ -66,10 +66,10 @@ def spirit_keys(eye):
         (16.35, (0.42, 0.42, 1.16), (-1.38, -0.86, 1.04)),
         (17.15, (0.02, -0.62, 1.05), (-1.44, -1.38, 0.86)),
         (17.75, (-0.18, -0.92, 1.12), (-1.42, -1.55, 0.98)),
-        (18.75, (-0.16, -1.02, 1.36), (-1.34, -1.86, 1.36)),
-        (19.90, (-0.24, -1.12, 1.44), (-1.26, -1.86, 1.42)),
-        (T["ret"], (-0.27, -1.16, 1.46), (-1.26, -1.86, 1.43)),
-        (21.42, (-0.62, -1.42, 1.72), (-1.55, -0.90, 1.50)),
+        (18.75, (-0.26, -1.06, 1.38), (-1.30, -1.86, 1.40)),
+        (19.90, (-0.50, -1.25, 1.50), (-1.26, -1.83, 1.48)),
+        (T["ret"], (-0.57, -1.30, 1.53), (-1.29, -1.80, 1.50)),
+        (21.42, (-0.78, -1.22, 1.72), (-1.55, -0.90, 1.50)),
         (T["back"], (ex, ey, ez), (0.9, 0.60, 1.50)),
     ]
 
@@ -113,6 +113,9 @@ def animate(cam, t, bike):
         0.0065 * vib(2, 1.6) * k_v + 0.004 * vib(3, 6.0) * k_v + breath + C.LEAN_IN[2] * lean_in + 0.35 * step,
     ])
     off += rumble * np.array([0.010, 0.006, 0.013]) * pass_env[:, None]
+    # braking throws her weight over the bars and she cranes toward the noise; she sits back once it has passed
+    brace = smoother(t, T["head_turn"], T["brake"] + 0.45) * (1 - smoother(t, 23.25, 24.05))
+    off += np.column_stack([0.03 * brace, 0.185 * brace, 0.02 * brace])
     look = smoother(t, T["look_left"], T["look_left"] + 1.8)
     off += np.column_stack([-0.16 * look, -0.03 * look, 0.02 * look])
     rot = np.column_stack([                                      # degrees: pitch, yaw, roll
@@ -167,6 +170,6 @@ def animate(cam, t, bike):
         R = Euler((math.pi / 2 + Pt[i], 0, -Y[i])).to_matrix() @ Matrix.Rotation(-Rl[i], 3, "Z")
         quat[i] = R.to_quaternion()
     geo.key_transform(cam, loc=pos, quat=quat)
-    lens = 14.5 + 1.5 * smoother(t, 9.2, 11.2) + 2.5 * smoother(t, 17.6, 19.4) * (1 - smoother(t, 20.9, 21.8)) + 3.8 * smoother(t, T["look_left"] + 0.8, C.DURATION)
+    lens = 14.5 + 1.5 * smoother(t, 9.2, 11.2) + 3.4 * smoother(t, 17.6, 19.4) * (1 - smoother(t, 20.9, 21.8)) + 3.8 * smoother(t, T["look_left"] + 0.8, C.DURATION)
     geo.key_array(cam.data, "lens", lens)
     return dict(pos=pos, quat=quat, yaw=Y, pitch=Pt, eye=eye_f, out=out, S=S)

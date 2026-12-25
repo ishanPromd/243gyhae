@@ -166,7 +166,7 @@ def animate_keeper(k, cam, m):
     yaw = np.degrees(np.arctan2(d[:, 0], d[:, 1]))
     pit = np.degrees(np.arctan2(d[:, 2], np.hypot(d[:, 0], d[:, 1])))
     nod = -9 * pulse(t, T["keeper_nod"], T["keeper_nod"] + 0.35, T["keeper_nod"] + 0.45, T["keeper_nod"] + 0.95)
-    k.key_head(np.clip(yaw * 1.22, -84, 84) * turn + 1.2 * fbm1(t * 0.4, 92), np.clip(pit, -20, 20) * turn + nod + 0.8 * fbm1(t * 0.5, 93) - 4 * (1 - turn))
+    k.key_head(np.clip(yaw * 1.24, -84, 84) * turn + 1.2 * fbm1(t * 0.4, 92), np.clip(pit, -20, 20) * turn + nod + 0.8 * fbm1(t * 0.5, 93) - 4 * (1 - turn))
     sup = TC.local("supernatural", t)
     SM.key_cache(k.parts["skirt"], np.clip(sup - 9.0, 0, 15.0))
     for nm in ("SpiritKeeper", "SpiritFace", "SpiritHair", "SpiritBrass", "SpiritBand", "SpiritVisor", "SpiritCap"):
@@ -210,6 +210,7 @@ def animate_weather(scene, rain, splash, cam):
     ctr = np.column_stack([cam["pos"][:, 0], cam["pos"][:, 1], np.full(len(t), 3.0)])
     for i in range(3):
         WX.set_gn(rain[0], rain[1], "Centre", ctr[:, i], i)
+        WX.set_gn(rain[0], rain[1], "Eye", cam["pos"][:, i], i)
     WX.set_gn(splash[0], splash[1], "Time", w + 20)
     WX.set_gn(splash[0], splash[1], "CentreY", np.clip(cam["pos"][:, 1], -90, 60))
     node_value(scene.world.node_tree, "env_time", w)

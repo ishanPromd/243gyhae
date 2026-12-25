@@ -60,7 +60,7 @@ PROFILES = {
     # name:      (w,    h,    samples, adaptive, volume, motion blur)
     "draft":    dict(res=(360, 640), samples=12, adaptive=0.1, volume=True, mb=False),
     "preview":  dict(res=(540, 960), samples=32, adaptive=0.05, volume=True, mb=True),
-    "container": dict(res=(540, 960), samples=20, adaptive=0.06, volume=True, mb=True),
+    "container": dict(res=(540, 960), samples=16, adaptive=0.06, volume=True, mb=True),
     "final":    dict(res=(1080, 1920), samples=256, adaptive=0.01, volume=True, mb=True),
     "master":   dict(res=(1080, 1920), samples=512, adaptive=0.005, volume=True, mb=True),
 }

@@ -242,7 +242,7 @@ def pov_sleeves(h, col):
     j.data.attributes["rest"].data.foreach_get("vector", rest)
     R = rest.reshape(-1, 3)
     x = np.abs(R[:, 0])
-    vg.add([int(i) for i in np.where((x > 0.265) & (h.along(R) < 0.80))[0]], 1.0, "REPLACE")   # cuffs ride up when she reaches
+    vg.add([int(i) for i in np.where((x > 0.155) & (h.along(R) < 0.80))[0]], 1.0, "REPLACE")   # cuffs ride up when she reaches
     m = o.modifiers.new("mask", "MASK")
     m.vertex_group = "sleeve_mask"
     for a in ("visible_diffuse", "visible_glossy", "visible_transmission", "visible_volume_scatter", "visible_shadow"):
