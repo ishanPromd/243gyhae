@@ -21,40 +21,46 @@ People
 
 NINA: Roadside help, this is Nina. Are you safe where you are?
 DANIEL: Yeah, I'm fine. The car's not.
+*He slaps the wheel.*
 NINA: Okay. How many of you in there?
 DANIEL: Just me.
 
 **0:12 – The key**
 NINA: And what's it doing?
 DANIEL: Nothing. It said "key not found," so I pulled over. Now it won't start.
+*He bends down and presses START twice. Click. Nothing. He looks up at the gauges and throws his hands up.*
 NINA: Where do you keep the key?
 DANIEL: Jacket pocket. It's on the back seat. Hang on.
-*He reaches behind him without looking. His hand moves over cloth. It stops.*
+*He turns all the way around to the back seat, looks across it, down at the jacket, reaches for it and pulls it to the front. It lands in his lap. He looks down at it, up at the display, down again, and feels in the pockets.*
 DANIEL: Huh.
 NINA: Got it?
 DANIEL: No. The jacket's warm.
+*His hand lies flat on the cloth. He looks over his shoulder.*
 NINA: Warm?
 DANIEL: Like somebody just took it off. ... Must be the heater.
+*He throws the jacket on the seat next to him.*
 
 **0:38 – Safe**
 NINA: Okay, I've got you on the map. The truck is twenty-five minutes away.
 DANIEL: Twenty-five. Great.
 NINA: Lock your doors for me.
-*CLUNK. All four.*
+*He looks at the roof, then down at his door, and presses the lock button. CLUNK. All four.*
 DANIEL: Done.
 NINA: Good. Nobody's getting in now.
 
 **0:46 – The truck**
-*Far behind, a truck. White light creeps into the car through the back window. In the mirror, for two seconds, somebody in a cap is sitting on the back seat. He looks over his shoulder at the light, then slides down. Daniel is looking at the road. The truck passes at your left ear: the wheel shakes, the car rocks, a wall of water hits the windshield. The wipers sweep once. The red lights shrink into the mist, and the sound goes with them.*
+*Far behind, a truck. White light creeps into the car through the back window. In the mirror, for two seconds, somebody in a cap is sitting on the back seat. He looks over his shoulder at the light, then slides down. Then the light grows in the door mirror. Daniel looks up at the mirror, left at the door mirror, and out of the side window, straight at the truck. It passes at your left ear: he jerks away and lifts his arm, his other hand grips the wheel, the car rocks, a wall of water hits the windshield. His head follows it to the front. The wipers sweep once. The red lights shrink into the mist, and the sound goes with them.*
 
 **0:50 – One light**
 *The headlights switch themselves off to save the battery. Now there is only the slow red-orange pulse of the hazards. Rain covers the glass. Far down the road: one small light.*
 DANIEL: Oh. That was quick. There's a light.
 NINA: The truck?
+*He leans forward and wipes the inside of the glass with his sleeve, three times.*
 DANIEL: No. Just one light. It's somebody walking.
 NINA: That's not us, Daniel.
 *The wipers sweep once. Empty road. The light is closer, swinging with somebody's steps.*
 DANIEL: He's got a flashlight. He's coming straight at me.
+*He grips the wheel, looks down at the lock and presses it again, to be sure.*
 NINA: Stay in the car. Whatever he says.
 
 **1:12 – Off speaker**
@@ -62,7 +68,7 @@ NINA: Stay in the car. Whatever he says.
 NINA: Daniel. Am I on speaker?
 DANIEL: Yeah. Why?
 NINA: Take me off. Hold me to your ear.
-*Her voice leaves the car's speakers and moves into our right ear.*
+*He takes the phone from the console and lifts it to his ear. Her voice leaves the car's speakers and moves into our right ear.*
 NINA: Now just say yes or no. Nothing else. Okay?
 DANIEL: Yes.
 NINA: Is there a child seat in the back?
@@ -73,6 +79,7 @@ NINA: Your car says two seat belts are fastened.
 
 **1:38 – Twelve minutes past one**
 *Tick. Tick. Tick.*
+*He leans in and taps the gauges with one finger.*
 DANIEL: Then it's broken.
 NINA: Yes or no, Daniel. The second one clicked in at twelve past one. Were you driving?
 DANIEL: No.
@@ -91,16 +98,17 @@ NINA: So the car wouldn't beep.
 **2:05 – The wiper**
 NINA: Don't turn around. Where's the man with the flashlight?
 DANIEL: I can't see him.
-*The wipers sweep. Squeak – THUNK. The man is standing right at the hood. In the mirror, a cap is slowly coming up.*
+*The wipers sweep. Squeak – THUNK. The man is standing right at the hood. Daniel is thrown back into his seat, one hand up in front of him. In the mirror, a cap is slowly coming up.*
 DANIEL: What – he's here. He's right here.
 MAN *(through the glass)*: Get out! Get out of the car!
 NINA: Daniel, what's he doing?
 DANIEL: He's pointing the light at... Nina. He's not looking at me.
+*Now he looks into the mirror himself.*
 
 **2:22 – Click**
 *Behind us: CLICK. A belt slides back into its holder. Gauges, red: "Rear seat belt unfastened". In the mirror he leans forward.*
 NINA: The second belt just came off. Go. Go!
-*Door. Rain, suddenly loud. Two people running. The flashlight swings away down the road. Your eyes stay in the car, where Daniel dropped the phone. The open door goes ding... ding... ding. No belt is green any more.*
+*BANG BANG BANG on the window at his left ear: he ducks away. He drops the phone, tears at the handle. Door. Rain, suddenly loud. Two people running. The flashlight swings away down the road. Your eyes stay in the car, where Daniel dropped the phone. The open door goes ding... ding... ding. No belt is green any more.*
 
 **2:32 – Are you safe?**
 *The phone is on the floor. Nina's voice is small and far down.*
@@ -110,14 +118,14 @@ NINA: Are you safe?
 THE OTHER ONE *(close, calm)*: Yes.
 NINA: Okay. Okay, good. The police are coming. Is he still in the car?
 THE OTHER ONE: Yes.
-*Nina stops breathing. The line goes dead.*
+*His gloved fingers drum on the wheel. Nina stops breathing. The line goes dead.*
 
 **2:46 – The survey** *(the dark laugh)*
 *A gloved hand presses START. The engine starts on the first try. Headlights. Far down the road, two people stop running and look back. The display asks: "How safe did you feel tonight?" and shows five empty stars.*
 RECORDED VOICE: Thank you for calling. From one to five, how safe did you feel tonight?
 *A long pause.*
 THE OTHER ONE: Five.
-*Five stars. "Thank you. Drive safely!" 0 mph. 4 mph. 11 mph. Black.*
+*A finger taps the fifth star. Five stars. "Thank you. Drive safely!" 0 mph. 4 mph. 11 mph. Black.*
 
 ---
 

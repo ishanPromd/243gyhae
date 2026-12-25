@@ -7,38 +7,49 @@ You sit in a parked car at night in the rain, on the phone with a roadside help 
 
 ## How the picture is made
 
-The car is rendered once per lamp (display, gauges, hazard lights, interior light, truck, flashlight ...). For every frame the lamps are mixed again in their brightness of that moment, the road is put behind the glass, and rain, drops and wipers are simulated on the windshield. So the light always fits, and a frame takes about a second on a normal computer.
+You see through Daniel's eyes, and he never sits still. `film/act.py` is his whole performance: where he looks, how he leans, what each hand does, second by second, tied to the voices in `film/tl.py`. Picture and sound both read it, so every touch is seen and heard at the same moment.
+
+The car is rendered once in all directions, one layer per lamp (display, gauges, hazard lights, interior light, truck, flashlight ...). For every frame the lamps are mixed again in their brightness of that moment. The road, the truck and the man are put behind the glass, rain and wipers are simulated on the windows, and his arms, legs, the steering wheel, the jacket and the phone are rendered separately and laid in front.
 
 `car/` (needs Blender as a Python module: `pip install bpy`)
 
 | file | what it does |
 | --- | --- |
-| `nite.py`, `car.py`, `cab.py`, `dn.py` | the car inside: dashboard, steering wheel, displays, mirror, seats, wipers, one layer per lamp |
-| `road.py` | a real road photo by day becomes the same road at night, with distances |
-| `ext.py`, `fig.py` | prepares the clothes, body, hands and truck models and poses them |
-| `back.py` | the one on the back seat, seen in the mirror, and the light of the truck in the car |
-| `man.py` | the man with the flashlight at the hood |
-| `climb.py` | the dark figure that climbs into the front |
-| `truck.py`, `run.py`, `hand.py` | the truck, the two people running away, the gloved hands |
+| `car6.py`, `lo.py` | loads and cleans the car, new materials, lamps, inside mirror |
+| `pano.py`, `merge.py`, `dm.py` | the empty car in all directions, from the driver's seat and turned to the back |
+| `body6.py`, `hand6.py`, `jacket.py` | his body in a sweater and jeans, his hands, the jacket as moving cloth |
+| `fg6.py` | his arms, hands and legs for every pose (`plan`, `run WORKER WORKERS`) |
+| `fgp6.py`, `fillgap.py` | pictures for looks added later; closes dark gaps in the jacket |
+| `fgm6.py` | the empty seat, the dark figure that climbs in, and his gloved hands |
+| `sitter6.py`, `mirror6.py` | the one on the back seat, seen in the inside mirror |
+| `ext6.py` | the truck beside you, the man at your window |
+| `squeeze.py` | stores the finished pictures smaller |
+| `man.py`, `run.py`, `truck.py`, `back.py`, `climb.py`, `fig.py`, `rig.py`, `ext.py` | people and truck on the road |
 
 `film/`
 
 | file | what it does |
 | --- | --- |
-| `tl.py` | the clock of the film, driven by the voices; sound, captions and picture all read it |
-| `ui.py` | the two car displays: running call, seat map, warnings, survey |
-| `glass.py` | rain drops, runs, truck splash and wipers |
-| `mkey.py` | which mirror pictures are needed |
-| `film.py` | puts every frame together (`still T.. OUT.jpg`, `part FIRST LAST OUT.mp4`) |
-| `snd.py` | 3D sound for headphones: `python snd.py SOUNDS VOICES kemar.npz story.wav` |
+| `tl.py` | the clock of the film, driven by the voices |
+| `act.py` | everything Daniel does |
+| `ui6.py`, `ui.py` | the two car displays: running call, map, seat map, warnings, survey |
+| `alk6.py` | how much extra head movement the rendered arms allow |
+| `road6.py`, `out6.py`, `glass6.py` | the road at night, people and truck on it, drops, runs and wipers |
+| `film6.py` | puts every frame together (`snap`, `still OUT.jpg T..`, `part FIRST LAST OUT.mp4`) |
+| `sched.py` | renders the film in pieces, each as soon as its pictures are there |
+| `snd6.py` | 3D sound for headphones that turns with his head: `python snd6.py SOUNDS VOICES kemar.npz story.wav` |
+| `voice6.py` | how loud each voice is in every frame (moves the bars on the display) |
 | `voices.py`, `stt.py`, `subs.py` | voices through the ElevenLabs API, speech check against the script, captions |
 
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.
 
 ## Credits
 
-These models are free to use, also commercially, as long as the authors are named (CC BY 4.0). Changed: posed, simplified, new materials. **Put these three lines in the video description:**
+These models are free to use, also commercially, as long as the authors are named (CC BY 4.0). Changed: posed, simplified, new materials. **Put these lines in the video description:**
 
+- "Volvo S90 Recharge (Free)" by lazercar, sketchfab.com/3d-models/9462b07c10244fd4a28d86846dc9e3a9
+- "Hoodie and Jeans" by lizhiqiang, sketchfab.com/3d-models/4fc7bc06a5b94568b1923268f4a6e825
+- "hands animation" by hugo colauto, sketchfab.com/3d-models/9f63e924253b4179adb79b117a26d385
 - "Hoodie" by Virtual Pandora, sketchfab.com/3d-models/97611a53e3b846f69e0655b210f72b2f
 - "Male Body" by Alexander Antipov, sketchfab.com/3d-models/15a422001834483c9750ce6117d59cc1
 - "Semi-Truck Lowpoly Model" by Syed.Irfan, sketchfab.com/3d-models/8d333a52ca6b4afbaba8002d236c5ef0

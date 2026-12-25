@@ -70,6 +70,7 @@ def cabin(k,d,off,mid,w):
 # ---------- his arms, hands, legs ----------
 USE={i:(a,b,u,'fg') for i,(a,b,u) in enumerate(json.load(open(C_('fg/use.json'))))}; FC={}
 if os.path.exists(C_('usem.json')): USE.update({i+4429:(a,b,u,'fgm') for i,(a,b,u) in enumerate(json.load(open(C_('usem.json'))))})
+if os.path.exists(C_('usep.json')): USE.update({int(k):(a,b,u,'fgp') for k,(a,b,u) in json.load(open(C_('usep.json'))).items()})
 assert min(k for k,v in USE.items() if v[3]=='fgm')==4429==max(k for k,v in USE.items() if v[3]=='fg')+1
 def job(n,dr='fg'):
     if (dr,n) in FC: return FC[dr,n]
@@ -92,7 +93,8 @@ def arms(n,d,e,w,dr='fg'):
     for g,v in w.items():
         v=np.asarray(v,'f4')
         if g in j and v.max()>1e-5: q=j[g].astype('f4')*v; I=q if I is None else I+q
-    X,Y=grow(x),grow(y); rm=lambda q:cv2.remap(q,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT); return np.maximum(rm(I),0),np.clip(rm(j['a'].astype('f4')/255),0,1)
+    X,Y=grow(x),grow(y); o=np.clip(1-np.maximum(np.maximum(-X,X-(w_-1)),np.maximum(-Y,Y-(h-1)))/40,0,1)>0; rm=lambda q:cv2.remap(q,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)          # a few missing rows at the edge are continued
+    return np.maximum(rm(I),0)*o[...,None],np.clip(rm(j['a'].astype('f4')/255),0,1)*o
 DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST); XX,YY=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4'))
 def body(i,d,e,w):
     if i not in USE: return None
