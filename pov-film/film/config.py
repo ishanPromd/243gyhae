@@ -64,3 +64,7 @@ PROFILES = {
     "final":    dict(res=(1080, 1920), samples=256, adaptive=0.01, volume=True, mb=True),
     "master":   dict(res=(1080, 1920), samples=512, adaptive=0.005, volume=True, mb=True),
 }
+
+# On the low-sample "container" profile these frames get extra samples (first, last, factor):
+# the figure in the mirror and the keeper's close-up carry the story in small detail.
+HERO = [(20, 54, 2.4), (536, 640, 1.5)]

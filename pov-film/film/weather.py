@@ -210,7 +210,8 @@ def rain(col, count=24000):
     q = g.sep(d)
     edge = g.rng(g.m("MAXIMUM", g.m("MAXIMUM", q[0], q[1]), q[2]), 1.0, 0.92)
     dist = g.v("LENGTH", g.v("SUBTRACT", pos, gi.outputs["Eye"]))
-    near = g.rng(dist, 0.30, 0.50)
+    # frozen drops may hang right in front of the lens; falling ones that close would smear into pillars
+    near = g.rng(dist, g.m("ADD", 0.30, g.m("MULTIPLY", gi.outputs["Rate"], 0.75)), g.m("ADD", 0.50, g.m("MULTIPLY", gi.outputs["Rate"], 1.25)))
     above = g.rng(g.sep(pos)[2], 0.0, 0.03)
     s = g.m("MULTIPLY", g.attr("size", "FLOAT"), g.m("MULTIPLY", g.m("MULTIPLY", edge, near), above))
     stretch = g.m("ADD", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], 24.0))

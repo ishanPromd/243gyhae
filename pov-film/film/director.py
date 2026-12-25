@@ -152,7 +152,7 @@ def animate_keeper(k, cam, m):
     loc[:, 0] = rack[:, 0] - grip.x
     loc[:, 1] = rack[:, 1] - grip.y
     ap = t < 3.0
-    loc[ap] = np.column_stack([m["x"][ap] - 1.20, m["y"][ap] - 4.2, np.zeros(ap.sum())])
+    loc[ap] = np.column_stack([m["x"][ap] - 0.98, m["y"][ap] - 3.0, np.zeros(ap.sum())])
     loc[:, 0] += 0.004 * fbm1(t * 0.5, 91)
     geo.key_transform(root, loc=loc)
     show = [(C.t2f(T["mirror_in"] - .2), C.t2f(T["mirror_out"] - .30)), (C.t2f(15.15), C.t2f(23.85))]
@@ -173,7 +173,7 @@ def animate_keeper(k, cam, m):
         nt = bpy.data.materials[nm].node_tree
         node_value(nt, "sup_time", sup)
         # he condenses out of the fog as we come round the bicycle
-        node_value(nt, "visibility", np.where(t < 3, 1.0, smoother(t, 15.5, 17.7)) * (1 - smoother(t, 23.2, 23.85)))
+        node_value(nt, "visibility", np.where(t < 3, 1.45, smoother(t, 15.5, 17.7)) * (1 - smoother(t, 23.2, 23.85)))
     WX.set_gn(k.specks[0], k.specks[1], "Time", sup)
     geo.key_transform(k.specks[0], loc=loc)
     f = flame(t, 85, 0.0, 99)
@@ -211,6 +211,8 @@ def animate_weather(scene, rain, splash, cam):
     for i in range(3):
         WX.set_gn(rain[0], rain[1], "Centre", ctr[:, i], i)
         WX.set_gn(rain[0], rain[1], "Eye", cam["pos"][:, i], i)
+    # the mirror is the first story beat: keep reflected streaks out of it while she looks
+    geo.key_step(rain[0], "visible_glossy", [(1, C.t2f(2.4))], 0.0, 1.0)
     WX.set_gn(splash[0], splash[1], "Time", w + 20)
     WX.set_gn(splash[0], splash[1], "CentreY", np.clip(cam["pos"][:, 1], -90, 60))
     node_value(scene.world.node_tree, "env_time", w)

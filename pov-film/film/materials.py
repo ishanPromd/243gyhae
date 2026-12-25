@@ -84,7 +84,7 @@ def mirror_glass():
     m, t = material("MirrorGlass")
     if t:
         v = t.coord("Object")
-        h = droplets(t, v, 230, 0.22)
+        h = droplets(t, v, 230, 0.12)
         t.out(t.bsdf(color=(0.86, 0.9, 0.92), metal=1.0, rough=0.015, normal=t.bump(h, 0.25, 0.0012)))
     return m
 

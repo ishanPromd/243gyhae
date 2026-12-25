@@ -188,7 +188,7 @@ def build(col):
     b.tube([(-0.181, 0.424, 1.105), (-0.200, 0.440, 1.140), (-0.250, 0.468, 1.160), mc - mirror_aim(mc) * 0.014 + Vector((0.012, 0, -0.026))], 0.0040, bk, 10, res=7)
     aim = mirror_aim(mc)
     mq = aim.to_track_quat("Z", "Y")
-    b.lathe([(0.0, -0.020), (0.018, -0.018), (0.034, -0.011), (0.0445, 0.000), (0.0455, 0.005), (0.0440, 0.0065), (0.0425, 0.0050)],
+    b.lathe([(0.0, -0.021), (0.021, -0.019), (0.040, -0.012), (0.0515, 0.000), (0.0525, 0.005), (0.0510, 0.0065), (0.0495, 0.0050)],
             48, mc, mq, bk)
     # computer mount and body
     cq = Matrix.Rotation(math.radians(38), 3, "X").to_quaternion()
@@ -200,7 +200,7 @@ def build(col):
     out["bars"] = bars
 
     mg = geo.Builder()
-    mg.lathe([(0, 0.0034), (0.022, 0.0032), (0.0430, 0.0028)], 48, mat=M.mirror_glass())
+    mg.lathe([(0, 0.0036), (0.025, 0.0033), (0.0500, 0.0027)], 48, mat=M.mirror_glass())
     mo = geo.add("BIKE_mirror", mg.build("BIKE_mirror"), col, mc)
     mo.rotation_mode = "QUATERNION"
     mo.rotation_quaternion = mq
@@ -266,7 +266,7 @@ def build(col):
 def mirror_aim(mc):
     """Normal that reflects the rider's eye line down the road behind the bicycle."""
     eye = Vector(C.EYE) + Vector(C.LEAN_IN)
-    behind = Vector((-1.20, -4.2, 1.28))
+    behind = Vector((-0.98, -3.0, 1.30))
     return ((eye - mc).normalized() + (behind - mc).normalized()).normalized()
 
 

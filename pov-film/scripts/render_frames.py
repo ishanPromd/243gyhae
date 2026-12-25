@@ -73,7 +73,7 @@ for f in frames:
     frozen = TC.rate("world", C.f2t(f)) < 1e-4
     S.render.use_motion_blur = mb and not (frozen and a.profile in ("container", "draft"))
     if a.profile == "container":                # held frames are looked at longer, moving ones are blurred
-        S.cycles.samples = round(base * (1.3 if frozen else 1.0))
+        S.cycles.samples = round(base * max([1.3 if frozen else 1.0] + [k for lo, hi, k in C.HERO if lo <= f <= hi]))
     t1 = time.time()
     S.frame_set(f)
     S.render.filepath = path + ".tmp.png"
