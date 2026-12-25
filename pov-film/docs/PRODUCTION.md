@@ -20,7 +20,7 @@ She is pulled home. Time crawls, he hauls, the train goes by close enough to tou
 looking at their phones.
 
 Silence. Then, politely and far too late, the warning lamps begin to flash and the barrier comes down on her empty
-road: *ding, ding, ding*. She looks left. On its hook, the lantern that was cold is burning and still swinging. It dips
+road: *ding, ding, ding*. She looks left, gets off, and walks to the hut. On its hook, the lantern that was cold is burning and still swinging. It dips
 once, like a cap being tipped, and goes out.
 
 **What frightens and why it reads:** the danger is never abstract. It is a train, seen, heard and lit before time stops.
@@ -44,7 +44,7 @@ thing at this crossing that was ever on time is the dead man.
 | 11 | Emotional story reveal | 17.5 – 21.0 | 16 → 18.5 mm, almost still | the keeper turns, nods |
 | 12 | Return to the body | 20.9 – 22.0 | one eased 187° whip-pan | |
 | 13 | Time restoration, visual climax | 22.0 – 27.0 | hauled 2.1 m backward | 18 % bullet time, then real time; train passes by 20 cm |
-| 14 | Memorable ending | 27.0 – 33.0 | up to the barrier, then left to the hut | late barrier, lit lantern, bow, dark |
+| 14 | Memorable ending | 27.0 – 33.0 | up to the barrier, left to the hut, three steps toward it | late barrier, lit lantern, bow, dark |
 
 There are no cuts. The camera is a single animated object from frame 1 to frame 990.
 
@@ -83,7 +83,8 @@ There are no cuts. The camera is a single animated object from frame 1 to frame 
 | 806 | 26.84 | Tail clears; red tail lamp leaves |
 | 840 – 858 | 27.95 – 28.57 | Lamps flash, barrier falls and bounces |
 | 870 – 910 | 28.95 – 30.3 | Looks left |
-| 910 – 959 | 30.3 – 31.95 | The lantern burns and swings, dips once at 31.4 |
+| 883 – 936 | 29.4 – 31.15 | She leaves the bicycle and takes three steps to the hut |
+| 910 – 959 | 30.3 – 31.95 | The lantern burns and swings beside the cap and the plate, dips once at 31.4 |
 | 959 | 31.95 | Flame out |
 | 960 – 990 | 32.0 – 33.0 | Iris closes to black |
 
@@ -163,5 +164,6 @@ absorption, arrival delay and Doppler shift come from the animated camera and ob
 | 23.72 – 26.8 | Whip, sub impact, full pass with wheel clacks spaced by the real bogie distances |
 | 27.0 | Shaky breathing, rain returns |
 | 27.95 | Late crossing bell |
+| 29.8, 30.3, 30.8 | Three wet footsteps |
 | 29.6 | Flame, creak of the bail |
 | 31.95 | Puffed out; one small bell |

@@ -89,9 +89,9 @@ def animate(cam, t, bike):
     lean_in = pulse(t, T["mirror_in"], T["mirror_hold"], T["mirror_out"] - .45, T["mirror_out"] + .1)
     # after the return
     yaw2 = track(t, [(T["back"], 62), (22.6, 58), (23.45, 38), (23.95, 4), (24.5, -4), (26.3, -7), (26.95, -30), (27.45, -22), (28.0, 0),
-                     (T["look_left"], 0), (T["look_left"] + 1.35, -101), (C.DURATION, -103)])
+                     (T["look_left"], 0), (T["look_left"] + 1.35, -103), (C.DURATION, -101)])
     pit2 = track(t, [(T["back"], -2), (23.0, 2), (23.9, 6), (25.0, 0), (26.9, -2), (27.9, -8), (28.35, -17), (T["look_left"], -13),
-                     (T["look_left"] + 1.35, 3), (C.DURATION, 4)])
+                     (T["look_left"] + 1.35, 2), (T["walk_b"], 5), (C.DURATION, 5)])
     body = t < T["detach"]
     after = t >= T["back"]
     yaw = np.where(after, yaw2, yaw)
@@ -117,7 +117,12 @@ def animate(cam, t, bike):
     brace = smoother(t, T["head_turn"], T["brake"] + 0.45) * (1 - smoother(t, 23.25, 24.05))
     off += np.column_stack([0.03 * brace, 0.185 * brace, 0.02 * brace])
     look = smoother(t, T["look_left"], T["look_left"] + 1.8)
-    off += np.column_stack([-0.16 * look, -0.03 * look, 0.02 * look])
+    off += np.column_stack([-0.10 * look, -0.02 * look, 0.02 * look])
+    # she leaves the bicycle and takes three steps to the hut
+    walk = smooth(t, T["walk_a"], T["walk_b"])
+    stride = np.pi * 3 * walk
+    gait = np.sin(np.pi * np.clip((t - T["walk_a"]) / (T["walk_b"] - T["walk_a"]), 0, 1)) ** 0.5
+    off += np.column_stack([C.WALK[0] * walk, C.WALK[1] * walk + 0.018 * np.sin(stride) * gait, -0.03 * walk + 0.020 * np.abs(np.sin(stride)) * gait])
     rot = np.column_stack([                                      # degrees: pitch, yaw, roll
         0.55 * vib(4, 1.4) * k_v + 0.28 * vib(5, 5.0) * k_v + 0.25 * fbm1(t * 0.6, 6),
         0.70 * fbm1(t * 0.7, 7) + 0.18 * vib(8, 3.0) * k_v,

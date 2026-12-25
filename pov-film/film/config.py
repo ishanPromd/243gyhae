@@ -34,6 +34,7 @@ FREEZE_Y = -0.64                      # bicycle origin when time stops
 SAFE_Y = -2.75                        # bicycle origin after the pull-back
 HUT = (-6.30, -5.05)                  # hut centre
 LANTERN = (-4.72, -3.72, 2.02)        # hook the keeper's lantern hangs from
+WALK = (-1.62, -0.55)                 # she steps off the bicycle toward the lantern (x, y)
 BARRIER = (-4.30, -1.95)              # barrier post (boom covers the left lane)
 
 # ------------------------------------------------------------------- vehicles
@@ -52,7 +53,7 @@ T = dict(
     hand_reveal=16.3, keeper_reveal=17.5, keeper_turn=18.7, keeper_nod=20.2,
     ret=21.00, back=22.00,
     restore_a=22.00, bullet_a=22.50, bullet_b=23.70, restore_b=24.30,
-    barrier=27.95, look_left=28.95, lantern_out=31.95, end=33.0,
+    barrier=27.95, look_left=28.95, walk_a=29.40, walk_b=31.15, lantern_out=31.95, end=33.0,
 )
 
 # ------------------------------------------------------------ render profiles
@@ -67,4 +68,4 @@ PROFILES = {
 
 # On the low-sample "container" profile these frames get extra samples (first, last, factor):
 # the figure in the mirror and the keeper's close-up carry the story in small detail.
-HERO = [(20, 54, 2.4), (536, 640, 1.5)]
+HERO = [(20, 54, 2.4), (536, 640, 1.5), (912, 965, 1.6)]

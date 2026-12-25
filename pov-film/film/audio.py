@@ -377,6 +377,16 @@ def render(cam, motion, path):
     put(x := np.zeros(n), np.sin(2 * np.pi * (32 + 60 * np.exp(-q * 9)) * q) * np.exp(-q * 3.6), 23.86)
     m.bed(x, 0.75)
 
+    # --- three wet steps to the hut
+    x = np.zeros(n)
+    k = int(0.22 * SR)
+    u = np.arange(k) / k
+    for i in range(3):
+        at = T["walk_a"] + (T["walk_b"] - T["walk_a"]) * (0.24 + 0.27 * i)
+        put(x, filt(noise(k), 180, 2600, 1) * np.exp(-u * 9) + 0.5 * filt(noise(k), 1500, 7000, 1) * np.exp(-u * 5) * (u > 0.08), at, 0.8 + 0.15 * (i % 2))
+        put(x, np.sin(2 * np.pi * 72 * u * 0.22) * np.exp(-u * 11), at, 0.5)
+    m.bed(x, 0.10, air=0.10)
+
     # --- breath
     x = np.zeros(n)
     for at, d, b, inh, g in ((0.55, 1.0, 1.0, True, .30), (1.75, 1.2, .8, False, .26), (3.6, 1.0, 1.0, True, .24), (4.8, 1.3, .8, False, .22), (7.52, 0.38, 1.6, True, .95),

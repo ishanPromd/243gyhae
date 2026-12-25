@@ -214,7 +214,7 @@ def rain(col, count=24000):
     near = g.rng(dist, g.m("ADD", 0.30, g.m("MULTIPLY", gi.outputs["Rate"], 0.75)), g.m("ADD", 0.50, g.m("MULTIPLY", gi.outputs["Rate"], 1.25)))
     above = g.rng(g.sep(pos)[2], 0.0, 0.03)
     s = g.m("MULTIPLY", g.attr("size", "FLOAT"), g.m("MULTIPLY", g.m("MULTIPLY", edge, near), above))
-    stretch = g.m("ADD", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], 24.0))
+    stretch = g.m("ADD", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], 12.0))      # 7.6 m/s x 1/60 s = 13 cm for a mean drop
     thin = g.rng(gi.outputs["Rate"], 0.0, 1.0, 1.0, 0.42)
     # a falling drop close to the lens is a blur, not a rod: thin the nearest streaks while time runs
     slim = g.m("SUBTRACT", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], g.rng(dist, 0.5, 4.5, 0.82, 0.0)))

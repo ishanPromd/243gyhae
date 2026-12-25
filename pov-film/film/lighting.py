@@ -31,7 +31,7 @@ def build(col, bike, train, xing):
     # interior light thrown from the carriage windows
     for i in range(C.COACHES):
         a = bpy.data.lights.new(f"LGT_coach_{i}", "AREA")
-        a.shape, a.size, a.size_y, a.energy, a.color = "RECTANGLE", C.COACH_LEN - 3, 0.6, 60, (0.90, 0.93, 1.0)
+        a.shape, a.size, a.size_y, a.energy, a.color = "RECTANGLE", C.COACH_LEN - 3, 0.6, 26, (0.90, 0.93, 1.0)
         x = C.LOCO_LEN + C.COUPLING + i * (C.COACH_LEN + C.COUPLING) + C.COACH_LEN / 2
         geo.add(f"LGT_coach_{i}", a, col, (x, -C.TRAIN_HALF_W - 0.06, 2.35), (math.radians(68), 0, 0), parent=train["root"])
     # crossing lamps (dead until the end)

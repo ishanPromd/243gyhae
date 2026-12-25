@@ -139,7 +139,7 @@ def animate_hut(hut, lamp):
     node_value(lamp["mat"].node_tree, "Strength", 95 * f)
     geo.key_array(lamp["light"].data, "energy", 26 * f)
     geo.key_array(lamp["flame"], "scale", 0.02 + 1.0 * np.clip(f, 0, 1.3), 2)
-    geo.key_array(hut["cap"], "rotation_euler", pendulum(t, 26.2, 0.16, 1.3, 0.5), 0)
+    geo.key_array(hut["cap"], "delta_rotation_euler", pendulum(t, 26.2, 0.16, 1.3, 0.5), 0)
 
 
 def animate_keeper(k, cam, m):

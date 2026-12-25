@@ -2,7 +2,7 @@
 import math
 import numpy as np
 import bpy
-from mathutils import Vector, noise as mn
+from mathutils import Matrix, Vector, noise as mn
 from . import geo, materials as M, config as C
 from .nodes import material
 
@@ -483,33 +483,38 @@ def hut(col):
     b.tube([wall + Vector((0.01, 0, -0.18)), (lx - 0.16, ly, lz + 0.03), (lx - 0.10, ly, lz + 0.13)], 0.0065, iron, 10, res=6)
     geo.add("HUT_body", b.build("HUT_body"), col, parent=root)
     # memorial plate beside the lantern
-    px, pz = W / 2 + 0.012, 1.56
+    px, pz, py = W / 2 + 0.012, 1.56, ly - 0.085
     b = geo.Builder()
-    b.box((0.016, 0.46, 0.30), (px, ly + 0.02, pz), mat=M.enamel("PlateEnamel", (0.55, 0.58, 0.57)), bevel=0.006)
-    b.box((0.018, 0.425, 0.265), (px, ly + 0.02, pz), mat=M.simple("PlateInk", (0.012, 0.024, 0.060), 0.35, coat=0.5), bevel=0.004)
+    b.box((0.016, 0.46, 0.30), (px, py, pz), mat=M.enamel("PlateEnamel", (0.55, 0.58, 0.57)), bevel=0.006)
+    b.box((0.018, 0.425, 0.265), (px, py, pz), mat=M.simple("PlateInk", (0.012, 0.024, 0.060), 0.35, coat=0.5), bevel=0.004)
     for sy in (-1, 1):
         for sz in (-1, 1):
-            b.cyl(0.007, (px + 0.008, ly + 0.02 + sy * 0.215, pz + sz * 0.135), (px + 0.014, ly + 0.02 + sy * 0.215, pz + sz * 0.135), iron, 10)
+            b.cyl(0.007, (px + 0.008, py + sy * 0.215, pz + sz * 0.135), (px + 0.014, py + sy * 0.215, pz + sz * 0.135), iron, 10)
     geo.add("HUT_plate", b.build("HUT_plate"), col, parent=root)
     ink = M.simple("PlateLetters", (0.66, 0.69, 0.68), 0.4)
     from .train import text
-    for s, sz, dz in (("J. HALE", 0.060, 0.082), ("CROSSING KEEPER", 0.036, 0.022), ("1961 - 1998", 0.036, -0.030), ("NEVER ONCE LATE", 0.034, -0.088)):
-        text("HUT_txt_" + s[:4], s, sz, col, (px + 0.0098, ly + 0.02, pz + dz), (math.pi / 2, 0, math.pi / 2), ink, root, 0.0006)
+    for s, sz, dz in (("J. HALE", 0.060, 0.082), ("CROSSING KEEPER", 0.036, 0.022), ("1961 - 1998", 0.036, -0.030), ("NEVER ONCE LATE", 0.032, -0.084)):
+        text("HUT_txt_" + s[:4], s, sz, col, (px + 0.0098, py, pz + dz), (math.pi / 2, 0, math.pi / 2), ink, root, 0.0006)
     # peg, cap and marigold garland (ember colour is the only warm accent in the frame)
     out = {"root": root}
-    peg = Vector((W / 2 + 0.05, ly + 0.02, 1.93))
+    peg = Vector((W / 2 + 0.05, ly - 0.34, 1.99))
     b = geo.Builder()
+    for sg in (-1, 1):                                     # nails that carry the garland
+        b.cyl(0.004, (W / 2, py + sg * 0.235, 1.905), (W / 2 + 0.055, py + sg * 0.235, 1.912), iron, 8)
     b.cyl(0.008, peg - Vector((0.05, 0, 0)), peg + Vector((0.05, 0, 0.012)), iron, 12)
     geo.add("HUT_peg", b.build("HUT_peg"), col, parent=root)
     from .characters import cap_mesh
-    out["cap"] = geo.add("HUT_cap", cap_mesh("HUT_cap", False), col, peg + Vector((0.035, 0, -0.055)), (0, math.radians(68), 0), parent=root)
+    out["cap"] = geo.add("HUT_cap", cap_mesh("HUT_cap", False), col, peg + Vector((0.020, 0, -0.075)),
+                         (Matrix.Rotation(math.radians(52), 3, "Y") @ Matrix.Rotation(math.radians(-90), 3, "Z")).to_euler(), parent=root)   # hung by the band, visor down
     b = geo.Builder()
     rng = np.random.default_rng(2)
     pet = [M.simple(f"Marigold{i}", c, 0.6, sheen=0.3) for i, c in enumerate(((0.42, 0.10, 0.010), (0.50, 0.17, 0.014), (0.28, 0.05, 0.008)))]
+    uu = np.linspace(0, 1, 600)                             # flowers threaded at even spacing along the sag
+    gy = py + 0.235 * np.sin((uu - 0.5) * math.pi)
+    gz = 1.90 - 0.575 * np.maximum(np.cos((uu - 0.5) * math.pi), 0) ** 0.55
+    arc = np.concatenate([[0], np.cumsum(np.hypot(np.diff(gy), np.diff(gz)))])
     for i in range(46):
-        u = i / 45
-        y = ly + 0.02 + 0.27 * math.sin((u - 0.5) * math.pi) * 1.0
-        z = 1.90 - 0.47 * math.cos((u - 0.5) * math.pi) ** 0.8
+        y, z = (float(np.interp(arc[-1] * i / 45, arc, g)) for g in (gy, gz))
         c = Vector((W / 2 + 0.045, y, z)) + Vector(rng.normal(0, 0.004, 3))
         for ring, (r, k, h) in enumerate(((0.026, 9, 0.0), (0.019, 7, 0.006), (0.011, 5, 0.011))):
             for j in range(k):
