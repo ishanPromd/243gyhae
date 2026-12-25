@@ -20,6 +20,8 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `body6.py`, `hand6.py`, `jacket.py` | his body in a sweater and jeans, his hands, the jacket as moving cloth |
 | `fg6.py` | his arms, hands and legs for every pose (`plan`, `run WORKER WORKERS`) |
 | `fgp6.py`, `fillgap.py`, `specks.py` | pictures for looks added later (not needed after a fresh plan); closes dark gaps in the jacket; removes loose specks |
+| `earchk.py` | lists the pictures in which the phone at his ear can be seen |
+| `film/ghost.py` | looks for hands or things that turn see-through between two pictures |
 | `near.py` | puts his own shoulder out of focus when he turns to the back seat |
 | `poses.py`, `reach.py` | quick look at arms and legs without the car; checks that no hand is further away than its arm is long |
 | `fgm6.py` | the empty seat, the dark figure that climbs in, and his gloved hands |

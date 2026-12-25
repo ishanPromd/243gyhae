@@ -92,6 +92,15 @@ def hand(side,t):
     if x==y and x!='J' and p is q: return dict(p,still=True)
     if x=='J' and y=='J': return p
     u=float(mj((t-a)/(b-a))); g=slerp(frm(p),frm(q),u); d=np.linalg.norm(q['p']-p['p']); pp=p['p']*(1-u)+q['p']*u+np.array([0,-.10*d,.16*d])*math.sin(math.pi*u)*(1 if d>.12 else 0); fu=float(mj((t-a)/(b-a)*1.25)) ; return dict(p=pp,y=g[:,1],z=g[:,2],f=p['f']*(1-fu)+q['f']*fu,e=p['e']*(1-u)+q['e']*u)
+_hand=hand; _E0=np.array([-.37,0,1.165])
+def hand(side,t):
+    """a phone held to the ear goes where the ear goes: hand and phone turn with the head"""
+    h=_hand(side,t)
+    if side<0 or h is None or not T.EAR-.31<t<T.RUN+.3: return h
+    K=RK; a,x,b,y=next(((a,x,b,y) for (a,x),(b,y) in zip(K,K[1:]) if t<=b),(K[-1][0],K[-1][1],K[-1][0]+1,K[-1][1])); u=float(mj((t-a)/(b-a))); w=(1-u)*(x in('ear','ear2'))+u*(y in('ear','ear2'))
+    if w<=0: return h
+    hd=head(t); ya=math.radians(hd[0])*w; pi_=math.radians(hd[1]+8.5)*w; f=np.array([math.sin(ya)*math.cos(pi_),math.cos(ya)*math.cos(pi_),math.sin(pi_)]); r=np.array([math.cos(ya),-math.sin(ya),0.]); R=np.stack([r,f,np.cross(r,f)],1); o=np.asarray(hd[4],float)
+    h=dict(h); h['p']=(1-w)*h['p']+w*(o+R@(h['p']-_E0)); h['y']=R@h['y']; h['z']=R@h['z']; return h
 def body(t):
     """shoulders: middle between them, turn, tilt"""
     tw=IP(t,[(0,0),(R0-.05,0),(R0+.60,-1.22),(TG+.25,-1.25),(TG+.95,-.10),(LAP,0),(T.PASS-.1,0),(T.PASS+.16,.10),(T.PASS+.8,.06),(T.PASS+1.8,0),(T.SEEN,0),(T.SEEN+.16,-.04),(T.SEEN+2,0),(T.RUN-.3,0),(T.RUN+.1,.45),(T.RUN+.6,.9)]); x=IP(t,[(0,0),(R0,0),(R0+.60,.17),(R0+1.9,.19),(R0+2.15,.215),(TG+.2,.19),(TG+.95,.02),(LAP,0),(T.PASS-.1,0),(T.PASS+.16,.06),(T.PASS+1.2,.02),(T.PASS+2.,0),(T.KNOCK[0],0),(T.KNOCK[0]+.16,.07),(T.RUN-.5,.02),(T.RUN,-.05),(T.RUN+.45,-.45),(T.RUN+.9,-.9)]); y=IP(t,[(0,0),(R0,0),(R0+.60,.10),(R0+2.1,.045),(TG+.2,.07),(LAP-.25,0),(A['d10']-.2,0),(A['d10']+.6,.07),(A['d11']+.1,.085),(A['d11']+1.6,.085),(A['d11']+2.6,.05),(A['d11']+3.4,0),(A['d17']-.75,0),(A['d17']-.08,.135),(A['d17']+.66,.135),(A['d17']+1.6,0),(T.SEEN,.02),(T.SEEN+.14,-.05),(T.SEEN+1.2,-.03),(A['d24']+.5,0),(T.RUN,0)]); z=IP(t,[(0,0),(R0,0),(R0+.65,.0),(R0+2.1,-.05),(TG+.3,0),(T.SEEN,0),(T.SEEN+.14,.025),(T.SEEN+1.2,.01),(T.CLICK,.01),(T.CLICK+.15,.03),(T.RUN,0)]); return np.array([-.385+x,-.085+y,.930+z]),tw,.25*tw*(-.3 if tw<0 else 0)
