@@ -167,6 +167,15 @@ for fr in (120, 500, 900):
     if d > 0.01:
         break
 check("rain volume follows the camera", d < 0.01, f"offset {d:.4f} m")
+near = {}
+for fr in (17, 121, 400, 598, 833, 940):
+    S.frame_set(fr)
+    dg = bpy.context.evaluated_depsgraph_get()
+    c = cam.matrix_world.translation
+    near[fr] = min((i.matrix_world.translation - c).length for i in dg.object_instances
+                   if i.is_instance and i.parent and i.parent.name == "FX_rain" and i.matrix_world.to_scale()[2] > 1e-4)
+fall, held = min(near[k] for k in (17, 121, 833, 940)), min(near[k] for k in (400, 598))
+check("no drop smears across the lens", fall > 1.0 and held > 0.29, f"nearest falling drop {fall:.2f} m, nearest hanging drop {held:.2f} m")
 S.frame_set(60)
 dg = bpy.context.evaluated_depsgraph_get()
 gl = obj("RIDER_hands").evaluated_get(dg)

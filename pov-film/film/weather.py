@@ -181,7 +181,7 @@ def rain(col, count=24000):
     rng = np.random.default_rng(99)
     P = rng.uniform(0, 1, (count, 3)) * RAIN_BOX
     size = 0.0030 + 0.0036 * rng.random(count) ** 2.0
-    o = _points("FX_rain", P, {"size": size, "vj": rng.uniform(0.88, 1.12, count)}, col)
+    o = _points("FX_rain", P, {"size": size, "vj": rng.uniform(0.88, 1.12, count), "seed_pos": P}, col)
     import bmesh
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
@@ -195,7 +195,7 @@ def rain(col, count=24000):
     ng, ids = _group("RainField", [("Time", "NodeSocketFloat"), ("Rate", "NodeSocketFloat"), ("Centre", "NodeSocketVector"), ("Eye", "NodeSocketVector")])
     g = GN(ng)
     gi = g.N.new("NodeGroupInput")
-    p0 = g.N.new("GeometryNodeInputPosition").outputs[0]
+    p0 = g.attr("seed_pos")        # not Position: scale is evaluated after the points have been moved
     vel = g.v("SCALE", FALL, scale=g.attr("vj", "FLOAT"))
     w = g.v("ADD", p0, g.v("SCALE", vel, scale=gi.outputs["Time"]))
     lo = g.v("SUBTRACT", gi.outputs["Centre"], tuple(b / 2 for b in RAIN_BOX))
@@ -217,7 +217,7 @@ def rain(col, count=24000):
     stretch = g.m("ADD", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], 12.0))      # 7.6 m/s x 1/60 s = 13 cm for a mean drop
     thin = g.rng(gi.outputs["Rate"], 0.0, 1.0, 1.0, 0.42)
     # a falling drop close to the lens is a blur, not a rod: thin the nearest streaks while time runs
-    slim = g.m("SUBTRACT", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], g.rng(dist, 0.5, 4.5, 0.82, 0.0)))
+    slim = g.m("SUBTRACT", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], g.rng(dist, 0.5, 3.5, 0.45, 0.0)))
     sxy = g.m("MULTIPLY", s, g.m("MULTIPLY", thin, slim))
     scale = g.xyz(sxy, sxy, g.m("MULTIPLY", s, stretch))
     al = g.N.new("FunctionNodeAlignRotationToVector")

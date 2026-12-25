@@ -16,7 +16,7 @@ blender -b -P scripts/bake_cloth.py -- rider       # about 5 min, once
 blender -b -P scripts/bake_cloth.py -- keeper      # about 2 min, once
 blender -b -P scripts/build_scene.py               # about 10 s  -> output/still_on_duty.blend
 blender -b -P scripts/make_audio.py                # about 12 s  -> output/still_on_duty.wav
-blender -b -P scripts/validate.py                  # 23 continuity checks
+blender -b -P scripts/validate.py                  # 24 continuity checks
 blender -b -P scripts/render_preview.py            # one still per beat + contact sheet
 blender -b -P scripts/render_final.py              # 1080x1920, 256 samples, PNG sequence
 scripts/export_video.sh output/frames_final        # -> output/still_on_duty.mp4
