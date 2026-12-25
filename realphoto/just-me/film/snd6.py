@@ -72,7 +72,22 @@ place('hazard',h,6,-28,.5)
 
 # ---------- what his hands do ----------
 R0,TG,LAP,ST1,ST2=act.R0,act.TG,act.LAP,act.ST1,act.ST2; k_=T.CLICK; DS=lambda p:(lambda q:(float(np.degrees(np.arctan2(q[0],q[1]))),float(np.degrees(np.arctan2(q[2],np.hypot(q[0],q[1]))))))(np.array(p,float)-act.EYE)
-sl=lambda t0,g,az=20,el=-45,a=8.75,b=9.45:at('hands',t0,G('cloth',a,b,.08,.16),g,az,el,.25,5200)          # a sleeve moves
+sl=lambda *a,**k:None                                                                                    # (sleeves follow the hands by themselves now, see below)
+CL=((8.75,9.45),(5.9,6.6),(2.1,2.9),(9.5,10.3),(4.1,4.9)); cn=0
+for sd,K_ in ((1,act.RK),(-1,act.LK)):                                                                    # every way a hand goes: the sleeve on the way, the soft landing at the end
+    for (a_,x_),(b_,y_) in zip(K_,K_[1:]):
+        if y_=='armt': at('hands',b_-.01,filt(nm(cut(S_['tap'],.78,.92,.002,.05)),2600,'low',1),-33-(cn%2)*2,*DS(act.RP['arm']['p']+[-.03,.12,-.03]),.3); cn+=1
+        if x_==y_ or 'J' in (x_,y_): continue
+        p0,p1=act.hand(sd,a_+.002),act.hand(sd,b_-.002)
+        if p0 is None or p1 is None: continue
+        p0,p1=np.array(p0['p']),np.array(p1['p']); d_=np.linalg.norm(p1-p0); sp=d_/(b_-a_)
+        if d_<.09: continue
+        g_=float(np.clip(-39+7*np.log2(sp/.45),-46,-28)); az_,el_=DS((p0+p1)/2); c0,c1=CL[cn%5]; cn+=1; L_=min(c1-c0,max(.32,(b_-a_)*.95)); at('hands',a_+.06*(b_-a_),G('cloth',c0,c0+L_,.07,.14),g_,az_,el_,.25,5200)
+        q_=DS(p1); w_=float(np.clip((sp-.2)*6,0,6))
+        if y_ in ('thigh','knee') : at('hands',b_-.05,filt(G('slap',.68,1.0,.004,.12),1100,'low',1),-41+w_,*q_,.25)
+        if y_ in ('arm','armd','door'): at('hands',b_-.05,filt(G('slap',.68,1.0,.004,.12),700,'low',1),-41+w_,*q_,.3)
+        if y_ in ('w','wl','low','wt'): at('hands',b_-.06,G('hands',25.2,25.75,.02,.15),-41+w_,*q_,.3)
+at('hands',A['d08']+1.80,filt(G('slap',.68,1.1,.003,.14),1500,'low',1),-30,*DS(act.RP['thigh']['p']),.3)                 # "Great." the hand falls on his leg
 btn=lambda t0,g,p,a=.12:(at('hands',t0-.015,nm(cut(S_['button'],a,a+.30,.003,.08)),g,*DS(p),.35))
 at('hands',A['d01']+1.84,G('slap',.68,1.15,.002,.12),-23,-20,-24,.4); at('rattle',A['d01']+1.86,lv(cut(S_['rattle'],3.,3.35,.004,.25)),-41,24,-22)
 sl(A['d02']-.40,-38,-25); sl(A['d02']+.55,-40,-25); sl(A['d03']-.35,-36,30)

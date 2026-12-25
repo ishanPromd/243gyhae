@@ -22,7 +22,7 @@ Q=8; GX,GY=np.meshgrid((np.arange(W//Q+2)-1+.5)*Q-.5,(np.arange(H//Q+2)-1+.5)*Q-
 def grow(m): h,w=m.shape[:2]; return cv2.resize(m,(w*Q,h*Q),interpolation=cv2.INTER_LINEAR)[Q:Q+H,Q:Q+W]
 def coarse(B,f): d=np.stack([(GX-(W/2-.5))/f,-(GY-(H/2-.5))/f,np.ones_like(GX)],-1)@B.T; return d/np.linalg.norm(d,axis=-1,keepdims=True)
 soft=lambda c,k:c*k+(c@COL(.2126,.7152,.0722))*(1-k)*COL(.92,.98,1.08)          # the glow of a screen on its frame is paler than the screen
-MK_=json.load(open(C_('mirror6.json'))) if os.path.exists(C_('mirror6.json')) else {}; MC={}; MBOX=(27.,51.,1.5,19.5); MPPD=30.
+MK_=json.load(open(C_('mirror6.json'))) if os.path.exists(C_('mirror6.json')) else {}; MC={}; MBOX=(27.,51.,7.,16.); MPPD=30.
 def mpic(n):
     if n not in MC:
         f=C_(f'mir6/{n}.npz')
@@ -40,10 +40,11 @@ def mirror(i,t,X,al,c,Xa,Ya,w):
     if p is None: return X,al
     h,wd=p['a'].shape; x=((Xa+.5)/c.ppd+c.lon[0]-MBOX[0])*MPPD-.5; y=((Ya+.5)/c.ppd-(c.lat[1]-MBOX[3]))*MPPD-.5; e=np.minimum(np.minimum(x,wd-1-x),np.minimum(y,h-1-y))
     if e.max()<2: return X,al
-    ys,xs=np.nonzero(e>0); b=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; k=np.clip(e[b]/24,0,1); W2=dict(w); yy=ty(t); far=bright(t) if yy<1 else 0.; W2['rear']=BLUE*.030+AMB*haz(t)*.012; W2['truck']=COL(1.,.97,.9)*(far*3.2); W2['amb']=w['amb']; I=0
+    ys,xs=np.nonzero(e>0); b=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; k=np.clip(e[b]/24,0,1); W2=dict(w); yy=ty(t); far=bright(t) if yy<1 else 0.; W2['rear']=BLUE*.075; W2['rhaz']=AMB*haz(t)*.085; W2['truck']=COL(1.,.97,.9)*(far*3.2); W2['amb']=w['amb']; I=0
+    m=cv2.GaussianBlur((p['i']==3).astype('f4'),(0,0),.7)[...,None]
     for g,v in W2.items():
-        if g in p and np.max(v)>1e-5: I=I+p[g].astype('f4')*np.asarray(v,'f4')
-    m=cv2.GaussianBlur((p['i']==3).astype('f4'),(0,0),.7)[...,None]; I=I*(1-m*.28); rm=lambda q,f=cv2.INTER_CUBIC:cv2.remap(q,x[b].astype('f4'),y[b].astype('f4'),f,borderMode=cv2.BORDER_REPLICATE); I=np.maximum(rm(I.astype('f4')),0); A_=np.clip(rm(p['a'].astype('f4'),cv2.INTER_LINEAR),0,1); X[b]=X[b]*(1-k)[...,None]+I*k[...,None]; al[b]=al[b]*(1-k)+A_*k; return X,al
+        if g in p and np.max(v)>1e-5: q=p[g].astype('f4')*np.asarray(v,'f4'); I=I+(q*(1-m*.45) if g=='amb' else q)
+    I=I*(1-m*.22); rm=lambda q,f=cv2.INTER_CUBIC:cv2.remap(q,x[b].astype('f4'),y[b].astype('f4'),f,borderMode=cv2.BORDER_REPLICATE); I=np.maximum(rm(I.astype('f4')),0); A_=np.clip(rm(p['a'].astype('f4'),cv2.INTER_LINEAR),0,1); X[b]=X[b]*(1-k)[...,None]+I*k[...,None]; al[b]=al[b]*(1-k)+A_*k; return X,al
 DM=np.asarray(np.load(C_('cab0/dm.npy'))).astype('f4') if os.path.exists(C_('cab0/dm.npy')) else None; DMC=[(-42.6,-6.2),(65.8,-3.5)]
 def sidemirror(t,X,c,Xa,Ya):
     """the truck's lamps grow in the door mirror before it comes"""
@@ -68,7 +69,7 @@ def cabin(k,d,off,mid,w):
     Xa,Ya=X,Y; X=X-a0; Y=Y-b0; rm=lambda q,i=cv2.INTER_CUBIC:cv2.remap(q,X,Y,i,borderMode=cv2.BORDER_REPLICATE); ix=np.asarray(c.i[s]); I=rm(I); a=np.clip(rm(c.a[s].astype('f4'),cv2.INTER_LINEAR),0,1); M={n:rm((ix==j).astype('f4'),cv2.INTER_LINEAR) if (ix==j).any() else None for j,n in ((1,'disp'),(2,'clu'),(3,'mir'),(5,'hood'))} if k==0 else {}
     return np.maximum(I,0),a,M,Xa,Ya
 # ---------- his arms, hands, legs ----------
-USE={i:(a,b,u,'fg') for i,(a,b,u) in enumerate(json.load(open(C_('fg/use.json'))))}; FC={}
+USE={i:(a,b,u,'fg') for i,(a,b,u) in enumerate(json.load(open(C_('use.json'))))}; FC={}
 if os.path.exists(C_('usem.json')): USE.update({i+4429:(a,b,u,'fgm') for i,(a,b,u) in enumerate(json.load(open(C_('usem.json'))))})
 if os.path.exists(C_('usep.json')): USE.update({int(k):(a,b,u,'fgp') for k,(a,b,u) in json.load(open(C_('usep.json'))).items()})
 assert min(k for k,v in USE.items() if v[3]=='fgm')==4429==max(k for k,v in USE.items() if v[3]=='fg')+1
@@ -95,16 +96,23 @@ def arms(n,d,e,w,dr='fg'):
         if g in j and v.max()>1e-5: q=j[g].astype('f4')*v; I=q if I is None else I+q
     X,Y=grow(x),grow(y); o=np.clip(1-np.maximum(np.maximum(-X,X-(w_-1)),np.maximum(-Y,Y-(h-1)))/40,0,1)>0; rm=lambda q:cv2.remap(q,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)          # a few missing rows at the edge are continued
     return np.maximum(rm(I),0)*o[...,None],np.clip(rm(j['a'].astype('f4')/255),0,1)*o
-DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST); XX,YY=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4'))
+SHUT=.36; DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST); XX,YY=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4'))
 def body(i,d,e,w):
     if i not in USE: return None
-    a,b,u,dr=USE[i]; Ia,Aa=arms(a,d,e,w,dr)
-    if a==b: return Ia,Aa
-    Ib,Ab=arms(b,d,e,w,dr); tm=lambda I,A_:cv2.resize((np.clip(1-np.exp(-9*I.mean(-1)),0,1)**.6*190+A_*60).clip(0,255).astype('u1'),(W//3,H//3),interpolation=cv2.INTER_AREA); F=DIS.calc(tm(Ia,Aa),tm(Ib,Ab),None); F=cv2.resize(cv2.GaussianBlur(F,(0,0),1.5),(W,H),interpolation=cv2.INTER_LINEAR)*3; wa=lambda q,k:cv2.remap(q,XX+k*F[...,0],YY+k*F[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); return wa(Ia,-u)*(1-u)+wa(Ib,1-u)*u,wa(Aa,-u)*(1-u)+wa(Ab,1-u)*u
+    a,b,u,dr=USE[i]; Ia,Aa=arms(a,d,e,w,dr); nx=USE.get(i+1); du=1.
+    if a==b and nx and nx[3]==dr and nx[1]!=a and nx[0] in (a,nx[1]): b=nx[1]; u=0.; du=nx[2] if nx[0]==a else 1.; 
+    elif a==b: return Ia,Aa
+    else:
+        if nx and nx[:2]==(a,b): du=nx[2]-u
+        else: du=1.-u
+    Ib,Ab=arms(b,d,e,w,dr); tm=lambda I,A_:cv2.resize((np.clip(1-np.exp(-9*I.mean(-1)),0,1)**.6*190+A_*60).clip(0,255).astype('u1'),(W//3,H//3),interpolation=cv2.INTER_AREA); F=DIS.calc(tm(Ia,Aa),tm(Ib,Ab),None); F=cv2.resize(cv2.GaussianBlur(F,(0,0),1.5),(W,H),interpolation=cv2.INTER_LINEAR)*3; wa=lambda q,k:cv2.remap(q,XX+k*F[...,0],YY+k*F[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    mix=lambda u:(wa(Ia,-u)*(1-u)+wa(Ib,1-u)*u,wa(Aa,-u)*(1-u)+wa(Ab,1-u)*u); m=np.hypot(F[...,0],F[...,1])[::8,::8]; m=float(np.percentile(m[Aa[::8,::8]>.3],97)) if (Aa[::8,::8]>.3).any() else 0.; px=m*du*SHUT          # how far the hands get while the shutter is open
+    if px<1.5: return mix(u)
+    n=int(min(7,max(3,px/3)))|1; q=[mix(float(min(1.,max(0.,u+k*du*SHUT)))) for k in np.linspace(-.5,.5,n)] if n>1 else [mix(u)]; return sum(x[0] for x in q)/n,sum(x[1] for x in q)/n
 # ---------- the two screens ----------
 QS=dict(disp=(np.array([.016,.723,.869]),(-.984,.119,.132),(-.164,-.317,-.934),(.0835,-.0760),(-.1045,.0990)),clu=(np.array([-.387,.851,.914]),(.999,.051,-.006),(.011,-.328,-.945),(-.1672,.1700),(-.0802,.0706)))
 def corners(n): c,x,y,(x0,x1),(y0,y1)=QS[n]; x,y=np.array(x),np.array(y); return np.array([c+x*a+y*b for a,b in ((x0,y0),(x1,y0),(x1,y1),(x0,y1))])
-CN={n:corners(n) for n in QS}; CALL0=134; ck=lambda t:'2:%02d'%(47+int((t+18)//60))
+import scr6; CN={n:corners(n) for n in QS}; CN['disp']=scr6.CORN; CALL0=134; ck=lambda t:'2:%02d'%(47+int((t+18)//60))
 def say(t):
     """Nina's voice as bars: loud now, and what she said during the last moments"""
     r=np.random.default_rng(int(t*15)); k=np.array([act.voice(t-abs(j-12.5)*.022)[1] for j in range(26)]); return np.clip(k*(.35+.75*r.random(26))*(1.15-.03*np.abs(np.arange(26)-12.5)),0,1)
@@ -155,11 +163,14 @@ def overlay(t):
 # ---------- one frame ----------
 def swish(I,i):
     """the blur of a turning head: the picture is smeared along the way it moves while the shutter is open"""
-    a,b=HD[max(0,i-1)],HD[min(len(HD)-1,i+1)]; Ba,Bb,B=rot(*a[:3]),rot(*b[:3]),rot(*HD[i][:3]); f=HD[i][3]; K=np.array([[f,0,W/2-.5],[0,-f,H/2-.5],[0,0,1.]]); Ki=np.linalg.inv(K); R1=Ba.T@Bb; ang=math.acos(max(-1,min(1,(np.trace(R1)-1)/2))); px=ang/2*f*.5                       # half a frame of shutter
+    a,b=HD[max(0,i-1)],HD[min(len(HD)-1,i+1)]; Ba,Bb,B=rot(*a[:3]),rot(*b[:3]),rot(*HD[i][:3]); f=HD[i][3]; K=np.array([[f,0,W/2-.5],[0,-f,H/2-.5],[0,0,1.]]); Ki=np.linalg.inv(K); R1=Ba.T@Bb; ang=math.acos(max(-1,min(1,(np.trace(R1)-1)/2))); px=ang/2*f*SHUT                       # half a frame of shutter
     if px<1.6: return I
-    ax=np.array([R1[2,1]-R1[1,2],R1[0,2]-R1[2,0],R1[1,0]-R1[0,1]]); ax=ax/max(1e-9,np.linalg.norm(ax)); n=int(min(13,max(3,px/3.5)))|1; S=np.zeros_like(I) if px<40 else None; z=1 if px<40 else 2; J=I if z==1 else cv2.resize(I,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA); S=np.zeros_like(J); D_=np.diag([1/z,1/z,1.])
-    for u in np.linspace(-.25,.25,n): th=ang/2*u*1.0; k=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); Rr=np.eye(3)+math.sin(th)*k+(1-math.cos(th))*k@k; M=D_@K@Rr@Ki@np.linalg.inv(D_); S+=cv2.warpPerspective(J,M.astype('f8'),(J.shape[1],J.shape[0]),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
-    S/=n; return S if z==1 else cv2.resize(S,(W,H),interpolation=cv2.INTER_LINEAR)
+    ax=np.array([R1[2,1]-R1[1,2],R1[0,2]-R1[2,0],R1[1,0]-R1[0,1]]); ax=ax/max(1e-9,np.linalg.norm(ax)); z=1 if px<44 else 2; J=I if z==1 else cv2.resize(I,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA); D_=np.diag([1/z,1/z,1.]); n=int(min(7,max(2,math.ceil(math.sqrt(px/z/1.3))))); sp=SHUT*ang/2          # two passes of n pictures give n*n even steps: no echoes
+    for step,m in ((sp/n,n),(sp/n/n,n)):
+        S=np.zeros_like(J)
+        for u in range(m): th=(u-(m-1)/2)*step; k=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); Rr=np.eye(3)+math.sin(th)*k+(1-math.cos(th))*k@k; M=D_@K@Rr@Ki@np.linalg.inv(D_); S+=cv2.warpPerspective(J,M.astype('f8'),(J.shape[1],J.shape[0]),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
+        J=S/m
+    return J if z==1 else cv2.resize(J,(W,H),interpolation=cv2.INTER_LINEAR)
 YV,XV=np.mgrid[0:H,0:W].astype('f4'); VG=(1-.24*(((XV-540)/760)**2+((YV-900)/1300)**2))[...,None]
 def scene(i,gl):
     """light that reaches the eye"""
@@ -171,6 +182,9 @@ def scene(i,gl):
         if k==0: c,a=mirror(i,t,c,a,CB[0],Xa,Ya,w); c=sidemirror(t,c,CB[0],Xa,Ya)
         X=X+c*q; al=al+a*q; MK=m if k==0 else MK
     fb=body(i,d,e,w)
+    if fb is not None and sta<.5:                                                         # his eyes rest on the road: what is close is a little out of focus
+        q=float(np.clip((pi_+21)/12,0,1)); q=1.7*q*q*(3-2*q)
+        if q>.35: fb=(cv2.GaussianBlur(fb[0].astype('f4'),(0,0),q),cv2.GaussianBlur(fb[1].astype('f4'),(0,0),q))
     if fb is not None: sh=cv2.resize(G(cv2.resize(fb[1],(W//8,H//8),interpolation=cv2.INTER_AREA),3.),(W,H),interpolation=cv2.INTER_LINEAR); X=X*(1-.42*np.roll(sh,10,0))[...,None]
     for n,u,g in (('disp',ud,.62),('clu',uc,.60)):
         if MK.get(n) is not None: stamp(X,u,n,B,f,e,MK[n]*g)
@@ -180,7 +194,7 @@ def scene(i,gl):
 def frame(i,gl):
     t=i/FPS; r=np.random.default_rng(70000+i)
     if t>=T.BLACK: return np.zeros((H,W,3),'uint8')
-    I=np.maximum(scene(i,gl),0); I=swish(I,i); sm=seenm(t)
+    I=np.maximum(scene(i,gl),0); I=swish(I,i); I=cv2.GaussianBlur(I.astype('f4'),(0,0),.55); sm=seenm(t)          # no lens draws razor-sharp edges at night
     I=I*(EX[i]*1.46); b=G(cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA),6); I=I+.085*cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)+.035*cv2.resize(G(cv2.resize(b,(W//16,H//16),interpolation=cv2.INTER_AREA),7),(W,H),interpolation=cv2.INTER_CUBIC); I*=VG; I+=COL(.0008,.0011,.0016)
     n=NB[int(r.integers(9))]; n=np.roll(n,(int(r.integers(1280)),int(r.integers(720))),(0,1)); n=n[::-1] if r.random()<.5 else n; n=cv2.resize(np.ascontiguousarray(n),(W,H),interpolation=cv2.INTER_LINEAR); I=np.maximum(I+n*(.0006+.0055*np.sqrt(I))*COL(1.05,.85,1.2),0); o=1-np.exp(-1.7*I); o=np.clip((o**(1/2.2)-.045)/.955,0,1); o=o+.55*o*(1-o)*(o-.36)
     ov=overlay(t)

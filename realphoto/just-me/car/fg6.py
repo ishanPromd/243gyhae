@@ -52,8 +52,8 @@ def plan():
         j=last+1
         if PH[j]==PH[k] and ST[j]==ST[k] and np.linalg.norm(EY[j]-EY[k])<.032 and moved(k,j,j)<1.6 and covers(k,range(k,j+1,3)): use[j]=(k,k,0.); last=j; continue
         n=j
-        for q in range(last+5,last+1,-1):
-            if q<N and PH[q]==PH[last] and ST[q]==ST[last] and np.linalg.norm(EY[q]-EY[last])<.045 and max(moved(last,q,last),moved(last,q,q))<(34 if q>last+2 else 66) and covers(q,range(last,q)) and covers(k,range(last,q+1)): n=q; break
+        for q in range(last+7,last+1,-1):
+            if q<N and PH[q]==PH[last] and ST[q]==ST[last] and np.linalg.norm(EY[q]-EY[last])<.045 and max(moved(last,q,last),moved(last,q,q))<(40 if q>last+2 else 66) and covers(q,range(last,q)) and covers(k,range(last,q+1)): n=q; break
         for q in range(last+1,n): use[q]=(k,n,(q-last)/(n-last))
         K.append(n); use[n]=(n,n,0.); k=n; last=n
     J={}

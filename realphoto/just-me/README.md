@@ -19,9 +19,10 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `pano.py`, `merge.py`, `dm.py` | the empty car in all directions, from the driver's seat and turned to the back |
 | `body6.py`, `hand6.py`, `jacket.py` | his body in a sweater and jeans, his hands, the jacket as moving cloth |
 | `fg6.py` | his arms, hands and legs for every pose (`plan`, `run WORKER WORKERS`) |
-| `fgp6.py`, `fillgap.py`, `specks.py` | pictures for looks added later; closes dark gaps in the jacket; removes loose specks |
+| `fgp6.py`, `fillgap.py`, `specks.py` | pictures for looks added later (not needed after a fresh plan); closes dark gaps in the jacket; removes loose specks |
+| `poses.py`, `reach.py` | quick look at arms and legs without the car; checks that no hand is further away than its arm is long |
 | `fgm6.py` | the empty seat, the dark figure that climbs in, and his gloved hands |
-| `sitter6.py`, `mirror6.py` | the one on the back seat, seen in the inside mirror |
+| `sitter6.py`, `mirror6.py` | the one on the back seat, seen in the inside mirror, with the wet road, the trees and the drops on the back window behind him |
 | `ext6.py` | the truck beside you, the man at your window |
 | `squeeze.py` | stores the finished pictures smaller |
 | `man.py`, `run.py`, `truck.py`, `back.py`, `climb.py`, `fig.py`, `rig.py`, `ext.py` | people and truck on the road |
@@ -32,7 +33,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | --- | --- |
 | `tl.py` | the clock of the film, driven by the voices |
 | `act.py` | everything Daniel does |
-| `ui6.py`, `ui.py` | the two car displays: running call, map, seat map, warnings, survey |
+| `ui6.py`, `ui.py`, `scr6.py` | the two car displays: running call, map, seat map, warnings, survey; where the glass of the touchscreen is |
 | `alk6.py` | how much extra head movement the rendered arms allow |
 | `road6.py`, `out6.py`, `glass6.py` | the road at night, people and truck on it, drops, runs and wipers |
 | `film6.py` | puts every frame together (`snap`, `still OUT.jpg T..`, `part FIRST LAST OUT.mp4`) |

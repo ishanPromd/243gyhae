@@ -58,8 +58,8 @@ def gauges(mph=0,belts=(1,0,1,0,0),haz=False,msg='key',flash=False,gear='P',cloc
     if len(_g)>8: _g.pop(next(iter(_g)))
     d=D(CW,CH,(6,8,12)); 
     for i,c in enumerate(((9,13,18),(12,17,23))): d.d.ellipse([(644-520+i*60)*K,(60+i*40)*K,(644+520-i*60)*K,(980-i*20)*K],fill=c)
-    for sg in (-1,1): x=644+sg*150; c=MINT if haz else (24,38,34); d.p([(x+sg*46,92),(x,48),(x,73),(x-sg*40,73),(x-sg*40,111),(x,111),(x,136)],c)
-    d.t(644,92,clock,46,MUT,'SemiBold'); seatmap(d,1010,338,104,belts,flash)
+    for sg in (-1,1): x=644+sg*160; c=MINT if haz else (24,38,34); y=262; d.p([(x+sg*36,y),(x,y-35),(x,y-15),(x-sg*31,y-15),(x-sg*31,y+15),(x,y+15),(x,y+35)],c)          # beside the speed: the rim hides the upper edge
+    seatmap(d,1010,338,104,belts,flash)
     if msg=='belt':
         c=ROSE if not flash else (120,36,32); d.rr(238,166,838,470,34,(52,14,15)); seat(d,340,318,66,c); d.t(430,270,'Rear seat belt',56,INK,'SemiBold','lm'); d.t(430,344,'unfastened',56,c,'SemiBold','lm'); return _g.setdefault(k,d.out())
     d.t(644,284,str(mph),196,INK,'SemiBold','mm',True); d.t(644,400,'mph',42,MUT,'Medium'); [d.t(554+i*60,486,g,50 if g==gear else 38,INK if g==gear else LOW,'Bold' if g==gear else 'Medium') for i,g in enumerate('PRND')]

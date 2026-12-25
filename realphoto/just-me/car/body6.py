@@ -39,16 +39,21 @@ class Driver:
         sk=skin(); s.h={g:H6.Hand(g) for g in (-1,1)}; s.ho={g:meshobj('D_hand%d'%g,s.h[g].pose([(0,0,0)]*4),s.h[g].f,sk,s.h[g].uv,1) for g in (-1,1)}
         if legs: j=np.load('jeans.npz'); s.jv=j['v']; s.jo=meshobj('D_jeans',s.jv,j['F'],denim(),j['uv'],1); s.legs()
         s.legsvis=legs
-    def legs(s,spread=.0,lift=(0,0)):
-        v=s.jv*[1,1,1]; X=v.copy(); 
-        for q,g in enumerate((-1,1)):
-            m=np.sign(v[:,0]+1e-9)==g; p=v[m]; h=np.array([g*.095,.0,.90]); k=np.array([g*.135,-.005,.50]); a=np.array([g*.14,.05,.09]); z=p[:,2]; wh=sm(-z,-1.00,-.80)[:,None]; wk=sm(-z,-.585,-.425)[:,None]
-            Rh=rot((0,0,1),g*(.05+spread))@rot((1,0,0),-1.40-lift[q]); Rk=rot((1,0,0),1.12+lift[q]); bu=np.exp(-((z+.50)/.085)**2)[:,None]; p=(p-[g*.13,.0,0])*(1+bu*[.24,.20,0])+[g*.13,.0,0]; p=p*(1-wk)+((p-k)@Rk.T+k)*wk; p=p*(1-wh)+((p-h)@Rh.T+h)*wh; X[m]=p
-        s.lv=X; put(s.jo,(X-[0,0,.90])@FLIP.T*[1,1.02,1]+[-.385,.115,.545])
+    def legs(s,out=(.10,.13),th=(1.61,1.58),sh=(.80,.92)):
+        """a grown man's legs in a car seat: every ring of the trousers is carried along a line hip - knee - ankle that bends in a round knee. out: how far each knee falls outward, th, sh: angle of thigh and shin from straight down [rad]; first the left leg"""
+        v=s.jv; X=v.copy(); ZH,ZK,ZA=.90,.50,.10; LT,LS=.475,.425; IPZ=lambda z,P:np.interp(z,[p[0] for p in P],[p[1] for p in P])
+        for q,g in enumerate((1,-1)):                                                      # the garment's x is mirrored in the car: +1 is his left leg
+            m=np.sign(v[:,0]+1e-9)==g; p=v[m]; z=p[:,2]; zz=np.arange(.02,1.0,.03); cx=np.array([np.mean([p[np.abs(z-a)<.03][:,0].min(),p[np.abs(z-a)<.03][:,0].max()]) if (np.abs(z-a)<.03).sum()>5 else np.nan for a in zz]); cy=np.array([np.mean([p[np.abs(z-a)<.03][:,1].min(),p[np.abs(z-a)<.03][:,1].max()]) if (np.abs(z-a)<.03).sum()>5 else np.nan for a in zz]); ok=~np.isnan(cx); hi=zz>.80; cx[hi]=g*.105; lo=zz<.13; cy[lo]=.035; cx=np.interp(z,zz[ok],cx[ok]); cy=np.interp(z,zz[ok],cy[ok])
+            gx=IPZ(z,[(0,1.),(.10,1.),(.25,1.10),(.36,1.14),(.46,1.12),(.52,1.13),(.62,1.20),(.74,1.22),(.86,1.12),(.95,1.)]); gy=IPZ(z,[(0,1.),(.10,1.),(.25,1.08),(.36,1.05),(.46,.98),(.52,.99),(.62,1.05),(.74,1.06),(.86,1.04),(.95,1.)]); dx=(p[:,0]-cx)*gx; dy=(p[:,1]-cy)*gy
+            l=np.where(z>ZK,(ZH-z)*LT/(ZH-ZK),LT+(ZK-z)*LS/(ZK-ZA)); a0,a1=th[q],sh[q]; S_=np.linspace(-.12,1.1,1221); k=np.clip((S_-(LT-.085))/.17,0,1); ph=a0+(a1-a0)*k*k*(3-2*k); ds=S_[1]-S_[0]; Cy=np.cumsum(-np.sin(ph))*ds; Cz=np.cumsum(-np.cos(ph))*ds; i0=120; Cy-=Cy[i0]; Cz-=Cz[i0]; f=np.interp(l,S_,ph); y0=np.interp(l,S_,Cy); z0=np.interp(l,S_,Cz)
+            side=np.interp(l,[0,LT,LT+LS],[0,math.sin(out[q])*LT,math.sin(out[q])*LT*.80]); P=np.stack([g*(.105+side)+dx,y0+dy*np.cos(f),ZH+z0-dy*np.sin(f)],1); r=np.abs(dx)+np.abs(dy); wh=sm(-z,-1.00,-.84)[:,None]; X[m]=p*(1-wh)+P*wh
+        s.lv=X; put(s.jo,(X-[0,0,.90])@FLIP.T*[1,1.0,1]+[-.385,.085,.560])
     def set(s,L,R,shoulder=(-.385,-.085,.930),recline=.33,twist=0.,roll=0.,shr=(0,0)):
         """L,R: dict(p=wrist, y=fingers, z=palm, f=finger pose, e=elbow hint) in car metres; None hides the hand's arm"""
         sh=np.array(shoulder,float); T=rot((0,0,1),twist)@rot((0,1,0),roll); A=T@FLIP*CS; inv=np.linalg.inv(A); hand={}; elb={}; k={1:L,-1:R}; s.fore={}
         for g,h in k.items():                                                            # garment side g=+1 is the left arm
+            pl=inv@(np.array(h['p'],float)-sh)+s.sh; S0=s.c.J[g][0]; ar=.992*(np.linalg.norm(s.c.J[g][1]-S0)+np.linalg.norm(s.c.J[g][2]-s.c.J[g][1])); dl=np.linalg.norm(pl-S0)
+            if dl>ar: h['p']=A@(S0+(pl-S0)*ar/dl-s.sh)+sh                                  # nobody's arm is longer than it is
             hand[g]=inv@(np.array(h['p'],float)-sh)+s.sh; elb[g]=inv@np.array(h.get('e',(-g*.45,-.25,-.85)),float)
         X,H=s.c.pose(hand=hand,elb=elb); Y=(X-s.sh)@A.T; a=s.arm[:,None]; Rr=T@rot((1,0,0),recline)@T.T; Y=Y*a+(Y@Rr.T)*(1-a); put(s.co,np.vstack([Y]+[(Y[l].mean(0)+k_*(Y[l]-Y[l].mean(0)).mean(0)+[0,0,.012])[None] for l,k_ in s.cap])+sh)
         for g,h in k.items():

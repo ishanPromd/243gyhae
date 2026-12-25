@@ -1,10 +1,10 @@
 """renders the film in pieces of 150 frames, each one as soon as all its pictures are there. python sched.py (runs until the film is complete)"""
 import json,os,time,subprocess,sys,tl as T
-C='../car/'; U={i:(a,b,'fg') for i,(a,b,u) in enumerate(json.load(open(C+'fg/use.json')))}; U.update({i+4429:(a,b,'fgm') for i,(a,b,u) in enumerate(json.load(open(C+'usem.json')))}); U.update({int(k):(a,b,'fgp') for k,(a,b,u) in json.load(open(C+'usep.json')).items()}); MK=json.load(open(C+'mirror6.json')); N=int(round(T.DUR*30)); sys.path.insert(0,C)
+C='../car/'; U={i:(a,b,'fg') for i,(a,b,u) in enumerate(json.load(open(C+'use.json')))}; U.update({i+4429:(a,b,'fgm') for i,(a,b,u) in enumerate(json.load(open(C+'usem.json')))}); MK=json.load(open(C+'mirror6.json')); N=int(round(T.DUR*30)); sys.path.insert(0,C)
 TR=range(int(sys.argv[1]),int(sys.argv[2])+1); DO=range(int(sys.argv[3]),int(sys.argv[4])+1); STEP=150; run={}; o='../parts/'; os.makedirs(o,exist_ok=True); E=os.path.exists
 def need(a,b):
     s=set()
-    for i in range(a,b):
+    for i in range(a,min(b+1,N)):                                                         # one more: the blur of the last hand looks ahead
         if i in U: s|={f'{C}{U[i][2]}/{U[i][0]:04d}.npz',f'{C}{U[i][2]}/{U[i][1]:04d}.npz'}
         s.add(C+'mir6/'+MK.get(str(i),'00_50_00')+'.npz')
         if i in TR: s.add(f'truck6/{i:05d}.npz')
@@ -21,7 +21,7 @@ while True:
     if not left and not run: print('all parts',flush=True); break
     big=int(subprocess.run("pgrep -fc 'fg6.py run|fgm6.py run|fgp6.py run'",shell=True,capture_output=True,text=True).stdout or 0)-1; mx={2:1,1:2}.get(max(0,big),4) if big>0 else 4
     if E('sched.max'): mx=int(open('sched.max').read())
-    if len(run)<mx and free()>3.2:
+    if len(run)<mx and free()>2.6:
         for a,b,s in left:
             if all(old(f) for f in s): run[a]=subprocess.Popen([sys.executable,'film6.py','part',str(a),str(b),f'{o}{a:05d}.mp4'],env=env,stdout=open(f'{o}{a:05d}.log','w'),stderr=subprocess.STDOUT); time.sleep(6); break
     time.sleep(6)

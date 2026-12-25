@@ -2,8 +2,7 @@
 python fgm6.py plan | run WORKER WORKERS | sheet OUT T.."""
 import sys,inspect; import fg6 as F; from fg6 import *; import sitter6 as SI,fig; from fig import sm
 N0=int(LAST*FPS); END=T.BLACK; OUT='fgm'; S_=T.SIT; IN=S_+1.66; P0,B0,D0,ST=T.PICK,T.BUCKLE,T.DEAD,T.START; H=act.H; fin=act.fin; RP,LP,off=act.RP,act.LP,act.off
-QD=(np.array([.016,.723,.869]),np.array([-.984,.119,.132]),np.array([-.164,-.317,-.934])); STAR=json.load(open('star.json')) if os.path.exists('star.json') else [-.055,.0]
-star=QD[0]+QD[1]*STAR[0]+QD[2]*STAR[1]
+import scr6; star=scr6.STAR
 M_R=dict(RP,ph3=H((-.175,.255,.905),(-.22,.66,.72),(-.58,-.60,.42),'phone'),ph4=H((-.165,.250,.930),(-.20,.62,.76),(-.62,-.58,.42),'phone'),sh0=H(act.SHIFT+[.0,-.055,.055],(-.10,.80,-.58),(0,-.6,-.8),'claw',tip=2),sh1=H(act.SHIFT+[.0,-.02,.012],(-.10,.84,-.53),(0,-.55,-.83),'grip',tip=2),sh2=H(act.SHIFT+[.0,-.075,.010],(-.10,.84,-.53),(0,-.55,-.83),'grip',tip=2),
  sr0=H(star+[-.012,-.055,.004],(.40,.84,.36),(.05,.36,-.93),'point',tip=1),sr1=H(star+[0,-.002,0],(.40,.84,.36),(.05,.36,-.93),'point',tip=1))
 M_L=dict(LP,bl0=H((-.640,.02,.98),(-.25,-.55,.79),(.85,-.45,.0),'tight',(-.7,.1,-.4),side=-1),bl1=H((-.52,.17,.93),(.45,-.15,.88),(.55,-.80,-.1),'tight',(-.7,.1,-.5),side=-1),bl2=H((-.375,.155,.745),(.80,-.35,-.48),(-.25,-.75,-.60),'tight',(-.6,.15,-.4),side=-1))
