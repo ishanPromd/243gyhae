@@ -97,7 +97,7 @@ class Rig:
         s.p.hide_render=s.ps.hide_render=ph=='gone'
         if ph=='lie': M=M4.Translation((.080,.470,.6365))@M4.Rotation(rad(-6),4,'Z'); s.pstr.default_value=.12
         elif ph=='hand' and R:
-            y,z=V(R['y']),V(R['z']); x=y.cross(z); k=act.ss((t-(T.EAR-.30))/.5); up=(y*.93+x*(-.36)).normalized(); n=(z-up*z.dot(up)).normalized(); r=up.cross(n); c=V(R['p'])+y*.098+z*.036-x*.010; M=M4.Translation(c)@M4((( r.x,up.x,n.x,0),(r.y,up.y,n.y,0),(r.z,up.z,n.z,0),(0,0,0,1))); s.pstr.default_value=float(3.5*(1-k)+.0)
+            y,z=V(R['y']),V(R['z']); x=y.cross(z); k=act.ss((t-(T.EAR-.30))/.5); up=(y*.93+x*(-.36)).normalized(); n=(z-up*z.dot(up)).normalized(); r=up.cross(n); c=V(R['p'])+y*.098+z*.046-x*.010; M=M4.Translation(c)@M4((( r.x,up.x,n.x,0),(r.y,up.y,n.y,0),(r.z,up.z,n.z,0),(0,0,0,1))); s.pstr.default_value=float(3.5*(1-k)+.0)
         else: M=M4.Translation((0,0,-9))
         s.p.matrix_world=M; s.ps.matrix_world=M@M4.Translation((0,0,.0045))
     def clear(s,q,k):
