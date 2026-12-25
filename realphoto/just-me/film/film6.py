@@ -32,8 +32,18 @@ def mpic(n):
             if not q: return None
             r=int(n[:2]); f=C_('mir6/'+min(q,key=lambda x:abs(int(x[:2])-r)))
         while len(MC)>5: MC.pop(next(iter(MC)))
-        z=np.load(f); MC[n]={k:z[k] for k in z.files}
+        z=np.load(f); q={k:z[k] for k in z.files}; r=q['rear'][...,1].astype('f4'); o=((r>.035)&(q['i']==3)).astype('u1'); o=cv2.morphologyEx(o,cv2.MORPH_CLOSE,np.ones((5,5),'u1')); q['out']=cv2.GaussianBlur(o.astype('f4'),(0,0),.8)         # out: where the mirror sees the road behind the car, past headrests and heads
+        h,w_=o.shape; yy,xx=np.mgrid[0:h,0:w_]; d=np.minimum(np.hypot(xx-120.8,yy-86.4),np.hypot(xx-264.2,yy-94.5)); T_=q['truck'].astype('f4'); q['truck']=np.where((d<44)[...,None],0,T_).astype('f2'); MC[n]=q            # the two lamps of the light set are taken out: rearlamps draws them where the truck really is
     return MC[n]
+_e=np.array([-.37,0,1.165]); _u=lambda v:v/np.linalg.norm(v); _c=np.array([0,.455,1.283]); _n=_u(_u(_e-_c)+_u(np.array([-.03,-1.45,1.222])-_c)); _c=_c+_n*.012
+def mirpx(L): R=L-2*((L-_c)@_n)*_n; d=R-_e; return (np.degrees(np.arctan2(d[0],d[1]))-MBOX[0])*MPPD,(MBOX[3]-np.degrees(np.arctan2(d[2],np.hypot(d[0],d[1]))))*MPPD
+def rearlamps(t,p):
+    """the truck in the rear-view mirror: two lamps at its true distance, hidden by whatever stands in front of them, their haze in the rain and their streaks on the wet road"""
+    y=ty(t)-.45; D=max(abs(y),2.); g=bright(t); o=p['out']; h,wd=o.shape; Y,X=np.mgrid[0:h,0:wd].astype('f4'); r=max(1.15,190./D*.62); k=min(1.,.30+g*1.9)*st(t,T.PASS-9,T.PASS-8.2); v=0; f=0; ang=math.radians(3.3); ca,sa=math.cos(ang),math.sin(ang)
+    for s_ in (-.98,.98):
+        d=_u(np.array([(-2.92+s_)/D+.022,-1.,(1.02-1.28)/D-.040])); x0,y0=mirpx(np.array([0,.45,1.28])+d*min(D,30.)); a,b=X-x0,Y-y0; a,b=a*ca+b*sa,-a*sa+b*ca; z=np.hypot(a,b); i,j=int(round(x0)),int(round(y0)); q=float(o[max(0,j-2):j+3,max(0,i-2):i+3].mean()) if 2<i<wd-3 and 2<j<h-3 else 0.
+        v=v+2.6*np.exp(-(z/r)**2)+.40*np.exp(-z/(r*1.7+1.5))+.085*np.exp(-z/38.)*(.4+.6*min(1,g*6)); v=v+.30*np.exp(-(a/(r*1.5+1.5))**2)*np.exp(-np.maximum(b,0)/(9+260./D))*(b>0)*(.6+.4*np.sin(Y*1.9+X*.13+t*7)); f=f+q*.030*np.exp(-z/26.)
+    return ((v*o+f)*k)[...,None]*COL(1.,.97,.9)
 def mirror(i,t,X,al,c,Xa,Ya,w):
     """lay today's picture of the mirror over the cabin. Xa,Ya: place of every pixel on the wide picture c"""
     p=mpic(MK_.get(str(i),'00_50_00'))
@@ -44,7 +54,9 @@ def mirror(i,t,X,al,c,Xa,Ya,w):
     m=cv2.GaussianBlur((p['i']==3).astype('f4'),(0,0),.7)[...,None]
     for g,v in W2.items():
         if g in p and np.max(v)>1e-5: q=p[g].astype('f4')*np.asarray(v,'f4'); I=I+(q*(1-m*.45) if g=='amb' else q)
-    I=I*(1-m*.22); rm=lambda q,f=cv2.INTER_CUBIC:cv2.remap(q,x[b].astype('f4'),y[b].astype('f4'),f,borderMode=cv2.BORDER_REPLICATE); I=np.maximum(rm(I.astype('f4')),0); A_=np.clip(rm(p['a'].astype('f4'),cv2.INTER_LINEAR),0,1); X[b]=X[b]*(1-k)[...,None]+I*k[...,None]; al[b]=al[b]*(1-k)+A_*k; return X,al
+    I=I*(1-m*.22)
+    if far>0: I=I+rearlamps(t,p)*(p['i']==3)[...,None]
+    rm=lambda q,f=cv2.INTER_CUBIC:cv2.remap(q,x[b].astype('f4'),y[b].astype('f4'),f,borderMode=cv2.BORDER_REPLICATE); I=np.maximum(rm(I.astype('f4')),0); A_=np.clip(rm(p['a'].astype('f4'),cv2.INTER_LINEAR),0,1); X[b]=X[b]*(1-k)[...,None]+I*k[...,None]; al[b]=al[b]*(1-k)+A_*k; return X,al
 DM=np.asarray(np.load(C_('cab0/dm.npy'))).astype('f4') if os.path.exists(C_('cab0/dm.npy')) else None; DMC=[(-42.6,-6.2),(65.8,-3.5)]
 def sidemirror(t,X,c,Xa,Ya):
     """the truck's lamps grow in the door mirror before it comes"""
