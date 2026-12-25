@@ -19,8 +19,8 @@ def sky(scene):
     k = t.math("DIVIDE", 1.0, t.add(zz, 0.16))
     time = t.value("env_time", 0.0)
     p = t.xyz(t.add(t.mul(x, k), t.mul(time, 0.006)), t.add(t.mul(y, k), t.mul(time, 0.010)), t.mul(time, 0.004))
-    a = t.noise(t.scale(p, (1.0, 0.62, 1.0)), 0.85, 9, 0.56, 0.35)
-    b = t.noise(t.scale(p, (0.8, 1.3, 1.0)), 2.7, 7, 0.60, 0.5)
+    a = t.noise(t.scale(p, (1.0, 0.62, 1.0)), 0.85, 7, 0.56, 0.35, dims="2D")
+    b = t.noise(t.scale(p, (0.8, 1.3, 1.0)), 2.7, 5, 0.60, 0.5, dims="2D")
     d = t.add(t.mul(a, 0.72), t.mul(b, 0.28))
     base = t.ramp(d, [(0.30, (0.020, 0.043, 0.098)), (0.44, (0.045, 0.092, 0.190)), (0.55, (0.120, 0.215, 0.370)),
                       (0.66, (0.265, 0.405, 0.580)), (0.80, (0.400, 0.540, 0.690))])

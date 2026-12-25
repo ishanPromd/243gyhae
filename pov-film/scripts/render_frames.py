@@ -27,6 +27,7 @@ ap.add_argument("--res", type=int, default=0, help="override width, height follo
 ap.add_argument("--device", default="CPU", help="CPU, OPTIX, CUDA, HIP, METAL, ONEAPI")
 ap.add_argument("--blend", default=C.BLEND)
 ap.add_argument("--no-mb", action="store_true")
+ap.add_argument("--progressive", action="store_true", help="every 8th frame first, then 4th, 2nd, all: the whole film is reviewable early")
 a = ap.parse_args(argv)
 
 bpy.ops.wm.open_mainfile(filepath=a.blend)
@@ -54,11 +55,15 @@ for part in a.frames.split(","):
         frames += list(range(lo, hi + 1, a.step))
     else:
         frames.append(int(part))
+if a.progressive:
+    order = {0: 0, 4: 1, 2: 2, 6: 2}
+    frames.sort(key=lambda f: (order.get((f - 1) % 8, 3), f))
 i, n = map(int, a.shard.split("/"))
 frames = frames[i::n]
 out = os.path.abspath(a.out or os.path.join(C.OUTPUT, "frames_" + a.profile))
 os.makedirs(out, exist_ok=True)
 mb = S.render.use_motion_blur and not a.no_mb
+base = S.cycles.samples
 t0, done = time.time(), 0
 for f in frames:
     path = os.path.join(out, f"{f:04d}.png")
@@ -67,6 +72,8 @@ for f in frames:
     # nothing but the lens moves while time is stopped: spend blur only where it shows
     frozen = TC.rate("world", C.f2t(f)) < 1e-4
     S.render.use_motion_blur = mb and not (frozen and a.profile in ("container", "draft"))
+    if a.profile == "container":                # held frames are looked at longer, moving ones are blurred
+        S.cycles.samples = round(base * (1.3 if frozen else 1.0))
     t1 = time.time()
     S.frame_set(f)
     S.render.filepath = path + ".tmp.png"

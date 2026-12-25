@@ -51,7 +51,8 @@ def ripple_normal(t, P, time, strength):
 
 
 def asphalt():
-    """Wet, patched asphalt with aggregate, cracks, ruts, puddles, rain ripples and worn paint."""
+    """Wet, patched asphalt with aggregate, cracks, ruts, puddles, rain ripples and worn paint.
+    The road is flat, so every texture is evaluated in 2-D: same look at a third of the cost."""
     m, t = material("WetAsphalt")
     if not t:
         return m
@@ -59,16 +60,16 @@ def asphalt():
     x, y, z = t.sep(P)
     ax = t.absn(x)
     time = t.value("env_time", 0.0)
-    big = t.noise(P, 0.55, 4, 0.55)
-    mid = t.noise(P, 4.5, 5, 0.6)
-    agg = t.node("ShaderNodeTexVoronoi", {"Vector": P, "Scale": 95.0, "Randomness": 1.0})
+    big = t.noise(P, 0.55, 4, 0.55, dims="2D")
+    mid = t.noise(P, 4.5, 5, 0.6, dims="2D")
+    agg = t.node("ShaderNodeTexVoronoi", {"Vector": P, "Scale": 95.0, "Randomness": 1.0}, voronoi_dimensions="2D")
     ad = agg.outputs["Distance"]
     ar, _, _ = t.sep(agg.outputs["Color"])
     # cracks: warped cell borders, only in tired areas
-    warp = t.vmath("ADD", P, t.vmath("SCALE", t.noise(P, 2.2, 3, 0.6, color=True), scale=0.55))
-    crk = t.voronoi(warp, 0.85, "DISTANCE_TO_EDGE")
-    crk2 = t.voronoi(warp, 3.4, "DISTANCE_TO_EDGE")
-    tired = t.rng(t.noise(P, 0.33, 2), 0.44, 0.60)
+    warp = t.vmath("ADD", P, t.vmath("SCALE", t.noise(P, 2.2, 3, 0.6, color=True, dims="2D"), scale=0.55))
+    crk = t.voronoi(warp, 0.85, "DISTANCE_TO_EDGE", dims="2D")
+    crk2 = t.voronoi(warp, 3.4, "DISTANCE_TO_EDGE", dims="2D")
+    tired = t.rng(t.noise(P, 0.33, 2, dims="2D"), 0.44, 0.60)
     crack = t.math("MAXIMUM", t.mul(t.rng(crk, 0.012, 0.002), 0.9), t.mul(t.rng(crk2, 0.030, 0.006), tired))
     # resurfaced patch and longitudinal seam
     seam = t.rng(t.absn(t.add(t.sub(x, 0.06), t.mul(t.sub(mid, 0.5), 0.05))), 0.010, 0.003)
@@ -80,7 +81,7 @@ def asphalt():
     puddle = t.rng(pool, 0.610, 0.655)
     film = t.rng(pool, 0.44, 0.63)
     # paint
-    wear = t.rng(t.noise(P, 9.0, 6, 0.72), 0.36, 0.47)
+    wear = t.rng(t.noise(P, 9.0, 6, 0.72, dims="2D"), 0.36, 0.47)
     edge = t.rng(t.absn(t.sub(ax, 2.72)), 0.062, 0.052)
     dash = t.mul(t.rng(ax, 0.062, 0.052), t.math("LESS_THAN", t.math("FRACT", t.math("DIVIDE", t.add(y, 100.0), 6.0)), 0.5))
     dash = t.mul(dash, t.rng(t.absn(y), 8.0, 8.05))
