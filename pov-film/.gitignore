@@ -1,0 +1,4 @@
+__pycache__/
+# rebuilt by scripts/bake_cloth.py, build_scene.py, make_audio.py and the render scripts
+cache/
+output/
