@@ -74,7 +74,7 @@ wrinkle maps for the keeper. Import them into the collections `VEGETATION` and `
 |---|---|---|---|
 | `draft` | 360 × 640 | 12 | staging |
 | `preview` | 540 × 960 | 32 | stills per beat |
-| `container` | 540 × 960 | 10 – 13 | whole film on a small CPU machine, enlarged at export |
+| `container` | 540 × 960 | 10 – 24, more on story close-ups | whole film on a small CPU machine, enlarged at export |
 | `final` | 1080 × 1920 | 256 | delivery |
 | `master` | 1080 × 1920 | 512 | `render_final.py -- --master` |
 
