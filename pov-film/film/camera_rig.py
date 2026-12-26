@@ -136,7 +136,7 @@ def animate(cam, t, bike):
     ph = 2 * np.pi * np.array(bike["crank"])
     off += np.column_stack([0.034 * np.sin(ph) * fear, 0.05 * fear, (0.022 * np.sin(2 * ph) + 0.035) * fear])
     # braking throws her weight over the bars; trapped, she cranes at the train and cannot get away from it
-    brace = smoother(t, T["head_turn"], T["head_turn"] + 0.4) * (1 - smoother(t, T["pull_a"], T["pull_b"]))
+    brace = smoother(t, T["head_turn"], T["head_turn"] + 0.4) * (1 - smoother(t, T["walk_a"], T["walk_a"] + 0.6))      # standing astride until she walks
     off += np.column_stack([0.025 * brace, 0.105 * brace, 0.0 * brace])
     recoil = smoother(t, T["head_turn"] + 0.55, T["freeze_b"]) * (1 - smoother(t, T["pull_a"], T["pull_b"]))
     off += np.column_stack([-0.045 * recoil, -0.02 * recoil, 0.0 * recoil])

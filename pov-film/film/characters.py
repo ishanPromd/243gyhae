@@ -112,7 +112,7 @@ def hood(h, name, col, mat, trim):
     f = 0.0065 * side * np.sin(W * 21 + 5.0 * U + 1.6 * np.sin(U * 7 + W * 5)) * np.clip(W * 5, 0, 1)
     f += 0.0080 * np.clip((W - 0.50) / 0.2, 0, 1) * np.clip((np.abs(U) - 0.15) / 0.2, 0, 1) * np.sin(U * 17 + W * 9 + 1.3 * np.sin(W * 14))
     f += 0.0045 * np.sin(U * 9 + 6 * W + 0.7) * np.sin(W * 13 + 2.2 * U)
-    f += 0.0030 * np.exp(-(W / 0.05) ** 2) * np.sin(U * 58 + 3 * np.sin(U * 11))
+    f += 0.0011 * np.exp(-(W / 0.06) ** 2) * np.sin(U * 41 + 4 * np.sin(U * 9)) * (0.6 + 0.4 * np.sin(U * 5 + 1))
     f -= 0.012 * np.exp(-((U - 0.12) / 0.20) ** 2 - ((W - 0.52) / 0.20) ** 2)            # one side has collapsed under the rain
     P = P + N * f[:, None]
     me = geo.mesh(name, P, F, mat)
