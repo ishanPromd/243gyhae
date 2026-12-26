@@ -12,6 +12,7 @@ def grid(w,h,k): x=(np.arange(w,dtype='f4')+.5)/k-W/2; y=(np.arange(h,dtype='f4'
 def rays(w,h,k,B,f): X,Y=grid(w,h,k); d=np.stack([X/f,-Y/f,np.ones_like(X)],-1); return d@B.T.astype('f4')                       # length along the view axis is 1
 def proj(P,E,B,f): q=(P-E)@B; z=q[...,2]; zz=np.where(z>.02,z,.02); return f*q[...,0]/zz+W/2,H/2-f*q[...,1]/zz,z
 # ---- the lamps as points in the fog ----
+TNOW=[0.]; TF=lambda:float(np.interp(TNOW[0],[-.50,-.04],[1.,0.])) if TNOW[0]<0 else 1.          # just before he shouts he turns the light past Daniel
 TOR=np.zeros(6,'f4')                                                                    # where the flashlight is and where it points (from the rendered frame)
 def incar(t):
     """a point of his car -> the road"""
@@ -28,7 +29,7 @@ def lampset(t):
     tx,ty,br=A.truck(t) if t<0 else (-.60,62.,.0)
     for q in (-1,1): L.append(((tx+q*.95,ty-.1,1.02),RED*(.7+1.1*br*(t<0)),None))
     if t<0 or t>=20:
-        if TOR[2]>-5: L.append((tuple(TOR[:3]),LED*.42,tuple(TOR[3:])))
+        if TOR[2]>-5: L.append((tuple(TOR[:3]),LED*.42*TF(),tuple(TOR[3:])))
     elif t<A.OUT+.6: L.append(((.55,1.30,1.32),LED*.16,(-.55,-.85,-.12)))
     elif A.UP<t<A.LOOK1-.5: L.append(((-.42,1.75,1.55),LED*.20,None))
     elif t>A.LOOK1-.5: k=ease(t,A.LIGHTS-.1,.8); L.append(((.95+.9*k,1.22+.5*k,1.38),LED*.18,(-.75,-.90,-.18)))
@@ -190,7 +191,7 @@ GK,LK,LS=1.6,900.,95.
 def glints(t,E,B,f):
     """the lamps that shine at the glass from outside: where they stand in the picture and how bright they are"""
     o=[]; tx,ty,b=A.truck(t); P=[((tx,ty-.1,1.0),RED*(.05+.09*b))]
-    if TOR[2]>-5: P.append((tuple(TOR[:3]),LED*.20*float(np.clip(1.4-.02*np.linalg.norm(TOR[:3]-E),.35,1.))))
+    if TOR[2]>-5: P.append((tuple(TOR[:3]),LED*.20*TF()*float(np.clip(1.4-.02*np.linalg.norm(TOR[:3]-E),.35,1.))))
     for p,c_ in P:
         u,v,z=[float(np.ravel(q)[0]) for q in proj(np.array([p],float),E,B,f)]
         if z>.4 and abs(u)<3000 and abs(v)<3000: o.append(((u,v),c_))
@@ -265,6 +266,8 @@ def spot(I,Z,p,cm,col,amp,size,wide=1.,slack=.6):
     E,B,f=cm; x,y,z=[float(np.ravel(v)[0]) for v in proj(np.array([p],float),E,B,f)]
     if z<.4 or not(-160<x<W+160 and -160<y<H+160): return I
     xi,yi=int(np.clip(x/W*Z.shape[1],1,Z.shape[1]-2)),int(np.clip(y/H*Z.shape[0],1,Z.shape[0]-2)); v=float((Z[yi-1:yi+2,xi-1:xi+2]>z-slack).mean())
+    if slack==.35 and z<2.6:          # the flashlight close in front of him: fingers cover it bit by bit, not all at once
+        r=10; y0,y1,x0,x1=max(0,yi-r),yi+r+1,max(0,xi-r),xi+r+1; Yq,Xq=np.mgrid[y0:min(y1,Z.shape[0]),x0:min(x1,Z.shape[1])]; g=np.exp(-((Xq-xi)**2+(Yq-yi)**2)/18.); q=float((g*(Z[y0:y1,x0:x1]>z-slack)).sum()/g.sum()); u=min(1.,(2.6-z)/.6); v=v*(1-u)+u*min(1.,q/.78)
     if v<=0: return I
     s=max(1.5,f*size/z); a=amp*v; r=int(s*4+3); x0,x1,y0,y1=int(max(0,x-r)),int(min(W,x+r+1)),int(max(0,y-r)),int(min(H,y+r+1))
     if x1>x0 and y1>y0: Yq,Xq=np.mgrid[y0:y1,x0:x1]; I[y0:y1,x0:x1]+=(a*14.*np.exp(-(((Xq-x)/s)**2+((Yq-y)/s)**2)))[...,None]*col
@@ -276,7 +279,7 @@ def points(I,t,Z,cm):
     E=cm[0]; air=lambda d:math.exp(-SG*.8*d)
     if (t<0 or t>=20) and TOR[2]>-5:
         q=E-TOR[:3]; D=float(np.linalg.norm(q)); c_=float(q@TOR[3:])/D; fa=math.exp(-(1-c_)/.030)+.35*math.exp(-(1-c_)/.22)+.02
-        if D>.8: I=spot(I,Z,TOR[:3],cm,LED,1.5*fa*air(D)*min(1.,(6./D)**.35),.024,1.25,.35)
+        if D>.8: I=spot(I,Z,TOR[:3],cm,LED,1.5*fa*air(D)*min(1.,(6./D)**.35)*TF(),.024,1.25,.35)
     if t<0:
         x,y,b=A.truck(t); on=1. if t>A.BRK else .3
         for q in (-1,1):
@@ -333,9 +336,9 @@ def layers(i):
     for g in set(X['L'])|set(Y['L']):
         if g in X['L'] and g in Y['L']: L[g]=sa(X['L'][g])*(1-K)+sb(Y['L'][g])*K
         else: L[g]=X['L'][g] if g in X['L'] else Y['L'][g]
-    n=cv2.INTER_NEAREST; za,zb=sa(X['z'],n),sb(Y['z'],n); return dict(al=sa(X['al'])*(1-k)+sb(Y['al'])*k,z=np.where(k<.5,za,zb),ix=np.where(k<.5,sa(X['ix'],n),sb(Y['ix'],n)),tor=X['tor']*(1-u)+Y['tor']*u,L=L)
+    n=cv2.INTER_NEAREST; za,zb=sa(X['z'],n),sb(Y['z'],n); return dict(al=sa(X['al'])*(1-k)+sb(Y['al'])*k,z=np.where(k<.5,za,zb),ix=np.where(k<.5,sa(X['ix'],n),sb(Y['ix'],n)),tor=X['tor'] if not Y['tor'].any() else Y['tor'] if not X['tor'].any() else X['tor']*(1-u)+Y['tor']*u,L=L)
 def frame(i):
-    t=tl(i); r=np.random.default_rng(70000+i); D=layers(i); al=D['al']; h,w=al.shape; Z=clean(D['z']) if t>13. else D['z']; ix=D['ix']; TOR[:]=D['tor']; D=D['L']; wt=weights(t); I=0; C_x,C_y,C_w=A.carpos(t)
+    t=tl(i); r=np.random.default_rng(70000+i); D=layers(i); al=D['al']; h,w=al.shape; Z=clean(D['z']) if t>13. else D['z']; ix=D['ix']; TOR[:]=D['tor']; TNOW[0]=t; D=D['L']; wt=weights(t); I=0; C_x,C_y,C_w=A.carpos(t)
     cm=E,B,f=cam(t); d=rays(w,h,w/W,B,f); n=np.linalg.norm(d,axis=-1)
     for g in GN:
         if g in D and np.max(wt[g])>1e-4:

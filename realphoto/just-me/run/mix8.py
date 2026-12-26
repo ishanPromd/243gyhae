@@ -8,11 +8,12 @@ Z=lambda:np.zeros(n); lv=lambda x,d=-20:x*db(d)/(rms(x[np.abs(x)>.02*np.abs(x).m
 # ---- his head: position and direction for every moment ----
 
 import glob
-W_='/dev/shm/b8'; BUS={os.path.basename(f)[:-6]:np.load(f).astype('f4') for f in sorted(glob.glob(W_+'/*.2.npy'))}; BUS6={k:np.load(f'{W_}/{k}.6.npy').astype('f4') for k in BUS}; v=np.load(W_+'/voice.npz'); me,ni=v['me'].astype(float),v['ni'].astype(float)
+CK=float(os.environ.get('CK','-1.5')); W_='/dev/shm/b8'; BUS={os.path.basename(f)[:-6]:np.load(f).astype('f4') for f in sorted(glob.glob(W_+'/*.2.npy'))}; BUS6={k:np.load(f'{W_}/{k}.6.npy').astype('f4') for k in BUS}; v=np.load(W_+'/voice.npz'); me,ni=v['me'].astype(float),v['ni'].astype(float)
 TR=dict(driver=-.5,nina=0,other=-1,me=0,car=-9.5,survey=1.5); duck=env([(-50,0),(P.ASK-.05,0),(P.ASK+.10,-5.5),(P.YES+.62,-5.5),(P.YES+.85,0),(P.SURV-.1,0),(P.SURV+.2,-3.),(P.FIVE-.3,-4.),(P.FIVE-.15,-7),(P.FIVE+.75,-7),(P.AWAY+.3,-1),(P.SAW-.1,-1.5),(P.SAW+4,-2.5),(40,-2.5)])[:,None]          # he strains to hear what comes out of his car
 vd_=np.clip(uniform_filter1d((np.abs(me)+np.abs(ni))>1e-4,int(.25*SR),mode='nearest').astype(float),0,1) if False else np.convolve(((np.abs(me)+np.abs(ni))>2e-3)[::480].astype(float),np.ones(31)/31,'same').repeat(480)[:n]; vd_=np.pad(vd_,(0,n-len(vd_)),'edge'); vk=(1-.22*np.clip(vd_*2,0,1)*(t<0))[:,None]
 for k in ('feet','breath','rain','heart','cloth','dread','hazard','steps','truck'):
     if k in BUS: BUS[k]*=duck*vk; BUS6[k]*=duck*vk
+ck=env([(-50,0),(P.BLOW1-.04,0),(P.BLOW1-.02,CK),(P.BLOW1+.55,CK),(P.BLOW1+1.1,0),(40,0)])[:,None]; BUS['bat']=BUS['bat']*ck; BUS6['bat']=BUS6['bat']*ck          # the windshield breaks: as hard as the jump on the hood
 end=np.interp(t,[-T0,-T0+.02,P.BLACK-.012,P.BLACK+.006,40],[0,1,1,0,0])[:,None]
 for k in BUS:
     if k!='dread': BUS[k]*=end; BUS6[k]*=end

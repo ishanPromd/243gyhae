@@ -57,8 +57,11 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `rend8.py`, `plan8.py` | renders the pictures, one layer per kind of light; which pictures are needed (coarse ones first): `FL=$(python plan8.py) python rend8.py 0 1 1 0 fr8 576 1024 4` |
 | `comp8.py` | from light to picture: wet air, rain, drops on the glass that work as lenses, wipers, live displays, motion blur, subtitles (`still OUT.jpg PICTURE..`, `part FIRST LAST OUT.mp4`) |
 | `gravel.py`, `crx.py`, `crackmap.py` | single stones for the roadside; the web of cracks on the windshield |
+| `ghost.py`, `pick.py` | finds the moments in which a filled-in picture would show a hand or a wiper double, so that they are rendered instead |
+| `pieces.py` | puts the film together in pieces while the pictures are still being rendered |
 | `first8.py` | the join with the first half, while the light of the truck leaves the car |
 | `film8.sh` | puts both halves and the sound together (stereo and 5.1) |
+| `qa8.py`, `cover8.py` | checks the finished film for missing or repeated pictures; makes the cover |
 | `old8.py`, `snd8.py`, `mix8.py`, `join8.py`, `lev8.py` | 3D sound for headphones and for six speakers: every sound hangs on a real point of the scene and is heard from where his eyes are |
 
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.

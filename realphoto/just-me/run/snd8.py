@@ -142,6 +142,9 @@ GL=(.02,1.02,1.22); H1=P.BLOW1
 obj('bat',put(H1-.19,sec('whoosh',0,.45,.01,.08,-22)),lambda x:(-.25,1.45,1.7),muf=.6); obj('bat',put(H1-.02,nm(sec('windshield',4.42,6.4,.002,.5))*db(2.)),GL,.95,.6,True,wet=.5,lfe=.9); obj('bat',put(H1-.02,body(nm(sec('bonnet',.31,1.2,.002,.3)),1.2)*db(-3.5)),(.1,1.2,1.1),1.2,.6,True,lfe=.6); obj('bat',put(H1+.45,filt(nm(sec('windshield',2.55,3.15,.05,.2)),3500,'high',1)*db(-15)),(.1,.95,1.15),1.,.75,True)          # the glass goes on cracking
 obj('bat',put(P.HIT-.19,sec('whoosh',0,.45,.01,.08,-24)),lambda x:(-.25,1.45,1.7)); obj('bat',put(P.HIT-.02,nm(sec('windshield',.33,2.0,.002,.5))*db(1.5)),GL,.95,.6,True,wet=.5,lfe=.8); obj('bat',put(P.HIT-.02,body(nm(sec('bonnet',.31,1.2,.002,.3)),1.2)*db(-3)),(.1,1.7,.98),1.2,.6,lfe=.6,muf=.8)
 obj('bat',put(P.HIT+.62,filt(nm(sec('windshield',2.55,4.2,.1,.5)),3500,'high',1)*db(-13)),(.1,.95,1.15),1.,.75,True)
+# the glass itself: a car window breaking, recorded inside a car, and the small cracks that run on through the windshield
+for a_,g1,g2 in ((H1,12.,6.),(P.HIT,8.,2.)):
+    obj('glass',put(a_-.02,filt(nm(sec('carwin',15.51,17.0,.002,.7)),180,'high',1)*np.exp(-np.maximum(0,np.arange(int(1.49*SR))/SR-.12)*1.6)*db(g1)),GL,.95,.6,True,wet=.35); x=nm(sec('debris',1.0,3.0,.02,1.2))*np.exp(-np.arange(2*SR)/SR*1.5); obj('glass',put(a_+.05,x*db(g2)),(.10,.98,1.18),1.,.6,True,wet=.3)
 obj('bat',put(P.BANG-.17,sec('whoosh',0,.45,.01,.08,-23)),(1.1,1.5,1.5),3.,.5); obj('bat',put(P.BANG-.02,body(nm(sec('bonnet',.32,1.27,.002,.3)),1.)*db(1)),(.75,1.25,1.05),4.,.5,wet=.6,lfe=.5); obj('bat',put(P.BANG-.01,nm(sec('windshield',2.16,3.2,.002,.4))*db(-12)),(.75,1.25,1.05),3.2,.5,wet=.6)
 # ---------- the one behind him: a breath, leather, a belt that opens ----------
 tick('the one behind him: a breat')
