@@ -1,4 +1,4 @@
-# "Just Me" – horror short, one unbroken shot, 2:59, 1080 x 1920
+# "Just Me" – horror short, one unbroken shot, 2:14, 1080 x 1920
 
 You sit in a parked car at night in the rain, on the phone with a roadside help line. Told almost entirely by sound, with 3D audio for headphones. Everything seen is computer generated; no real person is shown.
 
@@ -56,7 +56,9 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `people8.py` | Daniel's body, the truck driver with the nailed post, the dark one |
 | `rend8.py`, `plan8.py` | renders the pictures, one layer per kind of light; which pictures are needed (coarse ones first): `FL=$(python plan8.py) python rend8.py 0 1 1 0 fr8 576 1024 4` |
 | `comp8.py` | from light to picture: wet air, rain, drops on the glass that work as lenses, wipers, live displays, motion blur, subtitles (`still OUT.jpg PICTURE..`, `part FIRST LAST OUT.mp4`) |
+| `gravel.py`, `crx.py`, `crackmap.py` | single stones for the roadside; the web of cracks on the windshield |
 | `first8.py` | the join with the first half, while the light of the truck leaves the car |
+| `film8.sh` | puts both halves and the sound together (stereo and 5.1) |
 | `old8.py`, `snd8.py`, `mix8.py`, `join8.py`, `lev8.py` | 3D sound for headphones and for six speakers: every sound hangs on a real point of the scene and is heard from where his eyes are |
 
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.

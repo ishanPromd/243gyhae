@@ -58,9 +58,17 @@ class Job:
             n=next(n for n in bpy.data.materials[m].node_tree.nodes if n.type=='TEX_IMAGE'); i=img('tex/'+p); n.image=i if n.image!=i else n.image
         g=A.gaze(t); cam(A.eye(t),g[0],g[1],g[2],g[3]); g2=A.gaze(t+1/60); g1=A.gaze(t-1/60); tu=max(abs(g2[0]-g1[0]),abs(g2[1]-g1[1]))*30; lo=spp is None and tu>150 and t>.1; s.s.render.resolution_x,s.s.render.resolution_y=(432,768) if lo else s.wh; s.s.cycles.samples=spp or (max(3,int(s.spp*.6)) if tu>170 else s.spp if t>A.OUT+.5 else int(s.spp*1.25)); s.s.render.filepath=s.f; bpy.ops.render.render(write_still=True); c=dn.load(s.f); L,al=dn.layers(s.f,on); return L,al,c
     def grav(s,t):
-        """the shoulder of the road close under his eyes: finer stones"""
-        n=next(n for m in bpy.data.materials if m.name=='ground' for n in m.node_tree.nodes if n.type=='NORMAL_MAP'); m=n.inputs[0].links[0].from_node; k=1.2 if t<12.8 else 1.2-.85*ease(t,12.8,.6)
-        if abs(m.inputs[2].default_value-k)>1e-4: m.inputs[2].default_value=k
+        """the shoulder of the road comes close under his eyes at the end: from the moment he turns away from the headlights it is made of single stones"""
+        near=t>=13.7
+        if getattr(s,'near',None)==near: return
+        s.near=near; N_=next(m for m in bpy.data.materials if m.name=='ground').node_tree.nodes
+        if not hasattr(s,'gn'): s.gn=[(n,n.image,tuple(n.inputs[0].links[0].from_node.inputs['Scale'].default_value)) for n in N_ if n.type=='TEX_IMAGE' and 'gravel_road' in n.image.filepath+n.image.name]; print('gravel',len(s.gn))
+        for n,i,sc in s.gn:
+            nor='nor' in i.filepath+i.name
+            if near:
+                j=bpy.data.images.load(os.path.join(HERE,'tex/stones_%s.jpg'%('nor_gl' if nor else 'diff')),check_existing=True); j.colorspace_settings.name='Non-Color' if nor else 'sRGB'
+            n.image=j if near else i; n.inputs[0].links[0].from_node.inputs['Scale'].default_value=(1/.95,)*3 if near else sc
+        n=next(n for n in N_ if n.type=='NORMAL_MAP'); n.inputs[0].links[0].from_node.inputs[2].default_value=.62 if near else 1.2
     def save(s,t,p):
         t0=time.time(); L,al,c=s.frame(t); z=c['Depth'] if 'Depth' in c else c['Depth.V' if 'Depth.V' in c else next(k for k in c if k.startswith('Depth') or k.startswith('Z'))]; ix=c[next(k for k in c if 'ndex' in k)]
         tor=np.r_[s.P.m.lenspos,s.P.m.aim] if (t<0 or t>=20) else np.zeros(6)
