@@ -458,8 +458,8 @@ POV_HIDDEN = ("jacket", "trim", "hood", "hood_trim", "head", "eyes", "eyes2", "t
 
 
 def pov_sleeves(h, col):
-    """What she sees of her own coat: same cloth cache, but only the outside of the fabric is visible to the
-    lens, and the collar right under the camera is left out."""
+    """The coat while we are inside her: same cloth cache, but the lens sees only the outside of the torso, and
+    the collar right under the camera is left out. The full coat takes over when consciousness leaves."""
     j = h.parts["jacket"]
     o = j.copy()
     o.data = j.data.copy()
@@ -469,13 +469,11 @@ def pov_sleeves(h, col):
     j.data.attributes["rest"].data.foreach_get("vector", rest)
     R = rest.reshape(-1, 3)
     nz = h.J["joint-neck"][2]
-    keep = ~((np.abs(R[:, 0]) < 0.235) & (R[:, 2] > nz - 0.17))
+    keep = ~((np.abs(R[:, 0]) < 0.12) & (R[:, 2] > nz - 0.035))
     vg = o.vertex_groups.new(name="pov_mask")
     vg.add([int(i) for i in np.where(keep)[0]], 1.0, "REPLACE")
     if o.modifiers.get("thick"):
         o.modifiers.remove(o.modifiers["thick"])
-    d = o.modifiers.new("outer_face", "DISPLACE")          # sit just on top of the coat that throws the shadows
-    d.strength, d.mid_level = 0.0060, 0.0
     m = o.modifiers.new("mask", "MASK")
     m.vertex_group = "pov_mask"
     for i, mat in enumerate(o.data.materials):
@@ -485,13 +483,25 @@ def pov_sleeves(h, col):
         out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
         src = out.inputs["Surface"].links[0].from_socket
         g, tr, mx = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeMixShader")
-        nt.links.new(g.outputs["Backfacing"], mx.inputs[0])
+        lp, both = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMath")
+        both.operation = "MULTIPLY"
+        nt.links.new(g.outputs["Backfacing"], both.inputs[0])
+        nt.links.new(lp.outputs["Is Camera Ray"], both.inputs[1])
+        # torso only: in the sleeves the wet cloth lies flat on itself and must stay solid
+        at, sx, ab, lt, tor = (nt.nodes.new(k) for k in ("ShaderNodeAttribute", "ShaderNodeSeparateXYZ", "ShaderNodeMath", "ShaderNodeMath", "ShaderNodeMath"))
+        at.attribute_name = "rest"
+        ab.operation, lt.operation, tor.operation = "ABSOLUTE", "LESS_THAN", "MULTIPLY"
+        lt.inputs[1].default_value = 0.215
+        nt.links.new(at.outputs["Vector"], sx.inputs[0])
+        nt.links.new(sx.outputs["X"], ab.inputs[0])
+        nt.links.new(ab.outputs[0], lt.inputs[0])
+        nt.links.new(both.outputs[0], tor.inputs[0])
+        nt.links.new(lt.outputs[0], tor.inputs[1])
+        nt.links.new(tor.outputs[0], mx.inputs[0])
         nt.links.new(src, mx.inputs[1])
         nt.links.new(tr.outputs[0], mx.inputs[2])
         nt.links.new(mx.outputs[0], out.inputs["Surface"])
         o.data.materials[i] = c
-    for a in ("visible_diffuse", "visible_glossy", "visible_transmission", "visible_volume_scatter", "visible_shadow"):
-        setattr(o, a, False)
     h.parts["sleeves"] = o
     return o
 

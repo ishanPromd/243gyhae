@@ -254,6 +254,8 @@ def animate_rider(h, m, cam):
     for k in CH.POV_HIDDEN:
         geo.key_step(h.parts[k], "visible_camera", rng)
     geo.key_step(h.parts["sleeves"], "hide_render", rng)
+    for k in ("jacket", "trim"):                             # never two coats at once: one would shade the other black
+        geo.key_step(h.parts[k], "hide_render", rng, 0.0, 1.0)
     return rng
 
 

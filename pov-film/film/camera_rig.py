@@ -100,7 +100,7 @@ def animate(cam, t, bike):
     lean_in = (pulse(t, T["mirror_in"], T["mirror_hold"], T["mirror_out"] - .35, T["mirror_out"] + .15)
                + pulse(t, T["mirror2_in"], T["mirror2_hold"], T["mirror2_out"] - .25, T["mirror2_out"] + .10)
                + pulse(t, T["mirror3_in"], T["mirror3_hold"], T["mirror3_out"] - .12, T["mirror3_out"] + .20))
-    down = pulse(t, T["jam"] + 0.05, T["jam"] + 0.45, T["head_turn"] - 0.05, T["head_turn"] + 0.35)      # over the bars, looking at the wheel
+    down = pulse(t, T["jam"] + 0.05, T["jam"] + 0.45, T["head_turn"] + 0.10, T["head_turn"] + 0.66)      # over the bars, looking at the wheel; her eyes snap up before her body does
     # after the return: the train fills her eyes, she wrenches at the bars, then she is torn away
     yaw2 = track(t, [(T["back"], 68), (22.35, 66), (22.60, 58), (22.95, 64), (23.30, 56), (23.95, 8), (24.5, -4), (26.4, -7), (27.10, -30), (27.65, -22), (28.45, 0),
                      (T["look_left"], 0), (T["look_left"] + 1.25, -103), (C.DURATION, -101)])
