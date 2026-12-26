@@ -1,0 +1,345 @@
+"""from light to picture: fog lit by the lamps, rain, drops on the windscreen, the blur of his movements, colours, subtitles.
+python comp7.py still OUT FRAMES.. | part FIRST LAST OUT.mp4 ; FR=folder with the rendered light"""
+import sys,os,math,time,subprocess,numpy as np,cv2,json; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE]; import act8 as A; from act8 import ease,ss,FPS
+from PIL import Image,ImageDraw,ImageFont
+cv2.setNumThreads(int(os.environ.get('CT','2'))); W,H=1080,1920; rad=math.radians; FR=os.path.join(HERE,os.environ.get('FR','fr8')); COL=lambda *c:np.array(c,'f4'); SHUT=.27/FPS
+AMB=COL(1.,.36,.085); LED=COL(1.,.96,.90); RED=COL(1.,.035,.015); NIGHT=COL(.0165,.0195,.0300)
+def cam(t): g=A.gaze(t); return A.eye(t),rotm(*g[:3]),g[3]
+def rotm(ya,pi_,ro):
+    """columns: right, up, ahead of the picture, in the world"""
+    y,p,r=rad(ya),rad(pi_),rad(ro); f=np.array([math.sin(y)*math.cos(p),math.cos(y)*math.cos(p),math.sin(p)]); a=np.array([math.cos(y),-math.sin(y),0.]); u=np.cross(a,f); c,s=math.cos(r),math.sin(r); return np.stack([a*c-u*s,a*s+u*c,f],1)
+def grid(w,h,k): x=(np.arange(w,dtype='f4')+.5)/k-W/2; y=(np.arange(h,dtype='f4')+.5)/k-H/2; return np.meshgrid(x,y)
+def rays(w,h,k,B,f): X,Y=grid(w,h,k); d=np.stack([X/f,-Y/f,np.ones_like(X)],-1); return d@B.T.astype('f4')                       # length along the view axis is 1
+def proj(P,E,B,f): q=(P-E)@B; z=q[...,2]; zz=np.where(z>.02,z,.02); return f*q[...,0]/zz+W/2,H/2-f*q[...,1]/zz,z
+# ---- the lamps as points in the fog ----
+TOR=np.zeros(6,'f4')                                                                    # where the flashlight is and where it points (from the rendered frame)
+def incar(t):
+    """a point of his car -> the road"""
+    x,y,w=A.carpos(t); w=rad(w); c,s_=math.cos(w),math.sin(w); return (lambda p:(x+c*p[0]+s_*p[1],y-s_*p[0]+c*p[1],p[2])),(lambda d:(c*d[0]+s_*d[1],-s_*d[0]+c*d[1],d[2]))
+def lampset(t):
+    hz=A.hazard(t); hd=A.headl(t); L=[]; C_,R_=incar(t)
+    if A.cary(t)<118:
+        if hz>.002:
+            for q in (-1,1): L+=[(C_((q*.86,2.12,.76)),AMB*.24*hz,None),(C_((q*.80,-2.34,.78)),AMB*.24*hz,None)]
+            a=rad(A.dooropen(t)); L+=[(C_((1.03,.60,1.045)),AMB*.12*hz,None),(C_((-.80-.23*math.cos(a)-.20*math.sin(a),.80+.23*math.sin(a)-.20*math.cos(a),1.045)),AMB*.12*hz,None)]
+        for q in (-1,1): L.append((C_((q*.76,-2.36,.84)),RED*.10,None))
+        if hd>.002:
+            for q in (-1,1): L.append((C_((q*.68,2.48,.72)),LED*3.6*hd,R_(((q*.55-.12-q*.68)/19.5,1.,-.034))))
+    tx,ty,br=A.truck(t) if t<0 else (-.60,62.,.0)
+    for q in (-1,1): L.append(((tx+q*.95,ty-.1,1.02),RED*(.7+1.1*br*(t<0)),None))
+    if t<0 or t>=20:
+        if TOR[2]>-5: L.append((tuple(TOR[:3]),LED*.42,tuple(TOR[3:])))
+    elif t<A.OUT+.6: L.append(((.55,1.30,1.32),LED*.16,(-.55,-.85,-.12)))
+    elif A.UP<t<A.LOOK1-.5: L.append(((-.42,1.75,1.55),LED*.20,None))
+    elif t>A.LOOK1-.5: k=ease(t,A.LIGHTS-.1,.8); L.append(((.95+.9*k,1.22+.5*k,1.38),LED*.18,(-.75,-.90,-.18)))
+    return L
+def glow(t,E,d,zmax):
+    """light scattered by the wet air between the eye and what it sees; the closed formula for a point lamp, steps for a beam"""
+    n=np.linalg.norm(d,axis=-1); u=d/n[...,None]; Lm=np.minimum(zmax*n,140.); S=np.zeros(d.shape,'f4')
+    for p,c,ax in lampset(t):
+        q=np.array(p,'f4')-E.astype('f4'); b=u@q; h2=np.maximum((q@q)-b*b,1e-4); h=np.sqrt(h2+.0009); th0=np.arctan2(-b,h); th1=np.arctan2(Lm-b,h); ph=1.
+        if ax is None: S+=((th1-th0)/h)[...,None]*c*.0105
+        else:
+            ax=np.array(ax,'f4'); ax/=np.linalg.norm(ax); I=np.zeros(h.shape,'f4'); m=18
+            for k in range(m): th=th0+(th1-th0)*((k+.5)/m); s=b+h*np.tan(th); P=u*s[...,None]-q; r=np.linalg.norm(P,axis=-1)+1e-4; cs=(P@ax)/r; I+=np.exp(-((1-np.clip(cs,-1,1))/.055))+.10*np.exp(-((1-np.clip(cs,-1,1))/.28))
+            S+=(I/m*(th1-th0)/h)[...,None]*c*.0105
+    return S
+SG=.0135                                                                                # how thick the wet air is (per metre)
+def lit(P,t,E):
+    """how much light a drop of rain at P gets"""
+    g=np.full(P.shape,.0010,'f4')*COL(.7,.85,1.15)
+    for p,c,ax in lampset(t):
+        v=P-np.array(p,'f4'); r2=(v*v).sum(-1); f=1.
+        if ax is not None: a=np.array(ax,'f4'); a/=np.linalg.norm(a); cs=(v@a)/np.sqrt(r2); f=np.exp(-((1-np.clip(cs,-1,1))/.055))+.08*np.exp(-((1-np.clip(cs,-1,1))/.28))
+        g+=(.11*f/np.maximum(r2,.35 if t>0 else 1.5))[...,None]*c*(1. if t>0 or ax is not None else .6)
+    return g
+BX=COL(17.,17.,7.); _r=np.random.default_rng(77); ND=15000; D0=_r.random((ND,3)).astype('f4')*BX; DV=np.stack([_r.normal(.9,.25,ND),_r.normal(-.6,.25,ND),-_r.normal(8.2,.7,ND)],1).astype('f4'); DS=_r.uniform(.5,1.4,ND).astype('f4')
+def rain(t,cm,Z):
+    """thousands of falling drops, each a short streak in the light of the lamps; hidden behind whatever stands in front of it"""
+    E,B,f=cm; ctr=E.astype('f4')+B[:,2].astype('f4')*6.; P=(D0+DV*t-ctr+BX/2)%BX+ctr-BX/2; P[:,2]=(D0[:,2]+DV[:,2]*t)%BX[2]; cx,y,_=A.carpos(t); ins=(np.abs(P[:,0]-cx)<.93)&(P[:,1]-y<2.4)&(P[:,1]-y>-2.4)&(P[:,2]<np.where((P[:,1]-y<1.0)&(P[:,1]-y>-1.9),1.45,1.02)); P=P[~ins]; v=DV[~ins]; ds=DS[~ins]
+    a,b=cam(t-SHUT/2),cam(t+SHUT/2); xa,ya,za=proj(P-v*SHUT/2,*a); xb,yb,zb=proj(P+v*SHUT/2,*b); ok=(za>.35)&(zb>.35)&(np.maximum(xa,xb)>-40)&(np.minimum(xa,xb)<W+40)&(np.maximum(ya,yb)>-40)&(np.minimum(ya,yb)<H+40); P,ds,xa,ya,za,xb,yb=[q[ok] for q in (P,ds,xa,ya,za,xb,yb)]
+    h,w=Z.shape; xm=np.clip(((xa+xb)/2*w/W).astype(int),0,w-1); ym=np.clip(((ya+yb)/2*h/H).astype(int),0,h-1); vis=Z[ym,xm]>za*.98; P,ds,xa,ya,za,xb,yb=[q[vis] for q in (P,ds,xa,ya,za,xb,yb)]
+    g=lit(P,t,E); L=np.hypot(xb-xa,yb-ya); wd=np.clip(.0022*f*ds/za,.0,3.2); br=g*(ds*wd/np.maximum(1.,wd)*np.minimum(1.,60/np.maximum(L,12.))*np.exp(-SG*za))[:,None]*5.2; k=np.argsort(-br.sum(1))[:2600]; S=np.zeros((H,W,3),'f4'); S4=np.zeros((H,W,3),'f4')
+    for j in k: cv2.line(S,(int(xa[j]*8),int(ya[j]*8)),(int(xb[j]*8),int(yb[j]*8)),tuple(float(x) for x in br[j]),1 if wd[j]<1.9 else 2,cv2.LINE_AA,3)
+    # drops that burst on the road
+    r=np.random.default_rng(int((t+200)*FPS)*7+5); m=900; q=np.stack([E[0]+r.uniform(-9,9,m),E[1]+r.uniform(-9,9,m)*1.3+B[1,2]*6,np.full(m,.03)],1).astype('f4'); q=q[(np.abs(q[:,0]-cx)>1.0)|(np.abs(q[:,1]-y)>2.5)]; x,yy,z=proj(q,*cm); ok=(z>.8)&(x>0)&(x<W-1)&(yy>0)&(yy<H-1); q,x,yy,z=q[ok],x[ok],yy[ok],z[ok]; vis=Z[(yy*h/H).astype(int),(x*w/W).astype(int)]>z*.93; q,x,yy,z=q[vis],x[vis],yy[vis],z[vis]; g=lit(q,t,E)
+    for j in range(len(q)): s=.022*f/z[j]*r.uniform(.5,1.2); c=tuple(float(v) for v in g[j]*min(1.,s/2.5)*1.1); cv2.ellipse(S,(int(x[j]*8),int(yy[j]*8)),(int(8*(s+.6)),int(8*(s*.38+.4))),0,0,360,c,1,cv2.LINE_AA,3); cv2.line(S,(int(x[j]*8),int(yy[j]*8)),(int(x[j]*8),int((yy[j]-s*1.1)*8)),c,1,cv2.LINE_AA,3)
+    return cv2.GaussianBlur(S,(0,0),.75)
+# ---- wet windscreen: drops land, grow, run; the blades take them away. One pixel is a millimetre of the glass ----
+WS0,WS1=np.array([1.165,1.010]),np.array([.335,1.380]); GW,GH=1500,980; GL_=float(np.hypot(*(WS1-WS0))); PV={-1:((-.62,.040),.665,(2.,97.)),1:((-.07,-.035),.600,(-10.,88.))}
+class Wet:
+    def __init__(s):
+        s.r=np.random.default_rng(12); s.h=np.zeros((GH,GW),'f4'); s.f=np.full((GH//4,GW//4),.10,'f4'); s.run=[]; s.i=A.F0; s.yy,s.xx=np.mgrid[0:GH,0:GW].astype('f4'); X=(s.xx+.5)/GW*1.5-.75; V_=(1-(s.yy+.5)/GH)*GL_; s.R={g:np.hypot(X-p[0],V_-p[1]) for g,(p,_,_) in PV.items()}; s.An={g:np.degrees(np.arctan2(V_-p[1],X-p[0])) for g,(p,_,_) in PV.items()}
+        for _ in range(300): s.rain(1.)
+        for k in range(14): s.splash(.9)
+        for _ in range(420): s.stamp(GW*s.r.beta(1.,1.2),s.r.uniform(0,GH),s.r.uniform(7,15),s.r.uniform(1.,1.6),s.r.uniform(0,6))          # what the truck threw at the glass
+    def stamp(s,x,y,r,el,ph=0.):
+        a,b=int(r*1.35)+2,int(r*el*1.3)+2; x0,x1,y0,y1=max(0,int(x)-a),min(GW,int(x)+a+1),max(0,int(y)-b),min(GH,int(y)+b+1)
+        if x1<=x0 or y1<=y0: return
+        u=(s.xx[y0:y1,x0:x1]-x)/r; v=(s.yy[y0:y1,x0:x1]-y)/(r*el); q=u*u+v*v; w=np.arctan2(v,u); q=q*(1+.17*np.sin(3*w+ph)+.08*np.sin(5*w+2*ph)); s.h[y0:y1,x0:x1]=np.maximum(s.h[y0:y1,x0:x1],r*np.sqrt(np.clip(1-q,0,1)))
+    def some(s,n,a,b):
+        r=s.r
+        for _ in range(n): s.stamp(r.uniform(0,GW),r.uniform(0,GH),r.uniform(a,b),r.uniform(1.,1.3),r.uniform(0,6))
+    def rain(s,k):
+        r=s.r; s.some(r.poisson(4.4*k),1.4,3.2); s.some(r.poisson(1.25*k),3.2,6.4); s.some(r.poisson(.20*k),6.4,10.5)
+        if r.random()<.055 and len(s.run)<11: s.run.append([r.uniform(10,GW-10),r.uniform(0,GH*.5),r.uniform(3.5,6.5),40.,r.uniform(0,6),0.])
+    def splash(s,k):
+        r=s.r
+        for _ in range(int(170*k)): s.stamp(GW*r.beta(1.,1.4),r.uniform(0,GH),r.choice([r.uniform(2,5),r.uniform(5,10),r.uniform(10,16)],p=[.70,.24,.06]),r.uniform(1.,1.9),r.uniform(0,6))
+        if len(s.run)<18: s.run.append([GW*r.beta(1.,1.3),r.uniform(0,GH*.5),r.uniform(5.,8.),160.,r.uniform(0,6),.3])
+    def step(s):
+        t=(s.i-A.X0F)/FPS; s.i+=1; r=s.r; s.rain(1.); s.f+=(.42-s.f)*(1/FPS)/34.
+        for q in s.run:
+            q[5]-=1/FPS
+            if q[5]<=0: q[3]=r.choice([10.,70.,160.,280.],p=[.38,.30,.24,.08]); q[5]=r.uniform(.12,.7)
+            n=max(1,int(q[3]/FPS/2.2))
+            for _ in range(n):
+                q[1]+=q[3]/FPS/n; q[0]+=.5*np.sin(q[1]*.024+q[4])+r.normal()*.2; x,y,R=q[0],q[1],q[2]
+                if y<GH+30: cv2.ellipse(s.h,(int(x),int(y-R)),(int(R*.9),int(R*1.2)),0,0,360,0.,-1)
+                if r.random()<.11: s.stamp(x+r.normal()*1.2,y-R*2.3,r.uniform(1.2,3.0),r.uniform(1.,1.8),r.uniform(0,6))
+        s.run=[q for q in s.run if q[1]<GH+30]; a,b=A.wphase(t-1/FPS),A.wphase(t)
+        if a!=b:
+            m=np.zeros((GH,GW),bool)
+            for g,(p,R,(a0,a1)) in PV.items(): u,v=a0+(a1-a0)*a,a0+(a1-a0)*b; m|=(s.R[g]<R)&(s.R[g]>.08)&(s.An[g]>min(u,v)-.9)&(s.An[g]<max(u,v)+.9)
+            s.h[m]=0; s.f=np.where(cv2.resize(m.astype('u1'),(GW//4,GH//4),interpolation=cv2.INTER_AREA)>0,np.minimum(s.f,.03),s.f).astype('f4'); s.run=[q for q in s.run if not (0<=int(q[1])<GH and 0<=int(q[0])<GW and m[int(q[1]),int(q[0])])]
+            for g,(p,Rm,(a0,a1)) in PV.items():
+                at=lambda R,an:((p[0]+R*math.cos(an)+.75)/1.5*GW,(1-(p[1]+R*math.sin(an))/GL_)*GH)
+                if b<a:
+                    for _ in range(12): s.stamp(*at(r.uniform(.12,Rm),rad(a0+(a1-a0)*b-1.5)),r.uniform(1.,2.),1.)
+                if b>.97 and b>a:
+                    for _ in range(40): s.stamp(*at(r.uniform(.12,Rm),rad(a1+1.+r.uniform(0,1.))),r.uniform(2.,5.),r.uniform(1.,1.7),r.uniform(0,6))
+    def maps(s,i):
+        while i>=0 and s.i<=i: s.step()
+        h=s.h
+        if s.run:
+            h0=s.h; s.h=s.h.copy()
+            for x,y,R,*_ in s.run: s.stamp(x,y,R,1.4,.3)
+            h,s.h=s.h,h0
+        H_=cv2.GaussianBlur(h*.55,(0,0),.9); return cv2.Sobel(H_,cv2.CV_32F,1,0,scale=.125),cv2.Sobel(H_,cv2.CV_32F,0,1,scale=.125),np.clip(H_/3.1,0,1)**.8,s.f
+SW0,SH0=950,406; _V=None
+class Side(Wet):
+    """the driver's window: nobody wipes it"""
+    def __init__(s):
+        s.r=np.random.default_rng(31); s.h=np.zeros((SH0,SW0),'f4'); s.run=[]; s.i=A.F0; s.yy,s.xx=np.mgrid[0:SH0,0:SW0].astype('f4'); s.f=np.zeros((SH0//4,SW0//4),'f4')
+        for _ in range(430): s.drops(1.)
+    def drops(s,k):
+        r=s.r
+        for n,a,b,e in ((2.0,1.4,3.2,1.3),(.9,3.2,6.,1.5),(.16,6.,9.,1.7)):
+            for _ in range(r.poisson(n*k)): s.stamp(r.uniform(0,SW0),r.uniform(0,SH0),r.uniform(a,b),r.uniform(1.,e),r.uniform(0,6))
+        if r.random()<.03*k and len(s.run)<7: s.run.append([r.uniform(10,SW0-10),r.uniform(0,SH0*.4),r.uniform(3.5,6.),40.,r.uniform(0,6),0.])
+    def stamp(s,x,y,r,el,ph=0.):
+        global GW,GH
+        g=GW,GH; GW,GH=SW0,SH0; Wet.stamp(s,x,y,r,el,ph); GW,GH=g
+    def step(s):
+        s.i+=1; r=s.r; s.drops(.35)
+        for q in s.run:
+            q[5]-=1/FPS
+            if q[5]<=0: q[3]=r.choice([8.,60.,140.],p=[.5,.32,.18]); q[5]=r.uniform(.12,.8)
+            n=max(1,int(q[3]/FPS/2.2))
+            for _ in range(n):
+                q[1]+=q[3]/FPS/n; q[0]+=.4*np.sin(q[1]*.03+q[4]); x,y,R=q[0],q[1],q[2]; cv2.ellipse(s.h,(int(x),int(y-R)),(int(R*.9),int(R*1.2)),0,0,360,0.,-1)
+                if r.random()<.12: s.stamp(x+r.normal(),y-R*2.3,r.uniform(1.2,2.8),1.3,r.uniform(0,6))
+        s.run=[q for q in s.run if q[1]<SH0+20]
+def refract(I,t,f,m,mx,my,maps,dist):
+    gx,gy,al,fo_=maps; s_=lambda q:cv2.remap(q,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); a=s_(al)*m; gx,gy=s_(gx)*m,s_(gy)*m; x,y=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4')); q=f*dist
+    J=cv2.remap(np.minimum(I.astype('f4'),6.),(x-70*np.tanh(gx*q/70)).astype('f4'),(y-70*np.tanh(gy*q/70)).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); sh=np.clip(1-.20*np.hypot(gx,gy)*a,.72,1); rim=np.clip(-gy,0,1)*a; sky=cv2.GaussianBlur(cv2.resize(np.minimum(I,2.).astype('f4'),(W//12,H//12),interpolation=cv2.INTER_AREA),(0,0),3); sky=cv2.resize(sky,(W,H)); w_=1-ease(t,A.RUSH,1.2) if t<0 else 0.; k=np.tanh(gy*GK); J=J*(1+w_*.55*k)[...,None]+sky*(w_*.35*np.clip(k,0,1))[...,None]; return I*(1-a[...,None])+a[...,None]*(J*sh[...,None]+sky*.22*rim[...,None]+.0012)
+def sidewindow(I,t,E,B,f,Z):
+    """the drops on the glass beside him"""
+    global _V
+    if t>A.DOOR: return I
+    if _V is None: _V=Side()
+    d=rays(W,H,1.,B,f); den=d[...,0]-.00643*d[...,1]-.48526*d[...,2]; k=(.00643*E[1]+.48526*E[2]-1.28596-E[0])/np.where(np.abs(den)<1e-6,-1e-6,den); y=E[1]+d[...,1]*k; z=E[2]+d[...,2]*k; top=np.interp(z,[1.0,1.15,1.20,1.26,1.32,1.38],[.72,.71,.60,.51,.38,.16]); zf=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST); m=(k>0)&(k<3)&(z>1.012)&(z<1.385)&(y>-.19)&(y<top)&(zf>k*1.06); m=cv2.GaussianBlur(m.astype('f4'),(0,0),1.)
+    if m.max()<.01: return I
+    i=int(round(t*FPS))+A.X0F
+    while _V.i<=i: _V.step()
+    return refract(I,t,f,m,((y+.2)/.95*SW0).astype('f4'),((1.385-z)/.373*SH0).astype('f4'),Wet.maps(_V,-1),.11)
+_W=None
+def windscreen(I,t,E,B,f,Z):
+    """what stands behind the glass is seen through the drops on it"""
+    global _W
+    if t>A.OUT+.05: return I
+    if _W is None: _W=Wet()
+    d=rays(W,H,1.,B,f); s=(WS1-WS0); L=np.hypot(*s); s=s/L; n=np.array([-s[1],s[0]]) ; k=((WS0-E[1:])@n)/(d[...,1]*n[0]+d[...,2]*n[1]+1e-9); X=E[0]+d[...,0]*k; Yy=E[1]+d[...,1]*k; Zz=E[2]+d[...,2]*k; v=((Yy-WS0[0])*s[0]+(Zz-WS0[1])*s[1])/L; hw=.70-.13*v; zf=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST); m=(k>0)&(np.abs(X)<hw)&(v>.0)&(v<1.)&(zf>k*1.06); m=cv2.GaussianBlur(m.astype('f4'),(0,0),1.)
+    if m.max()<.01: return I
+    gx,gy,al,fo_=_W.maps(int(round(t*FPS))+A.X0F); mx=((X+.75)/1.5*GW).astype('f4'); my=((1-v)*GH).astype('f4'); s_=lambda q:cv2.remap(q,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); a=s_(al)*m; gx,gy=s_(gx)*m,s_(gy)*m; x,y=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4')); q=f*.13
+    if t<0:                                                                               # a thin mist on the inside of the glass; the drops are little lenses that catch the lamps
+        fg=cv2.remap(fo_,mx/4,my/4,cv2.INTER_LINEAR)*m; sm=cv2.resize(cv2.GaussianBlur(cv2.resize(I.astype('f4'),(W//6,H//6),interpolation=cv2.INTER_AREA),(0,0),4),(W,H)); I=I*(1-.42*fg[...,None])+sm*(.50*fg[...,None])
+    J=cv2.remap(np.minimum(I.astype('f4'),6.),(x-70*np.tanh(gx*q/70)).astype('f4'),(y-70*np.tanh(gy*q/70)).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); sh=np.clip(1-.20*np.hypot(gx,gy)*a,.72,1); rim=np.clip(-gy,0,1)*a; sky=cv2.GaussianBlur(cv2.resize(np.minimum(I,2.).astype('f4'),(W//12,H//12),interpolation=cv2.INTER_AREA),(0,0),3); sky=cv2.resize(sky,(W,H)); w_=1-ease(t,A.RUSH,1.2) if t<0 else 0.
+    if w_>.01:                                                                            # every drop is a small lens: the world stands on its head in it, and each lamp makes one bright point
+        J=J*(1+w_*.55*np.tanh(gy*GK))[...,None]+sky*(w_*.30*np.clip(np.tanh(gy*GK),0,1))[...,None]; S_=0
+        for p,c_ in glints(t,E,B,f): S_=S_+np.exp(-(((x+LK*gx-p[0])/LS)**2+((y+LK*gy-p[1])/LS)**2))[...,None]*c_
+        J=J+w_*S_*np.clip(a*1.6-.25,0,1)[...,None]
+    return I*(1-a[...,None])+a[...,None]*(J*sh[...,None]+sky*.22*rim[...,None]+.0012)
+GK,LK,LS=1.6,900.,95.
+def glints(t,E,B,f):
+    """the lamps that shine at the glass from outside: where they stand in the picture and how bright they are"""
+    o=[]; tx,ty,b=A.truck(t); P=[((tx,ty-.1,1.0),RED*(.05+.09*b))]
+    if TOR[2]>-5: P.append((tuple(TOR[:3]),LED*.20*float(np.clip(1.4-.02*np.linalg.norm(TOR[:3]-E),.35,1.))))
+    for p,c_ in P:
+        u,v,z=[float(np.ravel(q)[0]) for q in proj(np.array([p],float),E,B,f)]
+        if z>.4 and abs(u)<3000 and abs(v)<3000: o.append(((u,v),c_))
+    if A.hazard(t)>.02: o.append(((540+0*t,1500.),AMB*.035*A.hazard(t)))
+    return o
+# ---- displays: sharp pictures laid over the soft ones ----
+UIQ=json.load(open(os.path.join(HERE,'corn.json'))); UIP={}
+import ui6 as U; VOX=dict(np.load(os.path.join(HERE,'voice8.npz'))) if os.path.exists(os.path.join(HERE,'voice8.npz')) else None
+def nina(t):
+    i=int(round(t*FPS))+A.X0F
+    return 0. if VOX is None or not 0<=i<len(VOX['n']) else float(VOX['n'][i])
+def screens(t):
+    """what the two displays show now: linear light"""
+    T=t+A.X0; s=134+int(T); ck='2:%02d'%(47+int((T+18)//60)); hz=A.hazard(t)>.4; drv=1 if t<A.UNBK else 0; b=(drv,0,1,0,0); m='key'; fl=False; gear='P'
+    if A.OFFL+.1<t<A.OFFL+3.2: m='light'
+    if t>A.BELT: b=(0,0,2,0,0); m='belt'; fl=int((t-A.BELT)/.28)%2==1
+    if t>A.DOOR+.05: m='door'
+    if t>A.SLAM+.5: m='keyok'; b=(1,0,0,0,0); gear='D'
+    r=np.random.default_rng(int(T*15)); w=np.array([nina(t-abs(j-12.5)*.022) for j in range(26)]); w=np.clip(w*(.35+.75*r.random(26))*(1.15-.03*np.abs(np.arange(26)-12.5)),0,1); sv=t>A.SURV-.12
+    return dict(disp=U.centre('survey' if sv else 'call',s//60,s%60,ck,True,5 if t>A.FIVE+.45 else 0,'',w,(T%2.4)/2.4 if T%2.4<1.6 else 1.),clu=U.gauges(0 if t<A.LOOK2 else int(np.gradient([A.cary(t-.05),A.cary(t+.05)])[0]*22.4),b,hz,m,fl,gear,ck))
+def display(I,t,E,B,f,ix):
+    if A.OUT+.3<t<14. or t>27: return I
+    S=None; T_c=incar(t)[0]
+    for n,k in (('disp',21),('clu',22)):
+        m=(ix==k)
+        if m.sum()<30: continue
+        x,y,z=proj(np.array([T_c(p) for p in UIQ[n]]),E,B,f)
+        if z.min()<.05: continue
+        S=S or screens(t); T=S[n].astype('f4'); h,w=T.shape[:2]; M=cv2.getPerspectiveTransform(np.array([(0,0),(w,0),(w,h),(0,h)],'f4'),np.stack([x-.5,y-.5],1).astype('f4')); sc=math.sqrt(abs(np.linalg.norm([x[1]-x[0],y[1]-y[0]])/w)); T_=cv2.GaussianBlur(T,(0,0),max(.01,.42/sc**2-.3)) if sc<.9 else T; J=cv2.warpPerspective(T_,M,(W,H),flags=cv2.INTER_LINEAR); on=cv2.warpPerspective(np.ones((h,w),'f4'),M,(W,H),flags=cv2.INTER_LINEAR); a=on*cv2.resize(cv2.erode(m.astype('u1'),np.ones((3,3),'u1')).astype('f4'),(W,H),interpolation=cv2.INTER_LINEAR); a=cv2.GaussianBlur(a,(0,0),1.2)[...,None]; I=I*(1-a)+a*(J*.36+.0010)
+    return I
+# ---- how bright each kind of light is, and how his eyes get used to it ----
+def back(t): return ease(t,A.LOOK2-.05,.35)*(1-ease(t,A.BACK2+.02,.4))+ease(t,13.02,.25)*(1-ease(t,13.6,.35))+ease(t,15.9,.4)*(1-ease(t,18.6,.7))          # he looks into the lamps of his car
+def fillin(t,Z,al):
+    """the cabin itself: as readable as in the first half; it gets darker when he switches the headlights off"""
+    if t>0: return 1.
+    k=float(np.interp(t+A.X0,[51.2,52.8,54.6,62.,90.,97.,98.9],[7.5,7.5,4.6,3.6,3.2,1.6,1.])); m=np.clip((1.75-Z)/.25,0,1)*(al>.5); return (1+(k-1)*m[...,None]*COL(1.16,1.0,.84)).astype('f4')
+def weights(t):
+    out=ease(t,A.OUT,.7); hz=A.hazard(t); dm=ease(t,A.DOOR,.12)*(1-ease(t,A.SLAM+.25,.7)); return dict(amb=(COL(.62,.80,1.22)*(.150*(1-out)+.105*out)),haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05*(1-.58*ease(t,A.LOOK1+.05,.45)*(1-ease(t,A.BACK1+.05,.5))),head=COL(1,1,1)*A.headl(t)*(14.-11.*back(t)),dome=COL(1.,.93,.82)*dm*(.50+.75*ease(t,A.LOOK1-.6,.3)),torch=COL(1,1,1)*1.30,trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*(.36+2.3*ease(t,16.,2.)))
+def expo(t): return float(np.interp(t,[A.L_(51.2),A.OFFL,A.OFFL+1.4,0,2.4,3.0,3.9,8.40,8.62,9.35,9.7,10.5,10.9,12.9,13.15,13.6,13.9,15.9,16.3,18.4,19.4,23.6,25.6,28.],[1.10,1.10,2.05,2.05,2.0,2.3,2.45,2.45,2.0,1.8,1.05,1.05,1.5,1.5,1.05,1.05,1.45,1.45,1.05,1.15,2.45,2.45,2.4,2.4]))
+_c=lambda l,k,*T_:[(k,A.B[l]+a,A.B[l]+b,x) for a,b,x in T_]
+CAP=[('m',.52,1.62,'Behind you!'),('m',1.62,2.90,'He’s behind you!'),('m',4.12,A.ASK,'Run! Go!'),('n',A.ASK,A.YES-.02,'Are you safe?'),('x',A.YES-.02,7.0,'Yes.'),
+ *_c('d10a','d',(0,2.45,'Huh. That truck just stopped.')),*_c('n10a','n',(0,1.05,'Our tow truck?')),*_c('d10b','d',(0,1.90,'No, some big rig.')),*_c('d10c','d',(0,1.02,'Driver’s getting out.'),(1.06,2.62,'He’s walking back here.')),*_c('n11a','n',(0,1.70,'That’s not us, Daniel.')),*_c('d11a','d',(1.12,3.15,'Maybe he’s got jumper cables.')),*_c('d12a','d',(0,1.80,'He’s dragging something.')),*_c('n12a','n',(0,1.20,'Stay in the car.'),(1.28,3.0,'Whatever he says.')),
+ *_c('n13','n',(0,1.10,'Daniel…'),(1.18,2.66,'Am I on speaker?')),*_c('d13','d',(0,1.55,'Yeah. Why?')),*_c('n16','n',(0,2.06,'Is there a child seat in the back?')),*_c('d15','d',(0,.80,'No.')),*_c('n17','n',(0,.92,'A dog?…'),(.96,1.95,'Groceries?')),*_c('d16','d',(0,.95,'No.')),*_c('n18','n',(0,1.40,'Your car says'),(1.44,3.95,'two seat belts are fastened.')),*_c('n24','n',(0,1.90,'Daniel, what’s he doing?')),*_c('d24','d',(0,1.62,'He’s on the car.'),(1.70,3.12,'He’s on the car!')),
+ *_c('r01','r',(0,1.26,'Thank you for calling.'),(1.36,2.62,'From one to five,'),(2.68,4.55,'how safe did you feel tonight?')),*_c('o03','x',(0,1.30,'Five.')),*_c('m02','m',(0,1.90,'I saw him in my lights.'),(1.98,4.05,'He was sitting right behind you.')),*_c('d30','d',(0,1.50,'That’s my car.'))]
+FT={}; fo=lambda s:FT.setdefault(s,ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",s)); OV={}
+def overlay(t):
+    c=next((c for c in CAP if c[1]<=t<c[2]),None)
+    if c is None: return None
+    if c not in OV:
+        im=Image.new('RGBA',(W,H),(0,0,0,0)); sh=Image.new('L',(W,H),0); d=ImageDraw.Draw(im); ds=ImageDraw.Draw(sh); f=fo(46); x=540-d.textlength(c[3],font=f)/2; col=dict(n=(176,217,255,255),x=(255,136,136,255),r=(184,184,184,255)).get(c[0],(255,255,255,255)); ds.text((x,1234),c[3],font=f,fill=215,stroke_width=7); d.text((x,1232),c[3],font=f,fill=col,stroke_width=3,stroke_fill=(4,6,10,210)); s=cv2.GaussianBlur(np.asarray(sh).astype('f4')/255,(0,0),11)*.74; pl=np.zeros((H,W),'f4'); w_=540-x
+        if t<A.RUSH: pl[1226:1296,int(x-12):int(x+2*w_+12)]=1; s=np.maximum(s,.80*cv2.GaussianBlur(pl,(0,0),15))          # the gauges behind the words go dark
+        q=np.asarray(im).astype('f4')/255; OV[c]=(q[1190:1330,:,:3],q[1190:1330,:,3:],s[1190:1330,:,None])
+    return OV[c]
+NB=[np.random.default_rng(900+i).normal(0,1,(1300,740,3)).astype('f4')*.6+cv2.GaussianBlur(np.random.default_rng(950+i).normal(0,1,(1300,740,3)).astype('f4'),(0,0),1.1)*1.7 for i in range(5)]
+YV,XV=np.mgrid[0:H,0:W].astype('f4'); VG=(1-.24*(((XV-540)/760)**2+((YV-900)/1300)**2))[...,None]; G=lambda x,s:cv2.GaussianBlur(x,(0,0),s)
+def handvel(t):
+    import types; return None
+def smear(I,t,Z,ix):
+    """the shutter is open for a moment: everything is drawn along the way it moves over the picture meanwhile; his own body moves with him"""
+    E,B,f=cam(t); a,b=cam(t-SHUT/2),cam(t+SHUT/2); k=6; w,h=W//k,H//k; d=rays(w,h,1/k,B,f); z=cv2.resize(Z,(w,h),interpolation=cv2.INTER_NEAREST); own=cv2.resize((((ix>=9)&(ix<=15))|((ix>=21)&(ix<=22)&(t>9))).astype('f4'),(w,h),interpolation=cv2.INTER_AREA)[...,None]; P=E+d*np.minimum(z,400)[...,None]; x0,y0,z0=proj(P+(a[0]-E)*own,*a); x1,y1,z1=proj(P+(b[0]-E)*own,*b); vx,vy=(x1-x0),(y1-y0); bad=(z0<.05)|(z1<.05); vx[bad]=0; vy[bad]=0; m=np.hypot(vx,vy); lim=150.; s=np.minimum(1,lim/np.maximum(m,1e-3)); vx,vy=[cv2.GaussianBlur((q*s).astype('f4'),(0,0),1.6) for q in (vx,vy)]; mm=float(np.percentile(np.hypot(vx,vy),98))
+    if mm<1.8: return I
+    vx,vy=[cv2.resize(q,(W,H),interpolation=cv2.INTER_LINEAR) for q in (vx,vy)]; J=I.astype('f4'); n=int(np.clip(math.ceil(math.sqrt(mm/1.5)),2,8))
+    for st in (1/n,1/n/n):
+        S=np.zeros_like(J)
+        for j in range(n): u=(j-(n-1)/2)*st; S+=cv2.remap(J,(XV-vx*u).astype('f4'),(YV-vy*u).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        J=S/n
+    return J
+def spot(I,Z,p,cm,col,amp,size,wide=1.,slack=.6):
+    """a lamp seen directly: a bright point with a halo in the wet air"""
+    E,B,f=cm; x,y,z=[float(np.ravel(v)[0]) for v in proj(np.array([p],float),E,B,f)]
+    if z<.4 or not(-160<x<W+160 and -160<y<H+160): return I
+    xi,yi=int(np.clip(x/W*Z.shape[1],1,Z.shape[1]-2)),int(np.clip(y/H*Z.shape[0],1,Z.shape[0]-2)); v=float((Z[yi-1:yi+2,xi-1:xi+2]>z-slack).mean())
+    if v<=0: return I
+    s=max(1.5,f*size/z); a=amp*v; r=int(s*4+3); x0,x1,y0,y1=int(max(0,x-r)),int(min(W,x+r+1)),int(max(0,y-r)),int(min(H,y+r+1))
+    if x1>x0 and y1>y0: Yq,Xq=np.mgrid[y0:y1,x0:x1]; I[y0:y1,x0:x1]+=(a*14.*np.exp(-(((Xq-x)/s)**2+((Yq-y)/s)**2)))[...,None]*col
+    R=int(min(700,(s*34+30)*wide)); x0,x1,y0,y1=int(max(0,x-R)),int(min(W,x+R)),int(max(0,y-R)),int(min(H,y+R))
+    if x1>x0 and y1>y0: Yq,Xq=np.mgrid[y0:y1,x0:x1].astype('f4'); r2=np.hypot(Xq-x,Yq-y); e=np.clip(1-r2/R,0,1)**2; I[y0:y1,x0:x1]+=(a*e*(1.3*np.exp(-r2/(s*2.6))+.16*np.exp(-r2/(s*10*wide))))[...,None]*col
+    return I
+def points(I,t,Z,cm):
+    """flashlight, the lights of the truck, the tail lights of his own car driving away"""
+    E=cm[0]; air=lambda d:math.exp(-SG*.8*d)
+    if (t<0 or t>=20) and TOR[2]>-5:
+        q=E-TOR[:3]; D=float(np.linalg.norm(q)); c_=float(q@TOR[3:])/D; fa=math.exp(-(1-c_)/.030)+.35*math.exp(-(1-c_)/.22)+.02
+        if D>.8: I=spot(I,Z,TOR[:3],cm,LED,1.5*fa*air(D)*min(1.,(6./D)**.35),.024,1.25,.35)
+    if t<0:
+        x,y,b=A.truck(t); on=1. if t>A.BRK else .3
+        for q in (-1,1):
+            for dx,z,r,a in ((1.02,1.02,.075,.10),(.84,1.02,.055,.30*b),(1.12,3.75,.035,.05)):
+                if a>.01: I=spot(I,Z,(x+q*dx,y-.2,z),cm,RED*1.2,a*air(y)*1.6,r,1.,1.5)
+    if t>A.AWAY+.6:
+        C_=incar(t)[0]; D=float(np.linalg.norm(np.array(C_((0,-2.4,.84)))-E)); k=ease(D,9.,14.)
+        for q in (-1,1): I=spot(I,Z,C_((q*.74,-2.45,.84)),cm,RED*1.2,.30*k*air(D*1.5),.085,1.,1.5) if k>.01 else I
+    return I
+def lampface(I,t,Z):
+    """the two headlights themselves, seen straight on: the brightest thing on the road"""
+    a=A.headl(t) if t>0 else 0.
+    if a<.01 or A.cary(t)>118: return I
+    E,B,f=cam(t); O=np.zeros((H//4,W//4),'f4'); hit=False; C_,R_=incar(t); fw=np.array(R_((0,1,0))); q=E-np.array(C_((0,2.46,.72))); fc=float(q@fw)/float(np.linalg.norm(q)); a*=float(np.clip((fc-.10)/.45,0,1))**1.3 if t>12.8 else 1.
+    if a<.01: return I
+    for q in (-1,1):
+        p=np.array([C_((q*.68,2.46,.72))]); x,y,z=[float(np.ravel(v)[0]) for v in proj(p,E,B,f)]
+        if z<1. or not(-200<x<W+200 and -200<y<H+200): continue
+        xi,yi=int(np.clip(x/W*Z.shape[1],0,Z.shape[1]-1)),int(np.clip(y/H*Z.shape[0],0,Z.shape[0]-1))
+        if Z[yi,xi]<z-3.: continue
+        hit=True; s=min(60.,max(3.2,f*.062/z)); r=int(s*5); x0,x1,y0,y1=int(max(0,x-r)),int(min(W,x+r)),int(max(0,y-r)),int(min(H,y+r))
+        if x1>x0 and y1>y0: Yq,Xq=np.mgrid[y0:y1,x0:x1]; I[y0:y1,x0:x1]+=(a*14.*np.exp(-(((Xq-x)/s)**2+((Yq-y)/(s*.72))**2)))[...,None]*COL(1,.97,.92)
+        Yq,Xq=np.mgrid[0:H//4,0:W//4]; r2=np.hypot(Xq*4-x,Yq*4-y); O+=a*(1.5*np.exp(-r2/(s*3.0))+.21*np.exp(-r2/(s*12)))
+    return I+cv2.resize(O,(W,H),interpolation=cv2.INTER_LINEAR)[...,None]*COL(1,.96,.92) if hit else I
+# ---- the light of a picture; between two rendered ones it is carried over along depth and what is left of the movement ----
+GN=('amb','haz','head','dome','torch','trk','scr'); _dc={}
+def pth(i): return f'{FR}/{i:05d}.npz'
+def have(i): return os.path.exists(pth(i))
+def pits(z,al):
+    """single pixels where the glass itself was measured and not what stands behind it"""
+    zz=np.where(al<.5,6e4,z).astype('f4'); m=cv2.medianBlur(zz,5); b=(zz<.72*m)&(zz<1.6); n,L_,S,_=cv2.connectedComponentsWithStats(b.astype('u1'),connectivity=8); small=S[:,4]<=16; small[0]=False; return np.where(small[L_]&b,m,zz)
+def raw(i):
+    if i in _dc: return _dc[i]
+    if len(_dc)>3: _dc.pop(next(iter(_dc)))
+    D=np.load(pth(i)); q=dict(al=D['a'].astype('f4')/255,z=D['z'].astype('f4'),ix=D['ix'],tor=D['tor'].astype('f4') if 'tor' in D.files else np.zeros(6,'f4'),L={g:D[g].astype('f4') for g in GN if g in D.files}); q['z']=pits(q['z'],q['al']); q['z']=np.where(q['al']<.5,6e4,q['z']); h,w=q['al'].shape
+    if (w,h)!=BASE and BASE[0]: q['al'],q['z'],q['ix']=[cv2.resize(q[n],BASE,interpolation=cv2.INTER_NEAREST if n!='al' else cv2.INTER_LINEAR) for n in ('al','z','ix')]; q['L']={g:np.maximum(cv2.resize(v,BASE,interpolation=cv2.INTER_CUBIC),0) for g,v in q['L'].items()}
+    _dc[i]=q; return q
+BASE=(int(os.environ.get('BW','576')),int(os.environ.get('BH','1024'))); DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+tl=lambda t:(t-A.X0F)/FPS
+def carry(q,ta,tb):
+    """picture q of moment ta seen from where his eyes are at tb"""
+    Ea,Ba,fa=cam(ta); Eb,Bb,fb=cam(tb); h,w=q['al'].shape; k=w/W; d=rays(w,h,k,Ba,fa); z=np.minimum(q['z'],300.); P=Ea.astype('f4')+d*z[...,None]; x,y,zb=proj(P,Eb,Bb,fb); x=(x*k-.5); y=(y*k-.5); zt=np.full((h,w),6e4,'f4'); o=np.argsort(-zb.ravel()); xi=np.rint(x).astype(int).ravel()[o]; yi=np.rint(y).astype(int).ravel()[o]; zz=zb.ravel()[o]; m=(xi>=0)&(xi<w)&(yi>=0)&(yi<h)&(zz>.03); zt[yi[m],xi[m]]=zz[m]; hole=zt>5e4
+    zt=np.where(hole,cv2.erode(zt,np.ones((3,3),'u1')),zt); zt=np.where(zt>5e4,cv2.erode(zt,np.ones((5,5),'u1')),zt); bad=zt>5e4; zt=np.where(bad,300.,zt).astype('f4'); db=rays(w,h,k,Bb,fb); Q=Eb.astype('f4')+db*zt[...,None]; u,v,za=proj(Q,Ea,Ba,fa); u=(u*k-.5).astype('f4'); v=(v*k-.5).astype('f4'); s=lambda a,n=cv2.INTER_LINEAR:cv2.remap(a,u,v,n,borderMode=cv2.BORDER_REPLICATE); ok=((u>-.5)&(u<w-.5)&(v>-.5)&(v<h-.5)&~bad).astype('f4'); zs=s(z,cv2.INTER_NEAREST); ok*=np.clip(1-(np.abs(zs-za)/np.maximum(za,.1)-.04)/.12,.05,1)
+    return dict(al=s(q['al']),z=np.where(zt>=299.,6e4,zt),ix=s(q['ix'],cv2.INTER_NEAREST),tor=q['tor'],L={g:s(a) for g,a in q['L'].items()},ok=cv2.erode(ok.astype('f4'),np.ones((3,3),'u1')))
+def layers(i):
+    if have(i): return raw(i)
+    a=next((j for j in range(i-1,i-9,-1) if have(j)),None); b=next((j for j in range(i+1,i+9) if have(j)),None)
+    if a is None or b is None: return raw(a if b is None else b)
+    u=(i-a)/(b-a); X,Y=carry(raw(a),tl(a),tl(i)),carry(raw(b),tl(b),tl(i)); lum=lambda q:(np.clip(1-np.exp(-6*sum(q['L'][g].mean(-1)*v for g,v in (('amb',.25),('torch',1.),('scr',.6),('trk',.8)) if g in q['L'])),0,1)**.5*255).astype('u1'); A_,B_=lum(X),lum(Y); F=DIS.calc(A_,B_,None); F2=DIS.calc(B_,A_,None); F=np.clip(cv2.GaussianBlur(F,(0,0),1.2),-40,40); F2=np.clip(cv2.GaussianBlur(F2,(0,0),1.2),-40,40); h,w=A_.shape; xx,yy=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); wa=lambda q,G_,k,n=cv2.INTER_LINEAR:cv2.remap(q,xx+k*G_[...,0],yy+k*G_[...,1],n,borderMode=cv2.BORDER_REPLICATE); FA=wa(F2,F,.0); 
+    sa=lambda q,n=cv2.INTER_LINEAR:wa(q,F2,u,n); sb=lambda q,n=cv2.INTER_LINEAR:wa(q,F,1-u,n); oa,ob=sa(X['ok'])*(1-u)+1e-4,sb(Y['ok'])*u+1e-4; k=(ob/(oa+ob)); K=k[...,None]; L={}
+    for g in set(X['L'])|set(Y['L']):
+        if g in X['L'] and g in Y['L']: L[g]=sa(X['L'][g])*(1-K)+sb(Y['L'][g])*K
+        else: L[g]=X['L'][g] if g in X['L'] else Y['L'][g]
+    n=cv2.INTER_NEAREST; za,zb=sa(X['z'],n),sb(Y['z'],n); return dict(al=sa(X['al'])*(1-k)+sb(Y['al'])*k,z=np.where(k<.5,za,zb),ix=np.where(k<.5,sa(X['ix'],n),sb(Y['ix'],n)),tor=X['tor']*(1-u)+Y['tor']*u,L=L)
+def frame(i):
+    t=tl(i); r=np.random.default_rng(70000+i); D=layers(i); al=D['al']; h,w=al.shape; Z=D['z']; ix=D['ix']; TOR[:]=D['tor']; D=D['L']; wt=weights(t); I=0; C_x,C_y,C_w=A.carpos(t)
+    cm=E,B,f=cam(t); d=rays(w,h,w/W,B,f); n=np.linalg.norm(d,axis=-1)
+    for g in GN:
+        if g in D and np.max(wt[g])>1e-4:
+            L=D[g]*wt[g]*(fillin(t,Z,al) if g=='amb' else 1.)
+            if g=='head':                                                                 # low beams: a sharp edge a little under the horizon; what stands higher only gets the stray light
+                zz=np.minimum(Z,400); hz_=E[2]+d[...,2]*zz; yy=(E[1]+d[...,1]*zz-C_y)*math.cos(rad(C_w))+(E[0]+d[...,0]*zz-C_x)*math.sin(rad(C_w))-2.4; own=(ix>=9)&(ix<=15); k=np.clip((.95+.012*np.maximum(yy,0)+.05*np.sin(yy*.9)-hz_)/.85,0,1); k=np.where(yy<.4,1.,.035+.965*k*k*(3-2*k)); k=np.where(own,.34,cv2.GaussianBlur(k.astype('f4'),(0,0),.8)); L=L*k[...,None]
+                lk=back(t); y_=L.max(-1); y_=np.maximum(y_,1e-6); lim=.27; L=L*(1-lk+lk*.62*np.where(y_>.05,(.05+(lim-.05)*(1-np.exp(-(y_-.05)/(lim-.05)*.42)))/y_,1.))[...,None]        # his eyes close down against the lamps: the road under them never burns out
+            I=I+L
+    up=d[...,2]/n; inn=1-ease(t,A.OUT,.5); far=np.minimum(Z,400)*n; T_=np.exp(-SG*np.maximum(far-1.3*inn,0)); fm=(Z>14.).astype('f4'); fw_=G(fm,1.1)+1e-4; T_=np.where(fm>0,G((T_*fm).astype('f4'),1.1)/fw_,T_); sky=NIGHT*(.62+.38*np.exp(-np.maximum(up,0)*4.))[...,None]                       # the sky is a little brighter over the end of the road
+    I=I*T_[...,None]; air_=sky*(1-T_)[...,None]; I=np.where(al[...,None]<.999,I*al[...,None]*1+sky*(1-al[...,None])*1+I*0,I) if False else I
+    q=2; dq=rays(w//q,h//q,w/W/q,B,f); zq=cv2.resize(Z,(w//q,h//q),interpolation=cv2.INTER_NEAREST); gl=glow(t,E,dq,zq)
+    if inn>.01: P=E.astype('f4')+dq*np.minimum(zq,50)[...,None]; ib=(np.abs(P[...,0])<.86)&(P[...,1]>-2.1)&(P[...,1]<np.where(P[...,2]>1.0,1.25-(P[...,2]-1.0)*2.2,1.2))&(P[...,2]<1.47); gl=gl*(1-inn*cv2.GaussianBlur(ib.astype('f4'),(0,0),.8))[...,None]*(1-.50*inn)
+    gl=cv2.resize(gl.astype('f4'),(w,h),interpolation=cv2.INTER_LINEAR); gl=np.where(fm[...,None]>0,G(gl*fm[...,None],1.3)/(G(fm,1.3)+1e-4)[...,None],gl); I=I+G((air_+gl).astype('f4'),.75)          # the air between far leaves has no hard edges
+    I=np.maximum(cv2.resize(I.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC),0); I=I+.55*(I-G(I,1.6)); I=np.maximum(I,0); I=display(I,t,E,B,f,ix); I=points(I,t,Z,cm); I=windscreen(I,t,E,B,f,Z); I=sidewindow(I,t,E,B,f,Z); I=lampface(I,t,Z); I=smear(I,t,Z,ix); I=I+rain(t,cm,Z)
+    I=I*expo(t); I=np.minimum(I,60.); b=G(cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA),6); I=I+.085*cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)+.045*cv2.resize(G(cv2.resize(b,(W//16,H//16),interpolation=cv2.INTER_AREA),7),(W,H),interpolation=cv2.INTER_CUBIC); I*=VG; I+=COL(.0008,.0011,.0016)
+    n=NB[int(r.integers(5))]; n=np.roll(n,(int(r.integers(1300)),int(r.integers(740))),(0,1)); n=n[::-1] if r.random()<.5 else n; n=cv2.resize(np.ascontiguousarray(n),(W,H),interpolation=cv2.INTER_LINEAR); I=np.maximum(I+n*(.0007+.0062*np.sqrt(np.maximum(I,0)))*COL(1.05,.85,1.2),0); o=1-np.exp(-1.7*I); o=np.clip((o**(1/2.2)-.045)/.955,0,1); o=o+.55*o*(1-o)*(o-.36); ov=overlay(t)
+    if ov: c,a,s=ov; o[1190:1330]=o[1190:1330]*(1-s)*(1-a)+c*a
+    k=1-ease(t,A.BLACK-.02,.05); return (o*k*255+r.random((H,W,1),dtype='f4')*k).clip(0,255).astype('uint8')
+if __name__=='__main__':
+    c=sys.argv[1]
+    if c=='still':
+        o=[]; k=float(os.environ.get('K','.5')); t0=time.time(); J=[int(x) for x in sys.argv[3:]]
+        for i in J: o.append(cv2.resize(frame(i),None,fx=k,fy=k,interpolation=cv2.INTER_AREA)[...,::-1].copy()); os.environ.get('LB') and cv2.putText(o[-1],'%d %.2f t%.2f'%(i,i/FPS,tl(i)),(6,24),0,.7,(0,255,255),2)
+        n=int(os.environ.get('N','6')); o+=[o[0]*0]*(-len(o)%n if len(o)>n else 0); n=min(n,len(o)); cv2.imwrite(sys.argv[2],np.vstack([np.hstack(o[j:j+n]) for j in range(0,len(o),n)]),[1,92]); print('s per frame',round((time.time()-t0)/len(J),2))
+    if c=='part':
+        a,b=int(sys.argv[2]),int(sys.argv[3]); st=int(os.environ.get('ST','1')); p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS/st),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','13','-g','30','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',sys.argv[4]+'.tmp.mp4'],stdin=subprocess.PIPE)
+        for i in range(a,b,st): p.stdin.write(frame(i).tobytes())
+        p.stdin.close(); p.wait(); os.replace(sys.argv[4]+'.tmp.mp4',sys.argv[4])

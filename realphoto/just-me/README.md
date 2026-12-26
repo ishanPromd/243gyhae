@@ -47,6 +47,18 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `voice6.py` | how loud each voice is in every frame (moves the bars on the display) |
 | `voices.py`, `stt.py`, `subs.py` | voices through the ElevenLabs API, speech check against the script, captions |
 
+`run/`: the second half from 0:51 on (he gets out and the camera runs with him). A real 3D scene with road, forest, truck, car and people, one picture after the other
+
+| file | what it does |
+| --- | --- |
+| `act7.py`, `act8.py` | the clock: where his eyes are, where he looks, hands, steps, truck, his car, voices, every blow |
+| `world.py`, `stage.py`, `car7.py`, `shoe.py`, `hand7.py` | road, trees, the car with open door and broken windshield, shoes, hands |
+| `people8.py` | Daniel's body, the truck driver with the nailed post, the dark one |
+| `rend8.py`, `plan8.py` | renders the pictures, one layer per kind of light; which pictures are needed (coarse ones first): `FL=$(python plan8.py) python rend8.py 0 1 1 0 fr8 576 1024 4` |
+| `comp8.py` | from light to picture: wet air, rain, drops on the glass that work as lenses, wipers, live displays, motion blur, subtitles (`still OUT.jpg PICTURE..`, `part FIRST LAST OUT.mp4`) |
+| `first8.py` | the join with the first half, while the light of the truck leaves the car |
+| `old8.py`, `snd8.py`, `mix8.py`, `join8.py`, `lev8.py` | 3D sound for headphones and for six speakers: every sound hangs on a real point of the scene and is heard from where his eyes are |
+
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.
 
 ## Credits
@@ -59,5 +71,8 @@ These models are free to use, also commercially, as long as the authors are name
 - "Hoodie" by Virtual Pandora, sketchfab.com/3d-models/97611a53e3b846f69e0655b210f72b2f
 - "Male Body" by Alexander Antipov, sketchfab.com/3d-models/15a422001834483c9750ce6117d59cc1
 - "Semi-Truck Lowpoly Model" by Syed.Irfan, sketchfab.com/3d-models/8d333a52ca6b4afbaba8002d236c5ef0
+- "Grass patches" by DJMaesen, sketchfab.com/3d-models/6952780b80594a31aab2dedf7249a47a
+- "sneakers" by abazibiz, sketchfab.com/3d-models/689c29ec3a8a4f44b32f616bcb97cfaa
+- "Bat W Rusty Nails" by cjsavage56, sketchfab.com/3d-models/289a9b11168549b6a69f367ff3c5d380
 
 Road photo: [Small Rural Road 02](https://polyhaven.com/a/small_rural_road_02), Poly Haven, CC0 (no credit needed).
