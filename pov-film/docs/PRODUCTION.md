@@ -1,92 +1,92 @@
 # STILL ON DUTY — production document
 
-33.0 s · 990 frames · 1080 × 1920 · 30 fps · one unbroken first-person take · no dialogue
+34.0 s · 1020 frames · 1080 × 1920 · 30 fps · one unbroken first-person take · no dialogue
 
 ## 1. Story concept
 
-Blue hour, rain. A courier on a white city bicycle glances into her mirror and sees an old man with a lantern
-standing on the empty road behind her. She looks up. Nothing.
+Blue hour, rain, an empty road. A girl in a raspberry raincoat rides home on an old white city bicycle. In her mirror, far
+behind, a man in a railway cap stands on the road with a lantern. She looks again. He is **right behind her**, reaching.
 
-She passes an abandoned level-crossing hut: a cold lantern on its hook, a railwayman's cap on a peg, a dry marigold
-garland, a tin plate — *J. HALE, CROSSING KEEPER 1961 – 1998, NEVER ONCE LATE*. The barrier stands open. The warning
-lamps are dead. Crows burst off the roof, a horn tears the air, and there is a train where her road should be.
+She flees, standing on the pedals, sobbing for air, past an abandoned crossing hut: a cold lantern on its hook, a tin plate — *J. HALE,
+CROSSING KEEPER 1961 – 1998, NEVER ONCE LATE*. The barrier stands open. The warning lamps are dead. She looks back once more. The
+mirror is empty.
 
-Time stops. Rain hangs in the headlamps. Her consciousness drifts out through her own hood, sees its own transparent
-hands, and circles the instant of her death — the locomotive five metres away, the front wheel already inside its path.
-Then, behind her, a light that was not there before. A translucent hand is locked on her luggage rack. The keeper is
-leaning his whole weight back. He turns, looks at her, and gives the small nod of a man doing his job.
+On the crossing a rotten board breaks under her. The front wheel drops into the hole between the rails and jams. She pulls. It does
+not move. The boards begin to shake; hard white light crawls over the wheel. She pulls again. A horn. She looks up, and there is a
+locomotive where her road should be. She screams.
 
-She is pulled home. Time crawls, he hauls, the train goes by close enough to touch — with a carriage full of people
-looking at their phones.
+Time stops. Only her heart goes on, and with every beat the train jumps one hand closer. Her consciousness slides out of
+her body, circles the instant of her own death, and comes face to face with herself: hood, wet hair, open mouth, eyes full of
+headlamps. Behind her a translucent hand is locked on the luggage rack. It is the man from the mirror. He was never
+hunting her. He was running to reach her in time. He turns, looks at her, and gives the small nod of a man doing his job.
 
-Silence. Then, politely and far too late, the warning lamps begin to flash and the barrier comes down on her empty
-road: *ding, ding, ding*. She looks left, gets off, and walks to the hut. On its hook, the lantern that was cold is burning and still swinging. It dips
-once, like a cap being tipped, and goes out.
+She is slammed back into her body. Two metres. One metre. The sound of the world drops away; only the heart is left. He tears the
+wheel out of the wood, and the train goes past close enough to touch.
 
-**What frightens and why it reads:** the danger is never abstract. It is a train, seen, heard and lit before time stops.
-The figure in the mirror is planted first as a threat and paid off as the rescuer. The last beat is a joke: the only
-thing at this crossing that was ever on time is the dead man.
+Silence, sobbing. Then, politely and far too late, the warning lamps begin to flash and the barrier slams down on her empty road.
+On its hook the lantern that was cold is burning. It dips once, like a cap being tipped, and goes out.
+
+**What frightens and why it reads:** three dangers, each with a visible reason. A man behind her who gets closer
+every time she looks. A trapped wheel on a railway track, shown from above in plain sight. A train that is seen,
+heard and felt long before it arrives, and that keeps coming even while time stands still. The pursuer is the rescuer. The last beat is a
+joke: the only thing at this crossing that was ever on time is the dead man.
 
 ## 2. Scene breakdown
 
 | # | Beat (your 14 required) | Time | What the lens does | What the world does |
 |---|---|---|---|---|
-| 1 | Eye-catching opening | 0.0 – 2.0 | leans to the mirror, 14.5 mm | keeper with lantern in a wet mirror, then gone |
-| 2 | Realistic first-person journey | 2.0 – 5.3 | road texture, breathing, pedalling sway | rain, puddles, splashes, wind in the verge |
-| 3 | Environmental storytelling | 5.3 – 6.9 | slow look left at the hut | plate, cap, garland, cold lantern, dead signals |
-| 4 | Building tension | 6.2 – 7.6 | still on the hut | rails begin to sing, light grows, crows burst out |
-| 5 | Dangerous event | 7.4 – 8.2 | 110° head whip to the right, brake dive | horn, locomotive 4117 at 58 km/h |
-| 6 | Time freeze | 8.2 – 8.9 | iris closes, one breath | every clock but hers eases to zero |
-| 7 | Spiritual separation | 10.3 – 12.2 | rises out of the hood | — |
-| 8 | Discovery of ghost form | 10.9 – 13.4 | looks through her own hands | — |
-| 9 | Exploration of the frozen world | 12.2 – 15.5 | orbit: her body, the train, the hanging rain | |
-| 10 | Supernatural entity | 15.2 – 17.5 | drops to wheel height | a lantern lights behind her; a hand on the rack |
-| 11 | Emotional story reveal | 17.5 – 21.0 | 16 → 18.5 mm, almost still | the keeper turns, nods |
-| 12 | Return to the body | 20.9 – 22.0 | one eased 187° whip-pan | |
-| 13 | Time restoration, visual climax | 22.0 – 27.0 | hauled 2.1 m backward | 18 % bullet time, then real time; train passes by 20 cm |
-| 14 | Memorable ending | 27.0 – 33.0 | up to the barrier, left to the hut, three steps toward it | late barrier, lit lantern, bow, dark |
+| 1 | Eye-catching opening | 0.0 – 1.75 | leans to the mirror | a man with a lantern on the road behind |
+| 2 | Realistic first-person journey | 0.0 – 7.5 | road texture, breathing, pedalling sway | rain, puddles, splashes, wind |
+| 3 | Building tension | 2.55 – 3.95 | eyes lock on the mirror, 14.5 → 35 mm | he is right behind her, reaching |
+| 4 | Flight | 3.75 – 6.7 | stands on the pedals, swings side to side | 22 → 30 km/h |
+| 5 | Environmental storytelling | 5.45 – 6.45 | glance at the hut | plate, cold lantern, dead signals, crows |
+| 6 | Dangerous event | 6.75 – 9.6 | lunges over the bars, looks straight down, then up | board breaks, wheel jams, two yanks, horn, train |
+| 7 | Time freeze | 9.62 – 10.15 | iris closes, tunnel vision on each beat | every clock but hers eases to zero |
+| 8 | Spiritual separation | 11.35 – 12.3 | rises out of the hood | train slips closer on each heartbeat |
+| 9 | Discovery of ghost form | 11.85 – 14.0 | looks through her own hands | — |
+| 10 | Exploration of the frozen world | 12.3 – 16.0 | circles her body, then between her and the train: her own face | hanging rain and splinters |
+| 11 | Supernatural entity, emotional reveal | 16.75 – 20.9 | drops to the rack, rises to the keeper | the hand, the lantern, the nod |
+| 12 | Return to the body | 20.95 – 21.9 | one eased whip-pan | |
+| 13 | Time restoration, visual climax | 21.9 – 27.0 | sight pulses and narrows with the heart, then torn backward | 7 % bullet time, then real time; train passes by 20 cm |
+| 14 | Memorable ending | 27.0 – 34.0 | up to the barrier, left to the hut, three steps toward it | late barrier, lit lantern, bow, dark |
 
-There are no cuts. The camera is a single animated object from frame 1 to frame 990.
+There are no cuts. The camera is a single animated object from frame 1 to frame 1020.
 
 ## 3. Frame-by-frame event timeline
 
 | Frame | Time s | Event |
 |---|---|---|
 | 1 | 0.00 | Riding, 22 km/h, rain |
-| 12 – 30 | 0.35 – 0.95 | Leans 25 cm to the mirror |
-| 30 – 50 | 0.95 – 1.65 | Keeper and lantern in the mirror |
-| 51 – 60 | 1.65 – 1.95 | He is gone; head comes up |
-| 88 – 160 | 2.9 – 5.3 | Road, warning sign, hut ahead |
-| 160 – 177 | 5.30 – 5.85 | Head turns to the hut |
-| 187 | 6.20 | Headlamp glow starts in the fog; rails sing |
-| 204 – 216 | 6.75 – 7.15 | She stops pedalling, cranks coast level |
-| 211 | 7.00 | Eight crows leave the roof |
-| 222 | 7.35 | Horn |
-| 225 – 240 | 7.45 – 7.95 | Head whips right |
-| 231 | 7.65 | Brakes; fork dives |
-| 247 – 268 | 8.20 – 8.90 | World rate 1 → 0 |
-| 268 – 661 | 8.90 – 22.00 | World rate exactly 0 |
-| 310 | 10.30 | Consciousness detaches |
-| 328 – 403 | 10.9 – 13.4 | Her own spirit arms in view |
-| 340 – 466 | 11.3 – 15.5 | Orbit of the frozen instant |
-| 456 – 484 | 15.2 – 16.1 | A lantern kindles behind her |
-| 490 | 16.30 | The hand on the rack |
-| 526 | 17.50 | The keeper is fully there |
-| 562 – 602 | 18.7 – 20.05 | He turns his head to the lens |
-| 607 – 636 | 20.2 – 21.15 | The nod |
-| 627 – 661 | 20.85 – 22.0 | Whip-pan back into the body |
-| 661 – 676 | 22.0 – 22.5 | World rate 0 → 0.18 |
-| 676 – 712 | 22.5 – 23.7 | Bullet time: he drags the bicycle 2.11 m clear |
-| 712 – 730 | 23.7 – 24.3 | World rate 0.18 → 1 |
-| 717 | 23.85 | Locomotive nose reaches her line |
-| 716 – 806 | 23.8 – 26.8 | Train fills the frame, 20 cm from the wheel |
-| 806 | 26.84 | Tail clears; red tail lamp leaves |
-| 840 – 858 | 27.95 – 28.57 | Lamps flash, barrier falls and bounces |
-| 870 – 910 | 28.95 – 30.3 | Looks left |
-| 883 – 936 | 29.4 – 31.15 | She leaves the bicycle and takes three steps to the hut |
-| 910 – 959 | 30.3 – 31.95 | The lantern burns and swings beside the cap and the plate, dips once at 31.4 |
-| 959 | 31.95 | Flame out |
-| 960 – 990 | 32.0 – 33.0 | Iris closes to black |
+| 12 – 53 | 0.35 – 1.75 | First look: the man with the lantern, 4 m back in the glass |
+| 78 – 120 | 2.55 – 3.95 | Second look: he is at her shoulder |
+| 114 | 3.75 | She flees |
+| 140 – 163 | 4.62 – 5.40 | Third look: the mirror is empty |
+| 165 – 195 | 5.45 – 6.45 | The hut |
+| 190 | 6.30 | Crows leave the roof |
+| 204 | 6.75 | Panic brake |
+| 229 | 7.60 | The board breaks; front wheel in the hole; train 40.7 m away |
+| 245, 260 | 8.12, 8.62 | She yanks at the wheel |
+| 256 | 8.50 | Horn |
+| 265 – 278 | 8.80 – 9.22 | She looks up |
+| 290 – 306 | 9.62 – 10.15 | World rate 1 → 0; train 4.1 m away |
+| 326 – 646 | 10.85 – 21.50 | 13 heartbeats, each moves the train about 9 cm |
+| 342 | 11.35 | Consciousness leaves the body |
+| 357 – 421 | 11.85 – 14.0 | Her transparent hands |
+| 450 | 14.95 | Face to face with herself |
+| 504 | 16.75 | The hand on the rack |
+| 535 | 17.80 | The keeper |
+| 568 – 609 | 18.9 – 20.25 | He turns; the nod |
+| 630 – 658 | 20.95 – 21.9 | Back into the body; train 3.0 m away |
+| 667 – 713 | 22.2 – 23.75 | World rate 0.07, five hard heartbeats |
+| 693 – 720 | 23.05 – 23.98 | The keeper tears the wheel out and hauls her 2.1 m clear |
+| 722 | 24.04 | Locomotive nose crosses the line where she stood |
+| 722 – 811 | 24.0 – 27.0 | Train fills the frame, 20 cm from the wheel |
+| 803 | 26.75 | The cold lantern is burning |
+| 855 – 873 | 28.45 – 29.07 | Lamps flash, barrier falls and bounces |
+| 888 | 29.55 | Looks left |
+| 903 – 957 | 30.05 – 31.85 | She leaves the bicycle and takes three steps to the hut |
+| 984 | 32.75 | Flame out |
+| 984 – 1020 | 32.75 – 34.0 | Iris closes to black; one last heartbeat |
 
 Every number above lives in the dictionary `T` in `film/config.py`. Change it there, rebuild, and picture and sound move together.
 
@@ -108,14 +108,20 @@ time is its integral, so a system always resumes from exactly where it stopped.
 Raindrops are real geometry: their length is speed × shutter × world rate, so streaks shorten into hanging spheres as
 the clock stops and stretch again when it starts.
 
+**The heart leaks time.** While the world is frozen its rate is zero, except for 0.13 s at each heartbeat: the clock slips 5.5
+milliseconds forward and the train, the rain and the splinters jump with it. Three things follow from one number: she cannot stay
+out of her body for ever, the audience sees death coming closer, and the heart is the most important sound in the film.
+
 ## 5. Physics
 
 | System | Method | Key values |
 |---|---|---|
-| Raincoat | Blender cloth, self-collision, 293 s bake, replayed from cache on `simulation` time | wind 6.2 m/s head-on, waist and cuffs pinned by a soft map |
+| Raincoat | Blender cloth on 27 000 points, self-collision, replayed from cache on `simulation` time; follows her from saddle to standing | head wind that grows as she flees, air pushed ahead of the train, its slipstream, the backward yank |
+| Sewn-on parts | placket, snaps, pocket flaps and seams follow the cloth by surface deform | |
+| Broken board | 26 splinters fly on world time, so they hang in the air when time stops | |
 | Keeper's greatcoat | Blender cloth, 109 s bake, replayed on `supernatural` time | his own slow wind |
 | Bicycle | integrated speed → distance → wheel angle = distance / 0.345 m | validator: slip under 0.01 mm per frame |
-| Brake and pull | spring-damped pitch, 4.2 m/s² deceleration, front wheel lift while hauled | |
+| Crash and pull | panic brake, front wheel drops 7.6 cm into the hole, two yanks that fail, then hauled out backward | validator: wheel is below the boards from crash to rescue |
 | Train | 16 m/s constant, 14 m locomotive, two 15 m coaches, wheelsets turn with distance | |
 | Barrier | gravity-assisted fall with two damped bounces, flex delay along the boom | |
 | Lanterns | damped pendulums, 0.95 Hz | |
@@ -127,7 +133,7 @@ the clock stops and stretch again when it starts.
 |---|---|---|
 | Overcast blue-hour sky | procedural world | the only fill; horizon glow is cold, not yellow |
 | Bicycle dynamo lamp | spot 85 W | proves the wet road |
-| Locomotive | two ditch lamps 1500 W, roof pair 2200 W, spill 260 W | the threat; shapes the fog |
+| Locomotive | two ditch lamps 1500 W, roof pair 2200 W, spill 260 W; raised while she looks down | the threat; rakes across the trapped wheel before she sees it, then shapes the fog |
 | Coaches | area lights + emissive windows | flicker on the rider as they pass |
 | Keeper's lantern | point light with flame noise | the single warm colour in the film |
 | Crossing lamps | alternating red points, incandescent rise and decay | the late joke |
@@ -137,33 +143,21 @@ Palette: cobalt dusk, one raspberry raincoat, one ember. Exposure is keyed like 
 ## 7. Compositing
 
 Render layer → `Iris` exposure curve → restrained bloom (threshold 1.6, strength 0.22) → 2.5 % lens distortion with 1 %
-dispersion → vignette → AgX, medium-high contrast. Grain is added at export.
+dispersion → vignette → tunnel vision (edges close in on each heartbeat) → AgX, medium-high contrast. Grain is added at export.
 
-## 8. Sound synchronisation
+## 8. The rider and the bicycle
 
-Synthesised in `film/audio.py`. No samples, no licences. Sources sit in the 3-D scene; level, stereo position, air
+- **Body:** CC0 base mesh, female shape, fear built from 16 expression targets on brows, eyelids, nostrils, lips and jaw. Skin with
+  subsurface light, cold red nose and ears, wet highlights; real eyeballs with a lens over the iris; teeth and tongue; lashes, brows and wet strands of hair
+  as curves.
+- **Clothes:** rubberised raincoat with placket, snaps, pocket flaps, taped seams, reflective band and drawcord hood; jeans with seams and
+  wet knees; laced boots; fingerless knitted gloves over bare, cold fingers.
+- **Grip:** every finger joint is solved to lie on the handlebar grip; thumb closed underneath. Two authored postures: riding, and standing astride the frame with one foot on the
+  ground after the crash.
+- **Bicycle:** tyre tread and reflective stripe, spokes with nipples, side-pull brakes on both rims, chain with real links and sprockets, lugs, head badge, ring
+  lock, kick stand, sprung saddle, reflectors, mud flap, chipped paint and road dirt.
+
+## 9. Sound synchronisation
+
+See [SOUND.md](SOUND.md): idea, cue sheet and the list of recordings. Sources sit in the 3-D scene; level, stereo position, air
 absorption, arrival delay and Doppler shift come from the animated camera and object positions.
-
-| Time s | Sound |
-|---|---|
-| 0.0 | Rain on road, drops on the hood close to both ears, chain and tyre hiss |
-| 0.55, 1.75, 3.6 … | Breath |
-| 5.9 | Rails begin to sing at 1.2 – 2.4 kHz |
-| 7.00 | Crows: wings and calls from the hut |
-| 7.35 | Two-tone horn from the right, delayed by distance / 343 |
-| 7.52 | Gasp |
-| 7.65 | Brake squeal |
-| 8.20 – 8.90 | Everything recorded slows and drops in pitch; 114 → 26 Hz sub fall |
-| 8.9 – 22.0 | Near silence, 13 dB under the horn: slow heart, one glassy chord, long reverb |
-| 10.2 | Breath of air as she leaves the body |
-| 15.5 | Lantern flame flutter |
-| 18.05 | Low impact on the keeper |
-| 20.2 | The cluster resolves to a fifth with the nod |
-| 21.0 – 22.0 | Reverse swell into the body, hard inhale |
-| 22.5 – 23.8 | Tyre dragged backward, stretched growl of the train |
-| 23.72 – 26.8 | Whip, sub impact, full pass with wheel clacks spaced by the real bogie distances |
-| 27.0 | Shaky breathing, rain returns |
-| 27.95 | Late crossing bell |
-| 29.8, 30.3, 30.8 | Three wet footsteps |
-| 29.6 | Flame, creak of the bail |
-| 31.95 | Puffed out; one small bell |

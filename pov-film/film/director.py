@@ -4,7 +4,7 @@ import numpy as np
 import bpy
 from mathutils import Matrix, Vector, Euler
 from . import geo, config as C, bicycle as BK, characters as CH, simulation as SM, weather as WX, camera_rig, wildlife
-from .timeline import TC, W_FREEZE, smooth, smoother, pulse, fbm1, spring
+from .timeline import TC, W_FREEZE, W_JAM, smooth, smoother, pulse, beats, fbm1, spring
 
 T = C.T
 t = np.arange(C.FRAMES) / C.FPS
@@ -17,40 +17,58 @@ def node_value(owner_tree, name, values):
 
 
 def bicycle_motion():
-    """Integrate the ride on vehicle time, then hand it to the keeper in the frozen world."""
+    """The ride on vehicle time: cruise, flight, panic braking, the board that breaks; then the keeper's pull."""
     w = TC.local("vehicles", t)
-    wg = np.linspace(0, float(w[-1]) + 0.1, 20000)
-    wb = float(TC.local("vehicles", T["brake"]))
-    v = C.BIKE_SPEED * (1 + 0.025 * fbm1(wg * 0.8, 3)) - 4.2 * np.maximum(wg - wb, 0)
-    v = np.where(wg <= W_FREEZE, np.maximum(v, 0), 0)
+    wg = np.linspace(0, float(w[-1]) + 0.1, 24000)
+    lw = lambda k: float(TC.local("vehicles", T[k]))
+    v = C.BIKE_SPEED + (C.FLEE_SPEED - C.BIKE_SPEED) * smoother(wg, lw("flee"), lw("flee") + 1.7)
+    v = v * (1 + 0.025 * fbm1(wg * 0.8, 3)) - 5.6 * np.maximum(wg - lw("brake"), 0)          # wet rims: 0.57 g at best
+    v = np.maximum(v, 0) * (1 - smooth(wg, W_JAM, W_JAM + 0.10))
     s = np.concatenate([[0], np.cumsum((v[1:] + v[:-1]) / 2 * np.diff(wg))])
-    s += C.FREEZE_Y - np.interp(W_FREEZE, wg, s)
+    s += C.FREEZE_Y - s[-1]
     y = np.interp(w, wg, s)
-    # the pull: he drags bicycle and rider clear while the world crawls
-    a, b = T["bullet_a"] - 0.05, T["bullet_b"] + 0.02
+    # the pull: he tears bicycle and rider out of the hole while the train is an arm's length away
+    a, b = T["pull_a"], T["pull_b"]
     pull = smoother(t, a, b)
     settle = np.where(t > b, 0.045 * np.exp(-(t - b) * 5) * np.sin((t - b) * 14), 0)
     y = y + (C.SAFE_Y - C.FREEZE_Y) * pull + settle
     dist = y - y[0]
-    riding = np.clip(np.interp(w, wg, v) / C.BIKE_SPEED, 0, 1) * (t < T["freeze_b"])
-    x = C.LANE_X + 0.055 * fbm1(w * 0.55, 11) * (1 - smooth(w, W_FREEZE - 2.2, W_FREEZE - 0.4))
+    vw = np.interp(w, wg, v)
+    riding = np.clip(vw / C.BIKE_SPEED, 0, 1)
+    fear = smoother(t, T["flee"], T["flee"] + 1.0) * (1 - smooth(t, T["brake"], T["brake"] + 0.2))
+    x = C.LANE_X + 0.055 * fbm1(w * 0.55, 11) * (1 - smooth(w, W_JAM - 2.2, W_JAM - 0.35))
     latv = np.gradient(x, 1 / C.FPS)
-    lean = spring(np.clip(latv * 0.9, -0.1, 0.1) + 0.016 * fbm1(w * 1.1, 12) * riding, 1 / C.FPS, 2.0)
-    tug = np.exp(-((t - (a + 0.45)) / 0.35) ** 2)
-    lean = lean + 0.030 * tug
-    dive = spring(np.where((t > T["brake"]) & (t < T["freeze_b"] + 0.2), -0.020, 0.0), 1 / C.FPS, 3.0, 0.6) * (t < T["restore_a"])
-    dive = np.where(t >= T["freeze_b"], dive[int(T["freeze_b"] * C.FPS)] * (1 - smooth(t, T["restore_a"], a + .3)), dive)
-    pitch = dive + 0.055 * pulse(t, a, a + 0.35, b - 0.25, b + 0.12)      # front wheel lifts as he hauls
-    bounce = 0.0030 * fbm1(dist * 1.5, 13) + 0.0016 * fbm1(dist * 6, 14)
-    bounce = bounce + 0.012 * np.exp(-((dist - (dist.max() * 0 + (-1.45 - y[0]) - 0.63)) / 0.10) ** 2) * (t < T["freeze_b"])
-    rear_lift = np.where(pitch > 0, 0.45 * np.sin(pitch), 0)
-    steer = 0.045 * fbm1(w * 1.3, 15) * (0.4 + 0.6 * riding) + 0.05 * tug
-    coast = float(TC.local("vehicles", 6.9))
-    cr = np.interp(w, wg, np.concatenate([[0], np.cumsum(np.diff(s) * (1 - smooth(wg[1:], coast, coast + 0.5)))])) / BK.GEAR
+    crank_ph = np.concatenate([[0], np.cumsum(np.diff(s) * (1 - smooth(wg[1:], lw("brake") - 0.25, lw("brake") - 0.05)))]) / BK.GEAR
+    cr = np.interp(w, wg, crank_ph)
     cr = cr - cr[-1]                                    # cranks come to rest level
-    speed = np.interp(w, wg, v) * TC.rate("vehicles", t)
-    return dict(y=y, x=x, lean=lean, pitch=pitch, bounce=bounce + rear_lift, steer=steer, heading=np.zeros_like(t) - 0.10 * latv,
-                crank=cr + 0.25, pedal=riding * (1 - smooth(w, coast, coast + 0.5)), speed=speed, dist=dist, w=w, pull=pull, world_speed=np.interp(w, wg, v))
+    lean = spring(np.clip(latv * 0.9, -0.1, 0.1) + 0.016 * fbm1(w * 1.1, 12) * riding, 1 / C.FPS, 2.0)
+    lean = lean + 0.045 * fear * np.sin(2 * np.pi * cr)  # out of the saddle: the frame rocks under every stroke
+    # trapped: the front wheel sits in the hole; she wrenches at the bars and it falls back
+    tug = pulse(t, T["tug1"], T["tug1"] + 0.10, T["tug1"] + 0.16, T["tug1"] + 0.30) + pulse(t, T["tug2"], T["tug2"] + 0.09, T["tug2"] + 0.13, T["tug2"] + 0.24)
+    tug_b = pulse(t, 22.42, 22.56, 22.62, 22.80)
+    stuck = smoother(t, T["jam"], T["jam"] + 0.09) * (1 - smoother(t, a + 0.10, a + 0.30))
+    th = -C.HOLE[2] / 1.08                              # front contact one hole-depth down, rear tyre on the deck
+    u = np.maximum(TC.local("vehicles", t) - W_JAM, 0)
+    hop = np.where(t >= T["jam"], 0.075 * np.exp(-u * 8) * np.sin(np.minimum(u * 15, np.pi)), 0)       # rear end kicks up
+    foot = smoother(t, T["jam"] + 0.12, T["jam"] + 0.42)                                               # left foot down
+    lean = lean - 0.050 * foot * (1 - 0.4 * smoother(t, 27.2, 28.2)) + 0.028 * (tug - 0.6 * tug_b)
+    yank = np.exp(-((t - (a + 0.30)) / 0.22) ** 2)
+    lean = lean + 0.040 * yank
+    dive = spring(np.where((t > T["brake"]) & (t < T["jam"]), -0.022, 0.0), 1 / C.FPS, 3.0, 0.6) * (t < T["freeze_b"])
+    lift = 0.070 * pulse(t, a, a + 0.24, b - 0.22, b + 0.10)       # front wheel comes up as he hauls
+    trapped = th * stuck + 0.030 * tug + 0.016 * tug_b
+    pitch = dive + trapped - hop + lift
+    z_rear = 0.45 * (trapped + lift)                    # rotating about the rear contact patch
+    z_front = 0.63 * hop                                # rotating about the front one
+    bounce = 0.0030 * fbm1(dist * 1.5, 13) + 0.0016 * fbm1(dist * 6, 14)
+    rails = [C.TRACK_GAUGE / 2 + 0.036 + 0.63, C.TRACK_GAUGE / 2 + 0.036 - 0.45]
+    for r in rails:                                     # each wheel meets the first rail
+        bounce = bounce + 0.012 * np.exp(-((y + r) / 0.08) ** 2) * (t < T["jam"])
+    steer = 0.045 * fbm1(w * 1.3, 15) * (0.4 + 0.6 * riding) * (1 + 0.8 * fear) * (1 - 0.8 * foot * (t < b)) + 0.13 * tug - 0.09 * tug_b + 0.05 * yank
+    heading = -0.10 * latv + 0.035 * smooth(t, T["brake"] + 0.25, T["jam"]) * (1 - pull)       # the tail steps out as she skids
+    speed = vw * TC.rate("vehicles", t)
+    return dict(y=y, x=x, lean=lean, pitch=pitch, bounce=bounce + z_rear + z_front, steer=steer, heading=heading, foot=foot, fear=fear,
+                crank=cr + 0.25, pedal=riding * (1 - smooth(t, T["brake"] - 0.25, T["brake"])), speed=speed, dist=dist, w=w, pull=pull, world_speed=vw)
 
 
 def animate_bicycle(bike, m):
@@ -64,10 +82,9 @@ def animate_bicycle(bike, m):
     for k in ("pedal_l", "pedal_r"):
         geo.key_array(bike[k], "rotation_euler", -ang, 0)
     # speed read-out: updates four times a second of vehicle time, holds during the freeze
-    sp = np.where(t < T["freeze_b"], m["world_speed"], np.where(t < T["restore_b"], m["world_speed"][int(T["freeze_b"] * C.FPS) - 3], 0)) * 3.6
     q = np.floor(m["w"] * 4) / 4
-    disp = np.interp(q, m["w"][: int(T["freeze_b"] * C.FPS)], sp[: int(T["freeze_b"] * C.FPS)])
-    disp = np.where(t < T["restore_b"], np.where(t < T["freeze_b"], disp, disp[int(T["freeze_b"] * C.FPS) - 1]), 0).round().astype(int)
+    disp = np.interp(q, m["w"], m["world_speed"] * 3.6)
+    disp = np.where(t < T["jam"] + 0.1, disp, 0).round().astype(int)
     for (d, seg), o in bike["segments"].items():
         on = []
         for v in disp:
@@ -85,6 +102,11 @@ def animate_train(train):
     x = C.LANE_X + C.TRAIN_GAP - C.TRAIN_SPEED * (w - W_FREEZE)
     sway = 0.004 * np.sin(w * 7.3) + 0.003 * np.sin(w * 11.9)
     geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, np.zeros_like(x), np.zeros_like(x)]))
+    # its light reaches the boards long before she dares to look up: a glow, then a hard rake across the trapped wheel
+    gain = np.interp(t, [0, 7.3, 8.0, 8.6, 9.0, 9.5], [0.4, 0.4, 4.0, 20.0, 9.0, 1.0])
+    for nm in ("LGT_train_L", "LGT_train_R", "LGT_train_top"):
+        o = bpy.data.objects[nm]
+        geo.key_array(o.data, "energy", o.data.energy * gain)
     rot = -(x - x[0]) / 0.46
     for o in train["wheels"]:
         geo.key_array(o, "rotation_euler", -rot, 1)
@@ -98,7 +120,7 @@ def animate_crossing(x, lights, tt=t):
     hit = b + 0.62
     bounce = np.where(tt > hit, np.abs(np.sin((tt - hit) * 9.0)) * 0.085 * np.exp(-(tt - hit) * 4.2), 0)
     ang = np.radians(84) * (1 - fall) + bounce
-    shiver = np.where(tt < b, 0.004 * np.sin(tt * 23) * smoother(tt, 23.8, 24.4) * (1 - smoother(tt, 26.8, 27.6)), 0)
+    shiver = np.where(tt < b, 0.004 * np.sin(tt * 23) * smoother(tt, 23.9, 24.5) * (1 - smoother(tt, 26.9, 27.7)), 0)
     for i, pv in enumerate(x["boom"]):
         d = int(i * 5)
         a = np.concatenate([np.full(d, ang[0]), ang[: len(ang) - d]]) if d else ang
@@ -114,6 +136,31 @@ def animate_crossing(x, lights, tt=t):
         geo.key_array(lamp, "energy", 34 * lev)
 
 
+def animate_deck(d):
+    """The board that breaks: swaps to its broken state in the frame of the impact and throws splinters."""
+    j = C.t2f(T["jam"])
+    geo.key_step(d["whole"], "hide_render", [(1, j - 1)], 0.0, 1.0)
+    geo.key_step(d["broken"], "hide_render", [(1, j - 1)], 1.0, 0.0)
+    rng = np.random.default_rng(41)
+    w = TC.local("simulation", t)
+    u = np.maximum(w - W_JAM, 0)
+    hx, hy, _ = C.HOLE
+    for o in d["chips"]:
+        v = np.array([rng.normal(0, 1.0), rng.normal(0.7, 0.9), rng.uniform(1.6, 3.7)])
+        p0 = np.array([hx + rng.uniform(-0.12, 0.12), hy + rng.uniform(-0.16, 0.16), 0.0])
+        land = (v[2] + math.sqrt(v[2] ** 2 + 2 * 9.81 * 0.004)) / 9.81
+        k = np.minimum(u, land)
+        slide = 0.10 * (1 - np.exp(-np.maximum(u - land, 0) * 9))
+        loc = np.column_stack([p0[0] + v[0] * (k + slide), p0[1] + v[1] * (k + slide), p0[2] + v[2] * k - 4.905 * k * k + 0.004])
+        loc[t < T["jam"], 2] = -0.13
+        spin = rng.uniform(-22, 22, 3)
+        rot = np.column_stack([spin[i] * k for i in range(3)])
+        flat = smooth(u, land * 0.8, land)[:, None]
+        rot = rot * (1 - flat) + np.array([0, 0, spin[2]]) * flat
+        geo.key_transform(o, loc=loc, rot=rot)
+        geo.key_step(o, "hide_render", [(1, j - 1)], 1.0, 0.0)
+
+
 def pendulum(tt, start, amp, freq, damp, phase=0.0):
     u = np.maximum(tt - start, 0)
     return np.where(tt >= start, amp * np.exp(-u * damp) * np.sin(2 * np.pi * freq * u + phase), 0)
@@ -126,20 +173,21 @@ def flame(tt, seed, on, off):
 
 def animate_hut(hut, lamp):
     """Cold lantern on the way in; gone in the freeze; lit and swinging at the end."""
-    gone = [(C.t2f(T["freeze_a"]) + 8, C.t2f(26.2))]
+    lit = T["lamp_lit"]
+    gone = [(C.t2f(T["freeze_a"]) + 8, C.t2f(lit))]
     for o in lamp["parts"] + [hut["cap"]]:
         geo.key_step(o, "hide_render", gone)
     ws = TC.local("simulation", t)
     wind = 0.030 * np.sin(ws * 3.1) + 0.02 * fbm1(ws * 1.7, 71)
-    geo.key_array(lamp["body"], "rotation_euler", wind + pendulum(t, 26.2, 0.42, 0.95, 0.24, 0.9), 0)
-    geo.key_array(lamp["body"], "rotation_euler", 0.4 * wind + pendulum(t, 26.2, 0.16, 0.95, 0.24, 0.1), 1)
-    f = flame(t, 80, 26.2, T["lantern_out"])
-    dip = 1 - 0.55 * pulse(t, 31.25, 31.45, 31.55, 31.75)               # one small bow before it goes out
+    geo.key_array(lamp["body"], "rotation_euler", wind + pendulum(t, lit, 0.42, 0.95, 0.24, 0.9), 0)
+    geo.key_array(lamp["body"], "rotation_euler", 0.4 * wind + pendulum(t, lit, 0.16, 0.95, 0.24, 0.1), 1)
+    f = flame(t, 80, lit, T["lantern_out"])
+    dip = 1 - 0.55 * pulse(t, T["lantern_out"] - 0.70, T["lantern_out"] - 0.50, T["lantern_out"] - 0.40, T["lantern_out"] - 0.20)               # one small bow before it goes out
     f = f * dip
     node_value(lamp["mat"].node_tree, "Strength", 95 * f)
     geo.key_array(lamp["light"].data, "energy", 26 * f)
     geo.key_array(lamp["flame"], "scale", 0.02 + 1.0 * np.clip(f, 0, 1.3), 2)
-    geo.key_array(hut["cap"], "delta_rotation_euler", pendulum(t, 26.2, 0.16, 1.3, 0.5), 0)
+    geo.key_array(hut["cap"], "delta_rotation_euler", pendulum(t, lit, 0.16, 1.3, 0.5), 0)
 
 
 def animate_keeper(k, cam, m):
@@ -151,16 +199,20 @@ def animate_keeper(k, cam, m):
     rack = np.column_stack([m["x"] - 0.045, m["y"] - 0.700, np.zeros(n)])
     loc[:, 0] = rack[:, 0] - grip.x
     loc[:, 1] = rack[:, 1] - grip.y
-    ap = t < 3.0
-    loc[ap] = np.column_stack([m["x"][ap] - 0.98, m["y"][ap] - 3.0, np.zeros(ap.sum())])
+    ap = t < 4.6
+    # first glance: a man on the road, following. second glance: he has almost got her
+    back = np.where(t < 2.2, -4.1 + 0.25 * smoother(t, 0.6, 1.8), -2.55 + 1.15 * smoother(t, T["mirror2_hold"] - 0.30, T["mirror2_out"] - 0.10))
+    side = -0.292 - 0.688 * (0.465 - back) / 3.465            # stay on the line the mirror looks along
+    drop = np.where(t < 2.2, 0.0, -0.215)
+    loc[ap] = np.column_stack([m["x"] + side, m["y"] + back, drop])[ap]
     loc[:, 0] += 0.004 * fbm1(t * 0.5, 91)
     geo.key_transform(root, loc=loc)
-    show = [(C.t2f(T["mirror_in"] - .2), C.t2f(T["mirror_out"] - .30)), (C.t2f(15.15), C.t2f(23.85))]
+    show = [(C.t2f(T["mirror_in"] - .2), C.t2f(T["mirror_out"] - .10)), (C.t2f(T["mirror2_in"] - .1), C.t2f(T["mirror2_out"])), (C.t2f(T["hand_reveal"] - 1.0), C.t2f(T["pull_b"] + .30))]
     for o in k.objects():
         geo.key_step(o, "hide_render", show, 0.0, 1.0)
     # gaze: straight along the pull until the consciousness arrives, then he looks at us
     head_w = root.matrix_world.translation
-    turn = smoother(t, T["keeper_turn"], T["keeper_turn"] + 1.35) * (1 - smoother(t, 21.3, 21.9))
+    turn = smoother(t, T["keeper_turn"], T["keeper_turn"] + 1.35) * (1 - smoother(t, T["ret"] + 0.3, T["back"]))
     face = np.column_stack([loc[:, 0], loc[:, 1] + 0.18, np.full(n, 1.45)])
     d = cam["pos"] - face
     yaw = np.degrees(np.arctan2(d[:, 0], d[:, 1]))
@@ -173,13 +225,14 @@ def animate_keeper(k, cam, m):
         nt = bpy.data.materials[nm].node_tree
         node_value(nt, "sup_time", sup)
         # he condenses out of the fog as we come round the bicycle
-        node_value(nt, "visibility", np.where(t < 3, 1.45, smoother(t, 15.5, 17.7)) * (1 - smoother(t, 23.2, 23.85)))
+        node_value(nt, "visibility", np.where(t < 4.6, 1.45, smoother(t, T["hand_reveal"] - 0.9, T["keeper_reveal"] + 0.1)) * (1 - smoother(t, T["pull_b"] - 0.25, T["pull_b"] + 0.30)))
     WX.set_gn(k.specks[0], k.specks[1], "Time", sup)
     geo.key_transform(k.specks[0], loc=loc)
+    k.path = loc
     f = flame(t, 85, 0.0, 99)
-    vis = np.where(t < 3, 1.0, smoother(t, 15.2, 16.1))
+    vis = np.where(t < 4.6, 1.0, smoother(t, T["hand_reveal"] - 1.0, T["hand_reveal"] - 0.1))
     node_value(k.lamp["mat"].node_tree, "Strength", 85 * f * vis)
-    geo.key_array(k.lamp["light"].data, "energy", (15 * (t > 3) + 24 * (t < 3)) * f * vis)
+    geo.key_array(k.lamp["light"].data, "energy", (15 * (t > 4.6) + 24 * (t < 4.6)) * f * vis)
     geo.key_array(k.lamp["body"], "rotation_euler", 0.05 * np.sin(sup * 2.1) + 0.03 * fbm1(sup, 94), 0)
     geo.key_array(k.lamp["body"], "rotation_euler", 0.06 * np.sin(sup * 1.7 + 1), 1)
 
@@ -188,9 +241,14 @@ def animate_rider(h, m, cam):
     """Swap what the lens may see of her own body as consciousness leaves and returns."""
     SM.key_cache(h.parts["jacket"], TC.local("simulation", t))
     SM.key_cache(h.parts["sleeves"], TC.local("simulation", t))
+    SM.key_cache(h.core, TC.local("simulation", t))
     head = np.array(cam["eye"])
     d = np.linalg.norm(cam["pos"] - head, axis=1)
     inside = np.where((t < T["detach"]) | (t >= T["back"]), True, d < 0.50)
+    # she stares at the train from the moment she hears it
+    turn = smoother(t, T["head_turn"], T["head_turn"] + 0.35)
+    w = TC.local("simulation", t)
+    h.key_head(CH.STARE[0] * turn, CH.STARE[1] * turn, np.array([h.stand(a) for a in w]))
     fr = np.where(~inside)[0] + 1
     rng = [(int(fr[0]), int(fr[-1]))]
     for k in CH.POV_HIDDEN:
@@ -212,7 +270,7 @@ def animate_weather(scene, rain, splash, cam):
         WX.set_gn(rain[0], rain[1], "Centre", ctr[:, i], i)
         WX.set_gn(rain[0], rain[1], "Eye", cam["pos"][:, i], i)
     # the mirror is the first story beat: keep reflected streaks out of it while she looks
-    geo.key_step(rain[0], "visible_glossy", [(1, C.t2f(2.4))], 0.0, 1.0)
+    geo.key_step(rain[0], "visible_glossy", [(1, C.t2f(5.6))], 0.0, 1.0)
     WX.set_gn(splash[0], splash[1], "Time", w + 20)
     WX.set_gn(splash[0], splash[1], "CentreY", np.clip(cam["pos"][:, 1], -90, 60))
     node_value(scene.world.node_tree, "env_time", w)
@@ -221,12 +279,20 @@ def animate_weather(scene, rain, splash, cam):
 
 def exposure(scene, base):
     """Iris behaviour: eases down for the headlamps, opens again in the dark that follows."""
-    ev = base + 0.75 * (1 - smoother(t, 6.4, 8.0))                            # eyes wide open on the dark road
-    ev = ev - 0.55 * smoother(t, 7.5, 8.6) * (1 - smoother(t, 10.6, 12.2))
-    ev = ev - 0.25 * smoother(t, 14.6, 15.6) * (1 - smoother(t, 16.6, 17.6))
-    ev = ev + 0.30 * smoother(t, 17.4, 18.6) * (1 - smoother(t, 21.0, 21.6))
-    ev = ev - 0.55 * smoother(t, 21.7, 22.2) * (1 - smoother(t, 24.0, 25.2))
-    ev = ev + 0.20 * smoother(t, 27.0, 28.5)
+    ev = base + 0.75 * (1 - smoother(t, 8.75, 9.35))                            # eyes wide open on the dark road
+    ev = ev - 0.60 * smoother(t, 9.0, 9.8) * (1 - smoother(t, 11.6, 13.0))
+    ev = ev - 1.15 * smoother(t, 14.2, 14.8) * (1 - smoother(t, 15.9, 16.6))
+    ev = ev + 0.30 * smoother(t, 17.6, 18.7) * (1 - smoother(t, 20.9, 21.5))
+    ev = ev - 0.60 * smoother(t, 21.6, 22.1) * (1 - smoother(t, 24.1, 25.3))
+    ev = ev + 0.20 * smoother(t, 27.4, 28.9)
     ev = ev - 5.0 * smoother(t, T["lantern_out"] + 0.10, T["end"] - 0.10)     # the lamp was the last light
-    geo.key_array(scene.view_settings, "exposure", ev) if False else None
     return ev
+
+
+def tunnel():
+    """Tunnel vision: how far the edges of sight close in (0..1). Every beat of fear squeezes it."""
+    k = 0.30 * beats(t, C.BEATS_FEAR) * smoother(t, T["jam"], T["jam"] + 1.2)
+    k = np.maximum(k, 0.42 * beats(t, C.BEATS_HELD, 0.06, 0.32))
+    k = np.maximum(k, 0.95 * beats(t, C.BEATS_BULLET, 0.06, 0.28))
+    k = np.maximum(k, 0.35 * pulse(t, T["mirror2_in"] + 0.2, T["mirror2_hold"] + 0.2, T["mirror2_out"], T["mirror2_out"] + 0.6))
+    return np.clip(k, 0, 1)

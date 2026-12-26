@@ -45,6 +45,21 @@ def _load_base():
     return _cache["base"]
 
 
+def skin_regions():
+    """Per-vertex weights of named skin regions (see scripts/make_face_masks.py)."""
+    if "regions" not in _cache:
+        n = len(_load_base()[0])
+        with gzip.open(os.path.join(C.ASSETS, "skin_regions.json.gz"), "rt") as f:
+            d = json.load(f)
+        out = {}
+        for k, v in d.items():
+            a = np.zeros(n)
+            a[[int(i) for i in v]] = list(v.values())
+            out[k.replace("-", "_")] = a
+        _cache["regions"] = out
+    return _cache["regions"]
+
+
 def _target(path):
     out_i, out_d = [], []
     with gzip.open(os.path.join(C.ASSETS, "targets", path + ".target.gz"), "rt") as f:
@@ -57,9 +72,10 @@ def _target(path):
 
 
 class Human:
-    """female / old are 0..1 macro weights; the character faces +Y after placement."""
+    """female / old are 0..1 macro weights; the character faces +Y after placement.
+    shape: extra body targets, face: expression targets (both {target path: weight})."""
 
-    def __init__(self, name, female=0.5, old=0.0, height=0.0, stature=None):
+    def __init__(self, name, female=0.5, old=0.0, height=0.0, stature=None, shape=None, face=None):
         self.name = name
         V, self.faces, self.groups, joints, self.weights, self.rig = _load_base()
         V = V.copy()
@@ -75,15 +91,26 @@ class Human:
         if height > 0:
             i, d = _target("height/male-old-averagemuscle-averageweight-maxheight")
             np.add.at(V, i, d * height)
+        for k, wt in (shape or {}).items():
+            i, d = _target(k)
+            np.add.at(V, i, d * wt)
         # MakeHuman (x, y-up, z-forward) decimetres -> Blender metres, facing +Y
-        P = np.column_stack([-V[:, 0], V[:, 2], V[:, 1]]) * 0.1
+        conv = lambda q: np.column_stack([-q[:, 0], q[:, 2], q[:, 1]]) * 0.1
+        P = conv(V)
+        E = np.zeros_like(V)                  # the expression is kept apart: hair, lashes and masks use the neutral face
+        for k, wt in (face or {}).items():
+            i, d = _target(k)
+            np.add.at(E, i, d * wt)
+        E = conv(E)
         body = np.unique(np.concatenate([f for f, g in zip(self.faces, self.groups) if g == "body"]))
         if stature:
-            P *= stature / np.ptp(P[body, 2])
+            k = stature / np.ptp(P[body, 2])
+            P, E = P * k, E * k
         P[:, 2] -= P[body, 2].min()
-        self.P = P
-        self.body_idx = body
+        self.neutral = P
         self.J = {k: P[v].mean(0) for k, v in joints.items()}
+        self.P = P = P + E
+        self.body_idx = body
         self.W = {k: (np.array([i for i, _ in v], int), np.array([w for _, w in v], float)) for k, v in self.weights.items()}
         self.arm = None
 
@@ -140,6 +167,10 @@ class Human:
             P = post(P)
         me = geo.mesh(name, P, F, mat)
         store_rest(me)
+        if group == "body":
+            for k, w in skin_regions().items():          # lips, lids, ears, nails... as vertex weights for the skin shader
+                if w[idx].max() > 0.05:
+                    me.attributes.new(k, "FLOAT", "POINT").data.foreach_set("value", w[idx].astype(np.float32))
         o = geo.add(name, me, col)
         if skin:
             self.skin(o, idx)

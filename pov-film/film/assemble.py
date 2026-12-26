@@ -28,6 +28,7 @@ def build(profile="preview", verbose=True):
     ENV.terrain(env)
     ENV.road(env)
     ENV.railway(env)
+    boards = ENV.deck(env)
     ENV.ballast(env)
     x = ENV.crossing(env)
     hut = ENV.hut(env)
@@ -63,6 +64,7 @@ def build(profile="preview", verbose=True):
     camd = camera_rig.animate(cam, D.t, m)
     D.animate_rider(rider, m, camd)
     D.animate_crossing(x, lights)
+    D.animate_deck(boards)
     D.animate_hut(hut, lamp)
     D.animate_keeper(keeper, camd, m)
     spirit.animate(D.t)
@@ -73,13 +75,13 @@ def build(profile="preview", verbose=True):
     D.animate_weather(S, rain, splash, camd)
     tw = TC.local("world", D.t)
     wildlife.build(wild, tw, tw)
-    wildlife.blown_leaves(fx, tw, W_FREEZE, keepout=camd["pos"][(D.t > 7.5) & (D.t < 24.5)][::4])
+    wildlife.blown_leaves(fx, tw, W_FREEZE, keepout=camd["pos"][(D.t > C.T["jam"]) & (D.t < 24.6)][::4])
     log("animation")
     np.savez(os.path.join(C.CACHE, "motion.npz"), cam_pos=camd["pos"], cam_yaw=camd["yaw"], cam_pitch=camd["pitch"], y=m["y"], x=m["x"], w=m["w"],
-             world_speed=m["world_speed"], nose=nose, dist=m["dist"])
+             world_speed=m["world_speed"], nose=nose, dist=m["dist"], keeper=keeper.path)
     post.render_settings(S, profile)
-    post.compositor(S, D.exposure(S, BASE_EXPOSURE))
-    for nm in ("mirror", "hut", "horn", "freeze_b", "detach", "hand_reveal", "keeper_reveal", "restore_a", "restore_b", "barrier", "lantern_out"):
+    post.compositor(S, D.exposure(S, BASE_EXPOSURE), D.tunnel())
+    for nm in ("mirror", "mirror2", "flee", "mirror3", "hut", "brake", "jam", "horn", "freeze_b", "detach", "face", "hand_reveal", "keeper_reveal", "restore_a", "pull_a", "restore_b", "barrier", "lantern_out"):
         key = nm if nm in C.T else nm + "_in"
         S.timeline_markers.new(nm.upper(), frame=C.t2f(C.T[key]))
     S.frame_set(1)

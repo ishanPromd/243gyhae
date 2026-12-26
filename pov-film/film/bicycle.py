@@ -34,11 +34,15 @@ def wheel(name, col, teeth=False):
     rim = [(0.313, -0.0105), (0.318, -0.0125), (0.305, -0.0125), (0.296, -0.006), (0.294, 0.0),
            (0.296, 0.006), (0.305, 0.0125), (0.318, 0.0125), (0.313, 0.0105)]
     b.lathe(rim, 96, rot=(0, math.pi / 2, 0), mat=al)
-    for a in range(0, 360, 6):  # tread blocks
-        for sx in (-1, 1):
-            t = math.radians(a + (3 if sx > 0 else 0))
-            r = R - 0.0005
-            b.box((0.009, 0.015, 0.0014), (sx * 0.0075, r * math.cos(t), r * math.sin(t)), (t - math.pi / 2, 0, 0), rub)
+    for a in np.arange(0, 360, 4.0):  # tread: centre bars and shoulder lugs
+        for sx, w, off, dr in ((-1, 0.0062, 0.0, 0.0002), (1, 0.0062, 2.0, 0.0002), (-1.95, 0.0048, 2.0, 0.0042), (1.95, 0.0048, 0.0, 0.0042)):
+            t = math.radians(a + off)
+            r = R - dr
+            b.box((w, 0.0135, 0.0022), (sx * 0.0062, r * math.cos(t), r * math.sin(t)), (t - math.pi / 2, 0, 0), rub)
+    tape = M.simple("SidewallTape", (0.42, 0.43, 0.42), 0.35)
+    for s in (-1, 1):                 # reflective sidewall line and bead
+        b.lathe([(0.3235, s * 0.0198), (0.3275, s * 0.0207), (0.3315, s * 0.0205)], 96, rot=(0, math.pi / 2, 0), mat=tape)
+        b.lathe([(0.3140, s * 0.0135), (0.3165, s * 0.0160), (0.3190, s * 0.0165)], 96, rot=(0, math.pi / 2, 0), mat=rub)
     b.cyl(0.017, (-0.030, 0, 0), (0.030, 0, 0), ch, 20, bevel=0.002)
     for s in (-1, 1):
         b.cyl(0.029, (s * 0.026, 0, 0), (s * 0.030, 0, 0), ch, 24)
@@ -48,6 +52,12 @@ def wheel(name, col, teeth=False):
             b.cyl(0.00115, (s * 0.028, 0.026 * math.cos(h), 0.026 * math.sin(h)),
                   (s * 0.004, 0.297 * math.cos(a), 0.297 * math.sin(a)), ch, 5, caps=False)
     b.cyl(0.0045, (-0.062, 0, 0), (0.062, 0, 0), ch, 10)
+    for s in (-1, 1):
+        b.cyl(0.0085, (s * 0.063, 0, 0), (s * 0.071, 0, 0), ch, 6)
+        b.lathe([(0.0, 0.006), (0.005, 0.005), (0.0062, 0.0)], 12, (s * 0.071, 0, 0), (0, s * math.pi / 2, 0), ch)
+        for k in range(16):           # nipples
+            a = 2 * math.pi * k / 16 + (0 if s > 0 else math.pi / 16)
+            b.cyl(0.0019, (s * 0.004, 0.284 * math.cos(a), 0.284 * math.sin(a)), (s * 0.002, 0.2965 * math.cos(a), 0.2965 * math.sin(a)), al, 6)
     b.box((0.003, 0.012, 0.035), (0.0, 0.0, 0.312), (0, 0, 0), ch)  # valve
     b.box((0.055, 0.004, 0.022), (0, 0, 0.17), mat=M.emitter("SpokeReflector", (1.0, 0.95, 0.85), 0.05), bevel=0.001)
     return geo.add(name, b.build(name), col)
@@ -75,6 +85,74 @@ def fender(b, centre, a0, a1, mat, stays):
                   (s * 0.026, centre.y + (R + 0.014) * math.cos(a), centre.z + (R + 0.014) * math.sin(a)), M.chrome(), 6)
 
 
+def stripe(b, centre, a0, a1, mat):
+    """Two thin lining stripes that follow the mudguard."""
+    n = 40
+    for x0, x1, h in ((-0.0135, -0.0110, 0.0022), (0.0110, 0.0135, 0.0022)):
+        V = []
+        for i in range(n + 1):
+            a = math.radians(a0 + 3 + (a1 - a0 - 6) * i / n)
+            for x in (x0, x1):
+                hh = np.interp(abs(x), (0, 0.011, 0.022), (0.003, 0.002, -0.003))
+                r = R + 0.0244 + hh
+                V.append((x, centre.y + r * math.cos(a), centre.z + r * math.sin(a)))
+        b.raw(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], mat)
+
+
+def calliper(b, wheel_c, up, fwd, mats):
+    """Dual-pivot rim brake: up = direction from the hub to the brake, fwd = side it is bolted on."""
+    al, bk, rub, ch = mats
+    up, fwd = Vector(up).normalized(), Vector(fwd).normalized()
+    X = Vector((1, 0, 0))
+    at = lambda x, r, f: wheel_c + up * r + fwd * f + X * x
+    b.cyl(0.0040, at(0, 0.385, -0.030), at(0, 0.385, 0.026), ch, 12)
+    b.cyl(0.0085, at(0, 0.385, 0.012), at(0, 0.385, 0.024), ch, 6)
+    for s in (-1, 1):
+        rad = [0.0080] * 5 + [0.0068] * 5 + [0.0055] * 6
+        pts = [at(-s * 0.010, 0.402, 0.013), at(s * 0.016, 0.396, 0.013), at(s * 0.040, 0.366, 0.012), at(s * 0.036, 0.322, 0.010)]
+        b.tube(pts, np.interp(np.linspace(0, 1, 16), np.linspace(0, 1, len(rad)), rad), al, 12, res=5)
+        b.tube([at(-s * 0.010, 0.402, 0.013), at(-s * 0.030, 0.414, 0.012), at(-s * 0.048, 0.412, 0.011)], 0.0045, al, 10, res=5)
+        # shoe holder and pad against the rim wall
+        side = fwd.cross(up).normalized()
+        tang = up.cross(X).normalized()
+        c = at(s * 0.0205, 0.306, 0.006)
+        q = Matrix((X, tang, up)).transposed().to_quaternion()
+        b.box((0.0080, 0.052, 0.012), c, q, rub, 0.002)
+        b.box((0.0050, 0.054, 0.014), c + X * (s * 0.0060), q, bk, 0.0015)
+        b.cyl(0.0042, c + X * (s * 0.004), at(s * 0.044, 0.318, 0.010), ch, 10)
+
+
+def chain(b, c0, r0, c1, r1, x, mat):
+    """Roller chain wrapped round two sprockets in the plane x = const."""
+    c0, c1 = Vector(c0), Vector(c1)
+    d = Vector((0, c1.y - c0.y, c1.z - c0.z))
+    L, base = d.length, math.atan2(d.z, d.y)
+    al = math.acos((r0 - r1) / L)
+    path = []
+    for a in np.linspace(base + al, base + 2 * math.pi - al, 60):
+        path.append((c0.y + r0 * math.cos(a), c0.z + r0 * math.sin(a)))
+    for a in np.linspace(base - al, base + al, 24):
+        path.append((c1.y + r1 * math.cos(a), c1.z + r1 * math.sin(a)))
+    P = np.array(path + path[:1])
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    n = int(round(s[-1] / 0.0127))
+    q = np.linspace(0, s[-1], n, endpoint=False)
+    Y, Z = np.interp(q, s, P[:, 0]), np.interp(q, s, P[:, 1])
+    for i in range(n):
+        j = (i + 1) % n
+        ang = math.atan2(Z[j] - Z[i], Y[j] - Y[i])
+        b.cyl(0.0040, (x - 0.0045, Y[i], Z[i]), (x + 0.0045, Y[i], Z[i]), mat, 8)
+        off = 0.0038 if i % 2 else 0.0052
+        for sx in (-1, 1):
+            b.box((0.0011, 0.0205, 0.0086), (x + sx * off, (Y[i] + Y[j]) / 2, (Z[i] + Z[j]) / 2), (ang, 0, 0), mat, 0.0005, 1)
+
+
+def toothed(b, r, teeth, x, w, mat):
+    for k in range(teeth):
+        a = 2 * math.pi * k / teeth
+        b.box((w, 0.0062, 0.0085), (x, r * math.cos(a), r * math.sin(a)), (a - math.pi / 2, 0, 0), mat, 0.0012, 1)
+
+
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc",
        "8": "abcdefg", "9": "abcdfg", " ": "", "-": "g"}
 
@@ -98,11 +176,59 @@ def build(col):
     for s in (-1, 1):
         b.tube([(s * 0.018, 0, BB.z), (s * 0.034, -0.10, 0.295), (s * 0.058, -0.42, R - 0.005), (s * 0.060, -0.45, R)], 0.0095, paint, 14, res=6)
         b.tube([(s * 0.014, -0.165, 0.765), (s * 0.040, -0.22, 0.68), (s * 0.058, -0.44, R + 0.02), (s * 0.060, -0.45, R)], 0.0070, paint, 12, res=6)
-    b.cyl(0.0132, seat_top, (0, -0.225, 0.905), ch, 20)
+    b.cyl(0.0132, seat_top, (0, -0.218, 0.872), ch, 20)
     b.cyl(0.0205, seat_top - Vector((0, -0.006, 0.018)), seat_top + Vector((0, -0.004, 0.010)), al, 20, bevel=0.002)
-    # chain case, chain-side
-    b.box((0.022, 0.50, 0.070), (0.052, -0.215, 0.318), (math.radians(-8), 0, 0), bk, 0.010)
-    b.cyl(0.098, (0.042, 0, BB.z), (0.062, 0, BB.z), bk, 48, bevel=0.005)
+    # brazed lugs, seat cluster, cable stops, head badge, lining
+    line = M.lining()
+    for p, q in ((HEAD_LO + AXIS * 0.155, Vector((0, -0.158, 0.755))), (HEAD_LO + AXIS * 0.035, BB)):
+        d = (q - p).normalized()
+        b.cyl(0.0205, p + d * 0.012, p + d * 0.052, paint, 24, r2=0.0192, bevel=0.0015)
+        b.cyl(0.0190, p + d * 0.052, p + d * 0.056, line, 24)
+        b.cyl(0.0205, q - d * 0.050, q - d * 0.014, paint, 24, r2=0.0205, bevel=0.0015)
+    for z in (0.030, 0.150):
+        b.cyl(0.0218, HEAD_LO + AXIS * (z - 0.016), HEAD_LO + AXIS * (z + 0.016), paint, 28, bevel=0.002)
+    b.cyl(0.0198, BB + Vector((0, -0.170, 0.500)), BB + Vector((0, -0.183, 0.535)), paint, 24, bevel=0.002)
+    ds = (BB - (HEAD_LO + AXIS * 0.035)).normalized()
+    for u in (0.20, 0.215, 0.30, 0.315):                       # two lining bands on the down tube
+        c = HEAD_LO + AXIS * 0.035 + ds * u
+        b.cyl(0.0188, c, c + ds * (0.004 if u in (0.20, 0.315) else 0.0015), line, 28)
+    badge = HEAD_LO + AXIS * 0.095 + Vector((0, 0.0188, 0.007))
+    b.lathe([(0.0, 0.0030), (0.010, 0.0026), (0.0125, 0.0010), (0.0125, -0.002)], 24, badge, (-math.pi / 2 + 0.35, 0, 0), ch, scale=(0.8, 1.25, 1))
+    # drivetrain: sprocket, chain and an open guard so the works can be seen
+    cs = M.chain_steel()
+    chain(b, BB, 0.0905, REAR, 0.0385, 0.064, cs)
+    b2 = geo.Builder()
+    toothed(b2, 0.0385, 18, 0.0, 0.0024, cs)
+    b2.lathe([(0.014, -0.0012), (0.0375, -0.0012), (0.0375, 0.0012), (0.014, 0.0012)], 36, rot=(0, math.pi / 2, 0), mat=cs)
+    geo.add("BIKE_sprocket", b2.build("BIKE_sprocket"), col, (0.064, REAR.y, REAR.z), parent=root)
+    guard, F = [], []
+    arc = [(BB.y + 0.112 * math.cos(a), BB.z + 0.112 * math.sin(a)) for a in np.linspace(math.radians(-12), math.radians(100), 22)] + [(-0.10, 0.400), (-0.20, 0.404), (-0.30, 0.404), (-0.385, 0.398)]
+    for y, z in arc:
+        cy, cz = BB.y, BB.z
+        inner = 0.80 if y > -0.03 else 0.93
+        guard += [(0.0740, y, z), (0.0775, y, z - 0.002), (0.0775, cy + (y - cy) * (inner if y > -0.03 else 1), cz + (z - cz) * inner - (0 if y > -0.03 else 0.016))]
+    for i in range(len(arc) - 1):
+        for j in range(2):
+            F.append((i * 3 + j, i * 3 + j + 1, (i + 1) * 3 + j + 1, (i + 1) * 3 + j))
+    b.raw(guard, F, paint)
+    b.raw([(x - 0.0014, y, z) for x, y, z in guard], [f[::-1] for f in F], paint)
+    b.cyl(0.0030, (0.0750, -0.30, 0.395), (0.050, -0.30, 0.330), ch, 8)
+    # kick stand, folded back; ring lock on the seat stays
+    b.box((0.050, 0.034, 0.012), (-0.030, -0.085, 0.292), mat=al, bevel=0.003)
+    b.tube([(-0.052, -0.085, 0.290), (-0.066, -0.13, 0.270), (-0.078, -0.33, 0.245)], [0.0085, 0.0085, 0.008, 0.008, 0.0075, 0.0075, 0.007, 0.007, 0.007, 0.007, 0.0075], al, 12, res=5)
+    b.cyl(0.0110, (-0.078, -0.325, 0.2455), (-0.079, -0.352, 0.242), M.rubber(), 14, bevel=0.002)
+    lc, lu = Vector((0, -0.262, 0.612)), (Vector((0, -0.158, 0.755)) - Vector((0, -0.45, R))).normalized()
+    ln = Vector((0, lu.z, -lu.y))
+    ring = [lc + Vector((0.052 * math.cos(a), 0, 0)) - ln * (0.058 * math.sin(a) - 0.020) for a in np.linspace(math.radians(-35), math.radians(215), 26)]
+    b.tube(ring, 0.0085, bk, 12)
+    b.box((0.050, 0.030, 0.034), lc + Vector((0.058, 0, 0)) - ln * -0.010, (math.radians(-35), 0, 0), bk, 0.006)
+    b.box((0.012, 0.004, 0.016), lc + Vector((0.080, 0.012, 0.010)), (math.radians(-35), 0, 0.2), ch, 0.0015)
+    # rear brake on the bridge, its cable along the top tube
+    calliper(b, REAR, (0, 0.52, 0.85), (0, -0.85, 0.52), (al, bk, rub, ch))
+    b.cyl(0.0060, (-0.036, -0.232, 0.690), (0.036, -0.232, 0.690), paint, 12)
+    b.tube([HEAD_LO + AXIS * 0.150 + Vector((0.0, 0.02, 0.012)), (0.006, 0.25, 0.8090), (0.006, 0.0, 0.7870), (0.006, -0.12, 0.7765), (0.016, -0.20, 0.745), (0.044, -0.255, 0.726)], 0.0026, rub, 8, res=7)
+    for y in (0.22, 0.05, -0.10):
+        b.cyl(0.0165, (0, y, 0.785 - 0.0525 * (0.22 - y) + 0.0), (0, y - 0.006, 0.785 - 0.0525 * (0.226 - y)), ch, 20)
     # rear rack (what the keeper takes hold of)
     rack = [(-0.055, -0.20, 0.785), (-0.062, -0.42, 0.79), (-0.062, -0.70, 0.79), (-0.035, -0.745, 0.79),
             (0.035, -0.745, 0.79), (0.062, -0.70, 0.79), (0.062, -0.42, 0.79), (0.055, -0.20, 0.785)]
@@ -114,13 +240,17 @@ def build(col):
         for y in (-0.42, -0.64):
             b.cyl(0.0040, (s * 0.062, y, 0.79), (s * 0.062, -0.455, R + 0.03), ch, 8)
     fender(b, REAR, 35, 205, paint, (75, 150))
+    stripe(b, REAR, 35, 205, line)
+    b.lathe([(0.0, 0.006), (0.020, 0.005), (0.024, 0.0), (0.024, -0.004)], 24, (0, -0.822, 0.420), (math.pi / 2 - 0.25, 0, 0), M.simple("RearReflector", (0.30, 0.006, 0.010), 0.08, coat=1.0))
+    for s in (-1, 1):                                           # saddle springs
+        b.tube([(s * 0.052 + 0.0125 * math.cos(a), -0.345 + 0.0125 * math.sin(a), 0.860 + 0.0052 * a / math.pi) for a in np.linspace(0, 11 * math.pi, 100)], 0.0026, ch, 7)
     # rear lamp housing
     b.box((0.075, 0.030, 0.045), (0, -0.760, 0.745), mat=bk, bevel=0.010)
     # saddle
     sv, sf = saddle()
     b.raw(sv, sf, M.leather("Saddle", (0.028, 0.017, 0.012)))
     for s in (-1, 1):
-        b.tube([(s * 0.02, -0.12, 0.925), (s * 0.03, -0.20, 0.905), (s * 0.035, -0.30, 0.915), (s * 0.03, -0.36, 0.945)], 0.0035, ch, 8, res=5)
+        b.tube([(s * 0.02, -0.12, 0.892), (s * 0.03, -0.20, 0.872), (s * 0.035, -0.30, 0.882), (s * 0.03, -0.36, 0.912)], 0.0035, ch, 8, res=5)
     frame = geo.add("BIKE_frame", b.build("BIKE_frame"), col)
     frame.parent = root
     out["frame"] = frame
@@ -146,6 +276,19 @@ def build(col):
                [0.0125, 0.0120, 0.0120, 0.0118, 0.0112, 0.0108, 0.0104, 0.0100, 0.0096, 0.0092, 0.0088, 0.0086, 0.0084, 0.0082, 0.0080, 0.0078, 0.0076, 0.0075, 0.0075],
                paint, 16, res=6)
     fender(b, FRONT, 8, 165, paint, (40, 100))
+    line = M.lining()
+    stripe(b, FRONT, 8, 165, line)
+    flap, k = [], 7                                             # rubber mud flap
+    a0 = math.radians(165)
+    for i in range(6):
+        for x in np.linspace(-0.027, 0.027, k):
+            r = R + 0.024 - 0.010 * (abs(x) / 0.027) ** 3
+            u = i / 5
+            flap.append((x * (1 + 0.35 * u), FRONT.y + r * math.cos(a0 + 0.20 * u) - 0.004 * u, FRONT.z + r * math.sin(a0 + 0.20 * u)))
+    ff = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(5) for j in range(k - 1)]
+    b.raw(flap, ff, rub)
+    b.raw([(x, y - 0.0022, z) for x, y, z in flap], [f[::-1] for f in ff], rub)
+    calliper(b, FRONT, crown - FRONT, (0, 0.95, 0.30), (al, bk, rub, ch))
     # quill stem and handlebar
     b.cyl(0.0112, HEAD_HI, HEAD_HI + AXIS * 0.125, ch, 20)
     top = HEAD_HI + AXIS * 0.125
@@ -183,7 +326,7 @@ def build(col):
              (0.0335, 0.024)], 40, lamp, (-math.pi / 2 - 0.12, 0, 0), ch)
     b.tube([lamp + Vector((0, -0.01, -0.03)), (0, 0.475, 0.935), HEAD_HI + Vector((0, 0.02, -0.01))], 0.0055, bk, 10, res=5)
     # mirror stalk and shell
-    mc = Vector((-0.292, 0.465, 1.205))
+    mc = Vector(C.MIRROR)
     b.cyl(0.0165, Vector((-0.186, 0.419, 1.0935)), Vector((-0.176, 0.421, 1.0925)), bk, 20, bevel=0.002)
     b.tube([(-0.181, 0.424, 1.105), (-0.200, 0.440, 1.140), (-0.250, 0.468, 1.160), mc - mirror_aim(mc) * 0.014 + Vector((0.012, 0, -0.026))], 0.0040, bk, 10, res=7)
     aim = mirror_aim(mc)
@@ -249,7 +392,12 @@ def build(col):
         b.box((0.016, 0.030, 0.185), (s * 0.078, 0, d * 0.080), mat=al, bevel=0.006, taper=None)
         b.cyl(0.020, (s * 0.068, 0, 0), (s * 0.088, 0, 0), al, 24, bevel=0.003)
         b.cyl(0.0062, (s * 0.080, 0, d * CRANK), (s * 0.165, 0, d * CRANK), ch, 12)
-    b.lathe([(0.030, -0.002), (0.086, -0.002), (0.092, 0.0), (0.086, 0.002), (0.030, 0.002)], 46, (0.064, 0, 0), (0, math.pi / 2, 0), al)
+    b.lathe([(0.066, -0.0016), (0.0885, -0.0016), (0.0885, 0.0016), (0.066, 0.0016), (0.066, -0.0016)], 60, (0.064, 0, 0), (0, math.pi / 2, 0), al)
+    toothed(b, 0.0905, 44, 0.064, 0.0026, M.chain_steel())
+    for k in range(5):                                          # spider arms
+        a = 2 * math.pi * k / 5
+        b.box((0.006, 0.014, 0.062), (0.069, 0.046 * math.cos(a), 0.046 * math.sin(a)), (a - math.pi / 2, 0, 0), al, 0.002)
+        b.cyl(0.0045, (0.062, 0.070 * math.cos(a), 0.070 * math.sin(a)), (0.0745, 0.070 * math.cos(a), 0.070 * math.sin(a)), ch, 8)
     ck = geo.add("BIKE_crank", b.build("BIKE_crank"), col, BB, parent=root)
     out["crank"] = ck
     for s, nm in ((-1, "l"), (1, "r")):
@@ -258,6 +406,9 @@ def build(col):
         b.box((0.092, 0.018, 0.022), (0, -0.030, 0), mat=bk, bevel=0.005)
         for x in (-0.042, 0.042):
             b.box((0.006, 0.078, 0.014), (x, 0, 0), mat=al, bevel=0.002)
+        for y in (-0.0395, 0.0395):
+            b.box((0.050, 0.003, 0.012), (0, y, 0), mat=M.simple("PedalReflector", (0.42, 0.12, 0.004), 0.08, coat=1.0), bevel=0.001)
+        b.cyl(0.0085, (-0.046, 0, 0), (0.046, 0, 0), al, 14)
         p = geo.add(f"BIKE_pedal_{nm}", b.build(f"BIKE_pedal_{nm}"), col, (s * PEDAL_X, 0, -s * CRANK), parent=ck)
         out[f"pedal_{nm}"] = p
     return out
@@ -278,7 +429,7 @@ def saddle():
         y = -0.105 - 0.27 * u
         w = 0.022 + 0.060 * (1 / (1 + math.exp(-(u - 0.55) * 11)))
         w *= math.sin(min(1.0, (1 - u) * 7 + 0.10) * math.pi / 2) * math.sin(min(1.0, u * 9 + 0.25) * math.pi / 2)
-        top = 0.952 + 0.022 * u ** 2 - 0.012 * math.sin(math.pi * u)
+        top = 0.919 + 0.022 * u ** 2 - 0.012 * math.sin(math.pi * u)
         depth = 0.040 + 0.012 * u
         for j in range(k):
             a = 2 * math.pi * j / k

@@ -190,9 +190,10 @@ def terrain(col):
 
 def road(col):
     xs = np.linspace(-3.28, 3.28, 25)
-    ys = np.linspace(Y0, Y1, 240)
+    ys = np.unique(np.concatenate([np.linspace(Y0, Y1, 240), [-1.36, -1.34, 1.34, 1.36]]))
     X, Y = np.meshgrid(xs, ys)
     Z = ground_h(np.clip(X, -3.2, 3.2), Y)
+    Z = np.where(np.abs(Y) < 1.35, -0.170, Z)           # the track pit under the crossing boards
     rng = np.random.default_rng(3)
     ragged = (np.abs(X) > 3.2) * rng.uniform(-0.10, 0.06, X.shape) * np.sign(X)
     Z = Z - (np.abs(X) > 3.2) * 0.05
@@ -223,18 +224,6 @@ def railway(col):
         b.raw(V, hd, head, False)
         b.raw(V, wb, web, False)
     geo.add("ENV_rails", b.build("ENV_rails", weld=0), col)
-    # crossing deck: rubber/concrete panels with flangeways
-    b = geo.Builder()
-    rub = M.wet_coat("DeckRubber", (0.022, 0.022, 0.024), 0.42, coat=0.4, drop_scale=60, density=0.3, drop=0.15)
-    for x in np.arange(-3.0, 3.01, 1.0):
-        b.box((0.985, C.TRACK_GAUGE - 0.13, 0.10), (x, 0, -0.045), mat=rub, bevel=0.008)
-        for s in (-1, 1):
-            b.box((0.985, 0.52, 0.10), (x, s * (g + 0.31), -0.045), mat=rub, bevel=0.008)
-        for k in range(5):
-            b.box((0.9, 0.018, 0.006), (x, -0.44 + 0.22 * k, 0.006), mat=rub, bevel=0.002)
-    for s in (-1, 1):
-        b.box((7.2, 0.10, 0.16), (0, s * (g + 0.63), -0.075), mat=concrete(), bevel=0.012)
-    geo.add("ENV_crossing_deck", b.build("ENV_crossing_deck"), col)
     # sleepers
     b = geo.Builder()
     b.box((0.25, 2.5, 0.16), (0, 0, -0.235), mat=concrete("SleeperConcrete", 0.16), bevel=0.02)
@@ -245,6 +234,142 @@ def railway(col):
     xs = np.concatenate([np.arange(-95, -3.3, 0.62), np.arange(3.6, 95, 0.62)])
     P = np.column_stack([xs, np.zeros(len(xs)), np.zeros(len(xs))])
     scatter("ENV_sleepers", col, [sl], P, np.zeros((len(P), 3)), np.ones(len(P)), np.zeros(len(P), int))
+
+
+def old_timber():
+    """Crossing boards: creosoted oak, checked along the grain, polished by tyres, soaked by rain."""
+    m, t = material("DeckTimber")
+    if t:
+        v = t.pos()
+        x, y, z = t.sep(v)
+        brd = t.math("FLOOR", t.math("DIVIDE", y, 0.2175))
+        off = t.xyz(t.mul(brd, 3.7), t.mul(brd, 1.3), 0.0)
+        g = t.vmath("ADD", t.scale(v, (2.2, 46, 46)), off)
+        grain = t.noise(g, 1.0, 6, 0.62, 0.35)
+        check = t.rng(t.noise(t.vmath("ADD", t.scale(v, (1.1, 30, 30)), off), 1.0, 3, 0.5), 0.60, 0.68)
+        big = t.noise(v, 1.7, 4, 0.6)
+        worn = t.rng(t.noise(v, 5.5, 5, 0.6), 0.45, 0.65)
+        c = t.mix(t.rng(grain, 0.3, 0.7), (0.016, 0.012, 0.009), (0.110, 0.080, 0.057))
+        c = t.mix(t.mul(worn, 0.45), c, (0.120, 0.098, 0.078))
+        c = t.mix(check, c, (0.004, 0.003, 0.003))
+        fresh = t.rng(t.attr("fresh"), 0.35, 0.65)                       # the break itself: rotten, orange-brown heart wood
+        c = t.mix(fresh, c, t.mix(t.noise(t.scale(v, (6, 140, 140)), 1.0, 4), (0.085, 0.034, 0.012), (0.33, 0.185, 0.085)))
+        wet = t.rng(big, 0.40, 0.62)
+        h = t.add(t.mul(grain, 0.5), t.mul(check, -1.2))
+        nrm = t.bump(h, 0.55, 0.0045)
+        film = t.mul(wet, t.inv(fresh))
+        t.out(t.bsdf(color=t.mix(t.mul(film, 0.45), c, (0.010, 0.008, 0.007)), rough=t.fmix(film, 0.60, 0.17), normal=nrm, coat=t.mul(film, 0.55), coat_rough=0.07, spec=0.45))
+    return m
+
+
+BOARD = 0.2175                                  # pitch of the crossing boards
+
+
+def deck(col):
+    """Timber crossing deck. Two boards in the bicycle's line are rotten: they exist whole and broken.
+    Returns {"whole": object, "broken": object, "chips": [objects]} for the director."""
+    rng = np.random.default_rng(77)
+    wood = old_timber()
+    iron = M.steel("DeckIron", (0.16, 0.15, 0.14), 0.75, 0.5)
+    g = C.TRACK_GAUGE / 2 + 0.036
+    hx, hy, _ = C.HOLE
+
+    def board(b, x0, x1, y, seed, sag=0.0):
+        r = np.random.default_rng(seed)
+        b.box((x1 - x0, BOARD - 0.010, 0.10), ((x0 + x1) / 2, y, -0.046 + r.uniform(-0.004, 0.002) - sag), (r.uniform(-0.012, 0.012), 0, 0), wood, 0.007)
+        for x in (x0 + 0.10, x1 - 0.10):
+            for dy in (-0.055, 0.055):
+                b.lathe([(0.0, 0.0055), (0.009, 0.005), (0.013, 0.0015), (0.013, -0.004)], 14, (x, y + dy, 0.003 - sag), mat=iron)
+
+    b = geo.Builder()
+    rows = [BOARD * (k - 2.5) for k in range(6)]
+    seed = 0
+    for i, y in enumerate(rows):
+        cuts = [-3.6, -0.55, 1.45, 3.6] if i % 2 else [-3.6, -0.62, 0.9, 3.6]
+        for x0, x1 in zip(cuts[:-1], cuts[1:]):
+            seed += 1
+            if abs(y - hy) < BOARD and x0 < hx < x1:
+                continue
+            board(b, x0 + 0.004, x1 - 0.004, y, seed)
+    for s in (-1, 1):
+        for k in range(3):
+            y = s * (g + 0.095 + 0.18 * k + 0.09)
+            for x0, x1 in ((-3.6, -1.0 + 0.5 * k), (-1.0 + 0.5 * k, 3.6)):
+                b.box((x1 - x0 - 0.008, 0.172, 0.10), ((x0 + x1) / 2, y, -0.046 - 0.004 * rng.random()), (rng.uniform(-0.01, 0.01), 0, 0), wood, 0.007)
+        b.box((7.2, 0.10, 0.16), (0, s * (g + 0.70), -0.075), mat=concrete(), bevel=0.012)
+    geo.add("ENV_crossing_deck", b.build("ENV_crossing_deck"), col)
+
+    bad = [y for y in rows if abs(y - hy) < BOARD]
+    b = geo.Builder()
+    for k, y in enumerate(bad):
+        board(b, -3.596, (-0.55 if rows.index(y) % 2 else -0.62) - 0.004, y, 900 + k)
+    whole = geo.add("ENV_deck_whole", b.build("ENV_deck_whole"), col)
+
+    # broken state: each board ends in long splinters on both sides of the wheel, stubs hang into the pit
+    b = geo.Builder()
+    fresh = []
+
+    def splinters(x_e, y, side):
+        """Row of tapered shards following the grain; side = direction in which they point."""
+        w = BOARD - 0.010
+        n = 13
+        edges = np.sort(np.concatenate([[0, 1], np.clip(np.linspace(0, 1, n + 1)[1:-1] + rng.normal(0, 0.034, n - 1), 0.015, 0.985)]))
+        for a, c in zip(edges[:-1], edges[1:]):
+            L = 0.010 + 0.150 * rng.random() ** 3.2
+            y0, y1 = y - w / 2 + a * w, y - w / 2 + c * w
+            zt, zb = 0.002 - rng.uniform(0, 0.012), -0.094 + rng.uniform(0, 0.030)
+            dz = rng.uniform(-0.020, 0.012)
+            for lay in range(3):
+                za, zb2 = zt + (zb - zt) * lay / 3, zt + (zb - zt) * (lay + 1) / 3
+                l = L * rng.uniform(0.35, 1.0)
+                ym, zm = (y0 + y1) / 2 + rng.normal(0, 0.002), (za + zb2) / 2 + dz * l / 0.08
+                V = [(x_e, y0, za), (x_e, y1, za), (x_e, y1, zb2), (x_e, y0, zb2),
+                     (x_e + side * l, ym - 0.0012, zm + 0.0014), (x_e + side * l, ym + 0.0012, zm + 0.0014), (x_e + side * l, ym + 0.0010, zm - 0.0014), (x_e + side * l, ym - 0.0010, zm - 0.0014)]
+                b.raw(V, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], wood, False)
+                fresh.extend([0, 0, 0, 0, 1, 1, 1, 1])
+
+    def tick(n0):
+        b.bm.verts.ensure_lookup_table()
+        fresh.extend([0] * (len(b.bm.verts) - n0))
+    for k, y in enumerate(bad):
+        right = (-0.55 if rows.index(y) % 2 else -0.62) - 0.004
+        for x0, x1, side in ((-3.596, hx - 0.150 + 0.02 * k, 1), (hx + 0.135 - 0.03 * k, right, -1)):
+            n0 = len(b.bm.verts)
+            b.box((x1 - x0, BOARD - 0.010, 0.10), ((x0 + x1) / 2, y, -0.048), mat=wood, bevel=0.005)
+            tick(n0)
+            splinters(x1 if side > 0 else x0, y, side)
+        for q in range(3):                                # stubs that hang into the pit
+            n0 = len(b.bm.verts)
+            sx = -1 if (q + k) % 2 else 1
+            b.box((rng.uniform(0.07, 0.13), rng.uniform(0.030, 0.065), rng.uniform(0.018, 0.034)),
+                  (hx + sx * rng.uniform(0.060, 0.105), y + rng.uniform(-0.07, 0.07), rng.uniform(-0.105, -0.070)),
+                  (rng.uniform(-0.4, 0.4), sx * rng.uniform(0.45, 0.95), rng.uniform(-0.4, 0.4)), wood, 0.003)
+            fresh.extend([1] * (len(b.bm.verts) - n0))
+    for _ in range(150):                                  # ballast in the pit
+        r = rng.uniform(0.016, 0.034)
+        n0 = len(b.bm.verts)
+        b.box((r * 2, r * 1.6, r * 1.3), (hx + rng.uniform(-0.24, 0.24), hy + rng.uniform(-0.26, 0.26), -0.148 + rng.uniform(-0.012, 0.012)), rng.uniform(0, 3, 3), stone_wet(), r * 0.35)
+        tick(n0)
+    me = b.build("ENV_deck_broken", weld=0)
+    a = me.attributes.new("fresh", "FLOAT", "POINT")
+    if len(fresh) == len(me.vertices):
+        a.data.foreach_set("value", np.array(fresh, np.float32))
+    else:
+        raise RuntimeError(f"deck shading data does not match the mesh ({len(fresh)} / {len(me.vertices)})")
+    broken = geo.add("ENV_deck_broken", me, col)
+    chips = []
+    for k in range(26):
+        L = rng.uniform(0.018, 0.075) * (1.3 if k < 6 else 0.8)
+        w = rng.uniform(0.003, 0.011)
+        V = [(-L / 2, -w, -w * .4), (-L / 2, w, -w * .4), (-L / 2, w, w * .4), (-L / 2, -w, w * .4), (L / 2, -w * .15, 0), (L / 2, w * .2, 0), (L / 2, w * .2, w * .15), (L / 2, -w * .15, w * .15)]
+        cm = geo.mesh(f"ENV_chip_{k}", V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], wood, False)
+        cm.attributes.new("fresh", "FLOAT", "POINT").data.foreach_set("value", np.ones(8, np.float32))
+        chips.append(geo.add(f"ENV_chip_{k}", cm, col, (hx, hy, -0.12)))
+    return dict(whole=whole, broken=broken, chips=chips)
+
+
+def stone_wet():
+    return M.wet_coat("PitStone", (0.055, 0.052, 0.050), 0.45, coat=0.5, drop_scale=90, density=0.3, drop=0.2)
 
 
 def ballast(col):

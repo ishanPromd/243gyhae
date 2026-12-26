@@ -13,8 +13,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 from film import config as C
 
 T = C.T
-BEATS = [1.25, 4.0, T["hut_out"], T["head_turn"] + .75, T["freeze_b"] + .7, 11.8, 13.5, 15.4, T["hand_reveal"] + .4,
-         T["keeper_nod"] + .25, 22.9, 25.0, T["barrier"] + .7, 31.0]
+BEATS = [T["mirror_hold"] + .2, T["mirror2_hold"] + .4, T["flee"] + 1.0, T["tug1"] + .3, T["freeze_b"] + .4, 12.9, 14.0, T["face"], T["hand_reveal"] + .2,
+         T["keeper_nod"] + .1, T["pull_a"] + .3, 24.6, T["barrier"] + .8, 31.6]
 
 
 def main():

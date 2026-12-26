@@ -60,7 +60,7 @@ def render_settings(scene, profile="preview"):
             continue
 
 
-def compositor(scene, ev):
+def compositor(scene, ev, tunnel=None):
     """Exposure ride, restrained halation, cool split-tone, vignette, slight lens aberration."""
     ng = bpy.data.node_groups.new("Grade", "CompositorNodeTree")
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
@@ -96,6 +96,7 @@ def compositor(scene, ev):
         bl.inputs["Size"].default_value = (scene.render.resolution_x * 0.30,) * 2
     L.new(em.outputs[0], bl.inputs[0])
     mr = N.new("ShaderNodeMapRange")
+    mr.name = "TunnelVision"
     mr.inputs[3].default_value, mr.inputs[4].default_value = 0.60, 1.0
     L.new(bl.outputs[0], mr.inputs[0])
     mx = N.new("ShaderNodeMix")
@@ -108,5 +109,8 @@ def compositor(scene, ev):
     from . import geo
     sock = "Exposure"
     geo.key_array(ng, f'nodes["Iris"].inputs["{sock}"].default_value', ev)
+    if tunnel is not None:                                   # the edges of sight close in with every heartbeat
+        geo.key_array(ng, 'nodes["TunnelVision"].inputs[3].default_value', 0.60 - 0.62 * tunnel)
+        geo.key_array(ng, 'nodes["TunnelVision"].inputs[4].default_value', 1.0 - 0.10 * tunnel)
     scene.render.use_compositing = True
     return ng

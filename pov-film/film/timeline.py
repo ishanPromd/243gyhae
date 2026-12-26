@@ -9,8 +9,10 @@ import numpy as np
 from . import config as C
 
 T = C.T
+CRAWL = 0.07             # world rate while the train creeps the last two metres
 _WORLD = [(0, 1), (T["freeze_a"], 1), (T["freeze_b"], 0), (T["restore_a"], 0),
-          (T["bullet_a"], 0.18), (T["bullet_b"], 0.18), (T["restore_b"], 1), (C.DURATION + 5, 1)]
+          (T["bullet_a"], CRAWL), (T["bullet_b"], CRAWL), (T["restore_b"], 1), (C.DURATION + 5, 1)]
+SLIP_W = 0.13            # seconds one heartbeat lets the world move
 _ONE = [(0, 1), (C.DURATION + 5, 1)]
 
 CHANNELS = {
@@ -44,6 +46,9 @@ class TimeController:
             m = (t >= t0) & (t < t1)
             u = (t[m] - t0) / max(t1 - t0, 1e-9)
             out[m] = r0 + (r1 - r0) * (u * u * (3 - 2 * u))
+        if k is _WORLD:                              # time slips on every beat of her heart
+            for b in C.BEATS_HELD:
+                out += np.where(np.abs(t - b) < SLIP_W / 2, C.SLIP / SLIP_W * (1 + np.cos(2 * np.pi * (t - b) / SLIP_W)), 0)
         return out if out.shape else float(out)
 
     def local(self, channel, t):
@@ -56,7 +61,8 @@ class TimeController:
 
 
 TC = TimeController()
-W_FREEZE = float(TC.local("world", T["freeze_b"] + 0.5))
+W_FREEZE = float(TC.local("world", T["back"]))       # world clock when she is back in her body
+W_JAM = float(TC.local("world", T["jam"]))            # world clock when the board breaks under her wheel
 
 
 # ------------------------------------------------------------------- easing
@@ -68,6 +74,16 @@ def smooth(t, a, b):
 def smoother(t, a, b):
     u = np.clip((np.asarray(t, float) - a) / (b - a), 0, 1)
     return u ** 3 * (u * (6 * u - 15) + 10)
+
+
+def beats(t, times, rise=0.05, fall=0.22):
+    """Sum of short thumps (0..1) at the given times."""
+    t = np.asarray(t, float)
+    out = np.zeros(t.shape)
+    for b in times:
+        u = t - b
+        out = np.maximum(out, np.where(u < 0, np.exp(-(u / rise) ** 2), np.exp(-u / fall)))
+    return out
 
 
 def pulse(t, a, b, c, d):

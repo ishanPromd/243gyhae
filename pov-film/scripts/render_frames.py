@@ -1,6 +1,6 @@
 """Render frames from the built .blend. Resumable: existing frames are skipped.
 
-python scripts/render_frames.py --profile preview --frames 1-990
+python scripts/render_frames.py --profile preview --frames 1-1020
 python scripts/render_frames.py --profile final   --frames 280,560,700 --out output/stills
 python scripts/render_frames.py --profile container --shard 0/2          (split across processes)
 blender -b -P scripts/render_frames.py -- --profile final --device OPTIX

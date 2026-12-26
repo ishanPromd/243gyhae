@@ -104,6 +104,10 @@ class Tree:
         n = self.node("ShaderNodeAttribute", attribute_name="rest")
         return n.outputs["Vector"]
 
+    def attr(self, name):
+        """Per-vertex number stored on the mesh (0 where the mesh does not carry it)."""
+        return self.node("ShaderNodeAttribute", attribute_name=name).outputs["Fac"]
+
     def pos(self):
         return self.node("ShaderNodeNewGeometry").outputs["Position"]
 
@@ -133,7 +137,7 @@ class Tree:
     def bsdf(self, **kw):
         names = dict(color="Base Color", rough="Roughness", metal="Metallic", normal="Normal", ior="IOR",
                      alpha="Alpha", coat="Coat Weight", coat_rough="Coat Roughness", trans="Transmission Weight",
-                     sss="Subsurface Weight", sheen="Sheen Weight", emit="Emission Color",
+                     sss="Subsurface Weight", sss_scale="Subsurface Scale", sss_radius="Subsurface Radius", sheen="Sheen Weight", emit="Emission Color",
                      emit_str="Emission Strength", spec="Specular IOR Level", aniso="Anisotropic")
         return self.node("ShaderNodeBsdfPrincipled", {names[k]: v for k, v in kw.items()}).outputs[0]
 
