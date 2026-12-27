@@ -64,8 +64,10 @@ def build(profile="preview", verbose=True):
     D.animate_bicycle(bike, m)
     nose = D.animate_train(train)
     camd = camera_rig.animate(cam, D.t, m)
-    D.animate_rider(rider, m, camd)
-    sleeves.build(rider, chars, m["dist"])
+    out_of_body = D.animate_rider(rider, m, camd)
+    up = C.t2f(C.T["look1"] + 0.04)               # the standing pair takes over with the first look at the train
+    sleeves.build(rider, chars, m["dist"], hidden=[(up, C.FRAMES)])
+    sleeves.build(rider, chars, m["dist"], "stand", C.t2f(C.T["back"] + 1.0), "sleeves_stand", [(1, up - 1)] + out_of_body)
     D.animate_crossing(x, lights)
     D.animate_deck(boards)
     D.animate_hut(hut, lamp)

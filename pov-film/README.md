@@ -43,7 +43,7 @@ pov-film/
     supernatural.py   spirit shader, the keeper, beard strands, embers, spirit arms
     simulation.py     cloth bake and cached replay
     wrinkles.py       fold solver: turns the simulated coat into real creased cloth
-    sleeves.py        the two forearms seen while riding: folded sleeves with hem, stitches, cuff strap
+    sleeves.py        the two forearms she sees, riding and standing: folded sleeves with hem, stitches, cuff strap
     arrival.py        what the train does to the place: jumping grit, brake sparks, thrown rain
     bicycle.py        bicycle: steering, wheels, brakes, chain, cranks, mirror, speed read-out
     train.py          locomotive, coaches, bogies, passengers

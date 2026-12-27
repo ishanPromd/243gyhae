@@ -1,7 +1,7 @@
-"""Riding sleeves: the two forearms she sees all the way to the crossing, a hand's length from the lens.
+"""Sewn sleeves: her two forearms, a hand's length from the lens - riding to the crossing, and standing after the train.
 
 The body coat is a cloth simulation; at this distance its sleeves are too coarse. Here each sleeve is sewn as a clean
-tube around the arm in the riding pose, cut longer than the arm (a straight sleeve on a bent elbow has cloth to spare
+tube around the arm in the pose of the shot, cut longer than the arm (a straight sleeve on a bent elbow has cloth to spare
 on the inside), and the fold solver of `wrinkles` lets that cloth buckle. Then it gets what a real coat sleeve has:
 a turned hem with two rows of stitches, a felled seam, a cuff strap with a snap. It is skinned to the arm bones.
 """
@@ -197,20 +197,24 @@ def unpose(P, s, D):
     return np.linalg.solve(M_, h)[:, :3, 0], w
 
 
-def build(h, col, dist, frame=61):
-    """Sew both riding sleeves in the pose of one frame, skin them to the arms and cut the old forearms out of the coat.
-    dist: metres ridden, per frame; the wind of the ride ripples the loose cloth and dies when the wheel jams."""
+def build(h, col, dist, tag="ride", frame=61, part="sleeves", hidden=()):
+    """Sew both sleeves in the pose of one frame, skin them to the arms and cut the old forearms out of the coat.
+    dist: metres ridden, per frame; the wind of the ride ripples the loose cloth and dies when the wheel jams.
+    part: the simulated coat they are sewn onto; hidden: frame ranges in which another pair is worn."""
     S = bpy.context.scene
     keep = S.frame_current
     S.frame_set(frame)
     rig = h.arm
+    J, _ = posed(rig, "l")
+    print(f"{tag} sleeves: elbow bent {math.degrees(math.acos(np.clip(np.dot(*[(b - a) / np.linalg.norm(b - a) for a, b in zip(J, J[1:])]), -1, 1))):.0f} degrees")
     up = np.array(rig.matrix_world.to_3x3().inverted() @ Vector((0, 0, 1)))
     coat = bpy.data.materials["Raincoat"]
-    thread, snap = M.simple("SleeveThread", (0.17, 0.020, 0.045), 0.75), M.steel("SleeveSnap", (0.34, 0.33, 0.32), 0.12, 0.30)
+    thread = bpy.data.materials.get("SleeveThread") or M.simple("SleeveThread", (0.17, 0.020, 0.045), 0.75)
+    snap = bpy.data.materials.get("SleeveSnap") or M.steel("SleeveSnap", (0.34, 0.33, 0.32), 0.12, 0.30)
     out = []
     dist = np.asarray(dist, float)
     speed = np.gradient(dist) * C.FPS
-    wind = geo.add("RIDER_sleeve_wind", None, col, parent=rig)
+    wind = geo.add(f"RIDER_{tag}_sleeve_wind", None, col, parent=rig)
     wind.empty_display_size = 0.05
     ahead = np.array(rig.matrix_world.to_3x3().inverted() @ Vector((0, 1, 0)))
     for k in range(3):
@@ -223,7 +227,7 @@ def build(h, col, dist, frame=61):
         _, _, top, sd = arm.frame(np.zeros(1))
         v = arm.fa - arm.ua
         v /= np.linalg.norm(v)
-        s, a, F, X, _ = solve(arm, np.array([v @ top[0], v @ sd[0]]), f"ride_{side}", seed)
+        s, a, F, X, _ = solve(arm, np.array([v @ top[0], v @ sd[0]]), f"{tag}_{side}", seed)
         if sg < 0:
             F = F[:, ::-1]
         N = WR.normals(X, F)
@@ -259,7 +263,7 @@ def build(h, col, dist, frame=61):
             at = me.attributes.get("rest") or me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
             at.data.foreach_set("vector", R.astype(np.float32).ravel())
             return skin(geo.add(nm, me, col), P, s_)
-        o = cloth(f"RIDER_ride_sleeve_{side}", X, F, rest(s, a), s)
+        o = cloth(f"RIDER_{tag}_sleeve_{side}", X, F, rest(s, a), s)
         loose = smooth(s, -0.12, -0.03) * (1 - smooth(s, 0.095, 0.135)) * (0.40 + 0.60 * smooth(-np.cos(a), -0.3, 0.8)) * smooth(da, 0.12, 0.45)
         g = o.vertex_groups.new(name="loose")                                    # not where it is stitched, strapped or stretched
         for i in np.where(loose > 0.01)[0]:
@@ -274,14 +278,14 @@ def build(h, col, dist, frame=61):
         n = len(V)
         st = np.full(n, S1 - HEM - 0.0165)
         ang = np.tile(np.repeat(np.linspace(math.radians(-128), math.radians(16), 60), 13), 2)
-        o = cloth(f"RIDER_ride_strap_{side}", V, FS, rest(st + np.tile(np.linspace(-0.0115, 0.0115, 13), 120), ang), st)
-        t = b.build(f"RIDER_ride_stitch_{side}", weld=0)
+        o = cloth(f"RIDER_{tag}_strap_{side}", V, FS, rest(st + np.tile(np.linspace(-0.0115, 0.0115, 13), 120), ang), st)
+        t = b.build(f"RIDER_{tag}_stitch_{side}", weld=0)
         P = np.empty(len(t.vertices) * 3, np.float32)
         t.vertices.foreach_get("co", P)
         P = P.reshape(-1, 3).astype(float)
-        skin(geo.add(f"RIDER_ride_stitch_{side}", t, col), P, np.where((P - arm.el) @ (arm.fa + arm.ua) < 0, (P - arm.el) @ arm.ua, (P - arm.el) @ arm.fa))
+        skin(geo.add(f"RIDER_{tag}_stitch_{side}", t, col), P, np.where((P - arm.el) @ (arm.fa + arm.ua) < 0, (P - arm.el) @ arm.ua, (P - arm.el) @ arm.fa))
     # the simulated coat keeps its body and upper sleeves
-    old = h.parts["sleeves"]
+    old = h.parts[part]
     n = len(old.data.vertices)
     R = np.empty(n * 3, np.float32)
     old.data.attributes["rest"].data.foreach_get("vector", R)
@@ -293,8 +297,8 @@ def build(h, col, dist, frame=61):
     from .characters import arm_cloth
     gone = arm_cloth(R) & ((Q - el) @ ua > S0 + 0.028)
     old.vertex_groups["pov_mask"].remove([int(i) for i in np.where(gone)[0]])
-    for o in out:                                                                 # the standing pair takes over with the first look at the train
-        geo.key_step(o, "hide_render", [(C.t2f(C.T["look1"] + 0.04), C.FRAMES)])
-    h.parts["ride_sleeves"] = out
+    for o in out:
+        geo.key_step(o, "hide_render", list(hidden))
+    h.parts[f"{tag}_sleeves"] = out
     S.frame_set(keep)
     return out

@@ -578,20 +578,24 @@ def pov_sleeves(h, col, part="sleeves", frame=60, tag="ride", region=None):
         nt.links.new(at.outputs["Vector"], sx.inputs[0])
         nt.links.new(sx.outputs["X"], ab.inputs[0])
         nt.links.new(ab.outputs[0], lt.inputs[0])
-        if region:
-            nt.links.new(both.outputs[0], tor.inputs[0])
-        else:                                                # riding: a fold of the chest right under the lens must not float in the picture either
-            cd, close, either, seen = nt.nodes.new("ShaderNodeCameraData"), *(nt.nodes.new("ShaderNodeMath") for _ in range(3))
-            close.operation, either.operation, seen.operation = "LESS_THAN", "MAXIMUM", "MULTIPLY"
-            close.inputs[1].default_value = 0.45
-            nt.links.new(cd.outputs["View Distance"], close.inputs[0])
-            nt.links.new(g.outputs["Backfacing"], either.inputs[0])
-            nt.links.new(close.outputs[0], either.inputs[1])
-            nt.links.new(either.outputs[0], seen.inputs[0])
-            nt.links.new(lp.outputs["Is Camera Ray"], seen.inputs[1])
-            nt.links.new(seen.outputs[0], tor.inputs[0])
         nt.links.new(lt.outputs[0], tor.inputs[1])
-        nt.links.new(tor.outputs[0], mx.inputs[0])
+        # cloth right under the lens (a fold of the chest, the upper sleeve) must not float in the picture either
+        cd, close, either, seen = nt.nodes.new("ShaderNodeCameraData"), *(nt.nodes.new("ShaderNodeMath") for _ in range(3))
+        close.operation, either.operation, seen.operation = "LESS_THAN", "MAXIMUM", "MULTIPLY"
+        close.inputs[1].default_value = 0.47 if region else 0.45
+        nt.links.new(cd.outputs["View Distance"], close.inputs[0])
+        nt.links.new(close.outputs[0], either.inputs[1])
+        nt.links.new(either.outputs[0], seen.inputs[0])
+        nt.links.new(lp.outputs["Is Camera Ray"], seen.inputs[1])
+        if region:                                           # standing: the sewn forearms are the only cloth she sees
+            nt.links.new(both.outputs[0], tor.inputs[0])
+            nt.links.new(tor.outputs[0], either.inputs[0])
+            hide = seen
+        else:
+            nt.links.new(g.outputs["Backfacing"], either.inputs[0])
+            nt.links.new(seen.outputs[0], tor.inputs[0])
+            hide = tor
+        nt.links.new(hide.outputs[0], mx.inputs[0])
         nt.links.new(src, mx.inputs[1])
         nt.links.new(tr.outputs[0], mx.inputs[2])
         nt.links.new(mx.outputs[0], out.inputs["Surface"])
