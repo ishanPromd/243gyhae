@@ -38,7 +38,9 @@ f = C.PROFILES["final"]
 check("delivery profile", f["res"] == (1080, 1920) and 256 <= f["samples"] <= 512 and f["mb"], f"{f['res'][0]}x{f['res'][1]}, {f['samples']} samples, motion blur {f['mb']}")
 check("view transform", S.view_settings.view_transform == "AgX", S.view_settings.view_transform + " / " + S.view_settings.look)
 missing = [bpy.path.abspath(m.filepath) for o in bpy.data.objects for m in o.modifiers if m.type == "MESH_CACHE" and not os.path.exists(bpy.path.abspath(m.filepath))]
-check("external files", not missing and not [i for i in bpy.data.images if i.source == "FILE"], f"cloth caches found, no image textures" if not missing else str(missing))
+pics = [i for i in bpy.data.images if i.source == "FILE"]
+check("external files", not missing and [i.name for i in pics] == ["skin_female.jpg"] and all(i.packed_file for i in pics),
+      "cloth caches found; one picture, the CC0 skin map, packed in the scene" if not missing else str(missing))
 
 # ------------------------------------------------------------------ every animated path really exists
 bad, count = [], 0
@@ -254,6 +256,15 @@ if os.path.exists(wav):
     full = AU.filt(x.T, 200, 6000).T
     band = lambda a, b: 20 * np.log10(np.sqrt((full[int(a * sr):int(b * sr)] ** 2).mean()) + 1e-9)
     check("the train hits like a wall", band(hit, hit + 0.4) - band(hit - 0.45, hit - 0.06) > 10, f"{band(hit - 0.45, hit - 0.06):.0f} dB -> {band(hit, hit + 0.4):.0f} dB at {hit:.2f} s")
+    check("the horn owns the arrival", band(8.35, 9.5) - band(4.2, 7.0) > 8, f"flight {band(4.2, 7.0):.0f} dB, horn {band(8.35, 9.5):.0f} dB")
+    side = lambda a, b: 10 * np.log10((full[int(a * sr):int(b * sr), 1] ** 2).mean() / (full[int(a * sr):int(b * sr), 0] ** 2).mean())
+    check("the train is where the eye finds it", side(8.24, 8.44) > 2 and side(hit - 0.02, hit + 0.12) > side(hit + 0.45, hit + 1.2) + 3 and side(hit + 0.45, hit + 1.2) < 0,
+          f"right minus left ear: {side(8.24, 8.44):+.0f} dB before she looks, {side(hit - 0.02, hit + 0.12):+.0f} dB at the nose, {side(hit + 0.45, hit + 1.2):+.0f} dB after it")
+    with wave.open(wav.replace(".wav", "_51.wav")) as a:
+        fmt = (a.getnchannels(), a.getframerate(), a.getnframes())
+        y = np.frombuffer(a.readframes(a.getnframes()), np.uint8).reshape(-1, 6, 3)[..., 1:].copy().view("<i2")[..., 0] / 32768.0
+    lv = 20 * np.log10(np.sqrt((y[int(hit * sr):int((hit + 2) * sr)] ** 2).mean(0)) + 1e-9)
+    check("5.1 mix", fmt == (6, 48000, n) and lv.min() > -45, "train pass L R C LFE Ls Rs: " + " ".join(f"{q:.0f}" for q in lv) + " dB")
     check("loudness", -15.5 < AU.lufs(x.T) < -12.5 and np.abs(x).max() < 10 ** (-1 / 20), f"{AU.lufs(x.T):.1f} LUFS")
 else:
     check("sound", False, "run scripts/make_audio.py first")

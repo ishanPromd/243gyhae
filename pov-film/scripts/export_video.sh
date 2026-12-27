@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PNG sequence + soundtrack -> 1080x1920 H.264 MP4, 30 fps, 48 kHz stereo AAC.
+# PNG sequence + soundtrack -> 1080x1920 H.264 MP4, 30 fps, 48 kHz: binaural stereo (AAC), and a second file with 5.1 (AC-3).
 # usage: scripts/export_video.sh [frames_dir] [out.mp4]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,4 +16,9 @@ ffmpeg -hide_banner -v error -stats -y -framerate 30 -start_number 1 -i "$FRAMES
   -c:v libx264 -preset medium -crf 18 -maxrate 20M -bufsize 40M -profile:v high -level 4.2 -r 30 -g 60 \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv \
   -c:a aac -b:a 320k -ar 48000 -ac 2 -t 34 -movflags +faststart "$OUT"
+# the same picture with the 5.1 mix, for a television or home cinema with surround loudspeakers
+if [ -f output/still_on_duty_51.wav ]; then
+  ffmpeg -hide_banner -v error -y -i "$OUT" -channel_layout "5.1(side)" -i output/still_on_duty_51.wav -map 0:v -map 1:a -c:v copy \
+    -c:a ac3 -b:a 640k -ar 48000 -t 34 -movflags +faststart "${OUT%.mp4}_51.mp4"
+fi
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels,duration -of compact "$OUT"

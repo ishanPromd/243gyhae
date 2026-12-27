@@ -1,4 +1,7 @@
-"""Sound direction for "Still on Duty": 48 kHz stereo, mixed in code from professional recordings.
+"""Sound direction for "Still on Duty": 48 kHz, three-dimensional, mixed in code from professional recordings.
+
+Two masters come out of one session: a binaural stereo mix (the film's soundtrack; on headphones the world is
+all around her) and a 5.1 mix for loudspeakers. The geometry lives in film/surround.py.
 
 One idea carries the whole mix: we hear the world through a terrified girl's body. Rain on her hood,
 her breath, her heart. Everything that belongs to the world is laid out in WORLD time and read back
@@ -15,9 +18,9 @@ import subprocess
 import wave
 import numpy as np
 from . import config as C
+from .surround import Mix, SR
 from .timeline import TC, W_FREEZE, W_JAM, smooth, smoother, pulse, beats
 
-SR = 48000
 T = C.T
 SFX = os.path.join(C.OUTPUT, "sfx")
 rng = np.random.default_rng(1961)
@@ -65,19 +68,6 @@ def put(buf, x, at, g=1.0):
         buf[..., i:i + n] += g * x[..., :n]
 
 
-def reverb(x, secs, lo=150, hi=6000, pre=0.012):
-    n = int(secs * SR)
-    t = np.arange(n) / SR
-    out = []
-    for ch in range(2):
-        ir = filt(noise(n) * np.exp(-6.9 * t / secs), lo, hi)
-        ir = np.concatenate([np.zeros(int(pre * SR)), ir / np.sqrt(np.sum(ir ** 2))])
-        s = x[ch] if x.ndim == 2 else x
-        m = 2 ** int(np.ceil(np.log2(len(s) + len(ir))))
-        out.append(np.fft.irfft(np.fft.rfft(s, m) * np.fft.rfft(ir, m))[: len(s)])
-    return np.array(out)
-
-
 # ------------------------------------------------------------------ recordings
 _files = {}
 
@@ -97,12 +87,12 @@ def _synth(name):
         return x
     if name in ("rain", "rain_hood"):
         return filt(noise(n), 700 if name == "rain" else 180, 8000 if name == "rain" else 2400, 1)
-    if name in ("breath_panic", "sob", "gasp", "gasp_air", "ghost_breath", "suck"):
+    if name in ("gust", "breath_panic", "sob", "gasp", "gasp_air", "ghost_breath", "suck"):
         return puff(420, {"breath_panic": 0.55, "sob": 0.9, "suck": 4.0}.get(name, 2.0))
-    if name in ("horn_long", "horn_freight"):
+    if name in ("horn_long", "horn_freight", "horn_diesel", "horn_close"):
         x = sum(2 * ((f * e) % 1) - 1 for f in (277.2, 311.1, 370.0, 415.3, 493.9))
         return np.tanh(filt(x, 230, 2600, 1) * 0.4) * (e < 4.2)
-    if name in ("train_pass", "rumble", "drone", "bike_ride", "boom_dark", "boom_sub", "riser_strings", "cello", "ringing"):
+    if name in ("train_pass", "rumble", "drone", "bike_ride", "boom_dark", "boom_sub", "riser_strings", "cello", "ringing", "train_dark", "impact_heavy"):
         if name == "ringing":
             return np.sin(2 * np.pi * 5200 * e) * np.exp(-e / 3)
         if name in ("cello", "riser_strings", "drone"):
@@ -128,7 +118,7 @@ def rec(name):
             _files[name] = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(float)
         else:
             missing.append(name)
-            x = _synth(name)
+            x = np.tile(_synth(name), 14 if name in ("train_dark", "horn_close", "gust") else 1)
             _files[name] = np.array([x, x])
     return _files[name]
 
@@ -185,68 +175,6 @@ def heartbeat(gap, lvl, k=0, deep=1.0):
     return x * db(lvl) / loud(x, 0.12)
 
 
-# ------------------------------------------------------------------ mixer
-class Mix:
-    """Three buses. `world` and `body` get out of the way of `front` (heart, impacts)."""
-
-    def __init__(self, cam):
-        self.n = int(round(C.DURATION * SR))
-        self.t = np.arange(self.n) / SR
-        self.w = TC.local("audio", self.t)
-        self.r = np.clip(TC.rate("audio", self.t), 0, 1)
-        ft = np.arange(C.FRAMES) / C.FPS
-        self.cam = np.column_stack([np.interp(self.t, ft, cam["pos"][:, i]) for i in range(3)])
-        self.yaw = np.interp(self.t, ft, np.unwrap(cam["yaw"]))
-        z = lambda: np.zeros((2, self.n))
-        self.bus = dict(world=z(), body=z(), front=z(), music=z())
-        self.air, self.hall = z(), z()             # outdoor slap; long unreal space
-        self.key = np.zeros(self.n)                # what the other buses duck under
-
-    def warp(self, stem):
-        """Read a world-time stem at the controller's rate; muffle it as it slows."""
-        if stem.ndim == 2:
-            return np.array([self.warp(s) for s in stem])
-        x = np.interp(self.w * SR, np.arange(len(stem)), stem, right=0.0)
-        dull = filt(x, None, 520, 1)
-        k = self.r ** 0.5
-        return (x * k + dull * (1 - k)) * np.clip(self.r * 5.0, 0, 1) ** 0.6
-
-    def place(self, x, pos, bus="world", ref=2.5, air=0.12, hall=0.0, dull=0.010, roll=1.0):
-        """3-D placement of a mono signal: distance, air absorption, level and arrival-time difference."""
-        P = np.asarray(pos, float)
-        d = (P if P.ndim == 2 else P[None, :]) - self.cam
-        dist = np.sqrt((d ** 2).sum(1)) + 0.05
-        s = np.sin(np.arctan2(d[:, 0], d[:, 1]) - self.yaw)
-        front = 0.5 + 0.5 * np.cos(np.arctan2(d[:, 0], d[:, 1]) - self.yaw)
-        att = (ref / np.maximum(dist, ref)) ** roll
-        lp = filt(x, None, 1500, 1)
-        k = np.clip(np.exp(-dist * dull) * (0.70 + 0.30 * front), 0, 1)
-        y = (x * k + lp * (1 - k)) * att
-        itd = 0.00032 * s * SR
-        i = np.arange(self.n)
-        near = np.clip((dist - 0.3) / 1.2, 0.35, 1)                        # sources on top of us fill both ears
-        L = np.interp(i - np.maximum(itd, 0), i, y) * np.sqrt(np.clip(0.5 - 0.42 * s * near, 0, 1))
-        R = np.interp(i + np.minimum(itd, 0), i, y) * np.sqrt(np.clip(0.5 + 0.42 * s * near, 0, 1))
-        self.bed(np.array([L, R]) * 1.2, bus, air, hall)
-
-    def bed(self, x, bus="world", air=0.0, hall=0.0):
-        S = x if x.ndim == 2 else np.array([x, x])
-        self.bus[bus] += S
-        self.air += air * S
-        self.hall += hall * S
-
-    def at(self, x, sec, bus="front", air=0.0, hall=0.0, g=1.0):
-        """Place a finished cue at a screen second."""
-        b = np.zeros((2, self.n))
-        put(b, x if x.ndim == 2 else np.array([x, x]), sec, g)
-        self.bed(b, bus, air, hall)
-
-    def duck(self, sec, depth, attack=0.012, hold=0.05, release=0.25):
-        u = self.t - sec
-        e = np.where(u < 0, np.exp(np.minimum(u, 0) / attack), np.exp(-np.maximum(u - hold, 0) / release))
-        self.key = np.maximum(self.key, depth * e)
-
-
 # ------------------------------------------------------------------ mastering
 def k_weight(x):
     f = np.fft.rfftfreq(x.shape[-1], 1 / SR)
@@ -258,7 +186,8 @@ def k_weight(x):
 
 def lufs(x):
     """Integrated loudness, gated (ITU-R BS.1770)."""
-    y = (k_weight(x) ** 2).sum(0)
+    g = np.array([1, 1, 1, 0, 1.41, 1.41])[:, None] if len(x) == 6 else 1.0          # 5.1: the sub does not count, the rear pair counts more
+    y = (g * k_weight(x) ** 2).sum(0)
     c = np.concatenate([[0], np.cumsum(y)])
     k, h = int(0.4 * SR), int(0.1 * SR)
     p = (c[k::h] - c[:-k:h][: len(c[k::h])]) / k
@@ -269,7 +198,7 @@ def lufs(x):
     return -0.691 + 10 * np.log10(p.mean())
 
 
-def compress(x, thr=-11.0, ratio=1.8, att=0.012, rel=0.18):
+def compress(x, thr=-9.0, ratio=1.6, att=0.012, rel=0.18):
     h = 96
     n = x.shape[1]
     y = np.sqrt((x ** 2).mean(0))
@@ -302,6 +231,29 @@ def limit(x, ceil=-1.4):
 
 
 # ------------------------------------------------------------------ the score
+def master(x, target):
+    glue = compress(x)
+    # raise to target loudness; the limiter only touches the hits
+    for _ in range(3):
+        glue = glue * db(target - lufs(limit(glue)))
+    out = limit(np.tanh(glue * 0.92) / 0.92 if np.abs(glue).max() > 1 else glue)
+    n = out.shape[1]
+    return out * np.minimum(1, np.minimum(np.arange(n) / (0.02 * SR), (n - np.arange(n)) / (0.12 * SR)))
+
+
+def write(path, x):
+    """24-bit PCM with triangular dither."""
+    pcm = np.clip(x, -1, 1)
+    d = (rng.random(pcm.shape) - rng.random(pcm.shape)) / 2 ** 23
+    i32 = np.round((pcm + d).T * (2 ** 23 - 1)).astype("<i4")
+    raw = i32.reshape(-1, 1).view(np.uint8)[:, :3].tobytes()
+    with wave.open(path, "wb") as wv:
+        wv.setnchannels(len(pcm))
+        wv.setsampwidth(3)
+        wv.setframerate(SR)
+        wv.writeframes(raw)
+
+
 def render(cam, motion, path, stems=None):
     m = Mix(cam)
     n, t = m.n, m.t
@@ -321,8 +273,10 @@ def render(cam, motion, path, stems=None):
     hit = float(TC.screen("audio", hit_w))
 
     # ================================================= WORLD (laid out in world time, then read through the clock)
-    rain = loop("rain", 4, 60, wn, -33.0)
-    m.bed(m.warp(rain) * smooth(t, 0, 0.35), air=0.10)
+    # the storm stands all around her and over her: eight pieces of it, each from its own direction
+    for k, (az, el) in enumerate(((20, 0), (80, 0), (140, 0), (200, 0), (260, 0), (320, 0), (60, 62), (240, 62))):
+        q = loop("rain", 2 + 4 * k, 26 + 4 * k, wn, -41.0 if el == 0 else -39.0).mean(0)
+        m.around(m.warp(q) * smooth(t, 0, 0.35), az, el, air=0.05)
     hood = loop("rain_hood", 1, 55, wn, -31.0, lo=130)
     m.bed(m.warp(hood) * smooth(t, 0, 0.35) * inside, "body")
     # the bicycle under her: louder and harsher as she flees
@@ -347,7 +301,8 @@ def render(cam, motion, path, stems=None):
     # crows burst off the roof of the hut
     x = world()
     put(x, clip("crows", 2.2, 5.0, -21, fi=0.03, fo=1.2), W("crows") - 0.1)
-    m.place(m.warp(x), (C.HUT[0] + 1, C.HUT[1], 5.0), ref=6, air=0.45)
+    u = np.clip((t - T["crows"]) / 2.6, 0, 1)[:, None]                    # they pass over her head and away
+    m.place(m.warp(x), np.array([[C.HUT[0] + 1, C.HUT[1], 4.0]]) * (1 - u) + np.array([[4.5, 4.0, 7.5]]) * u, ref=6, air=0.45)
 
     # ---- the train: one real recording whose pass is pinned to the frame where the nose crosses her line
     P0 = 8.12                                                            # the nose passes the microphone here
@@ -361,26 +316,62 @@ def render(cam, motion, path, stems=None):
     put(tr, head, hit_w - P0)
     tail = src[:, int(13.75 * SR):] * np.minimum(1, np.arange(src.shape[1] - int(13.75 * SR)) / (0.12 * SR))
     put(tr, tail, hit_w + length - 0.20)
-    m.bed(m.warp(tr) * smooth(t, 1.5, 6.0), air=0.12)
+    tr = m.warp(tr) * smooth(t, 1.5, 6.0)
+    # it is forty-four metres long: its nose, the flank next to her and its tail are three sources, so it rushes from right to left
+    line = lambda x, z: np.column_stack([x, np.zeros(n), np.full(n, z)])
+    near = line(np.clip(m.cam[:, 0], nose, nose + 45.4), 1.0)
+    eng = line(nose + 1.5, 2.4)
+    FULL = 1e9                                                           # the recording carries its own distance; only the direction is ours
+    m.place(tr[0], line(nose + 2.0, 1.4), ref=FULL, air=0.12, lfe=0.35)
+    m.place(tr[1], near, ref=FULL, air=0.06, lfe=0.35)
+    m.place(0.55 * np.roll(tr[0], int(0.023 * SR)), line(nose + 43.0, 1.4), ref=FULL)
     lowq = np.arange(wn) / SR
     m.at(clip("riser_strings", 0.6, 3.9, -17, fi=2.6, fo=0.05, mono=False), T["jam"] - 3.32, "music", hall=0.05)      # it all tightens toward the bad board
-    low = loop("rumble", 3, 38, wn, -14.0, hi=160)                        # felt in the ground first
-    m.bed(m.warp(low * (smoother(lowq, W("crows"), hit_w - 0.4) ** 2.0 * (1 - smoother(lowq, hit_w + length - 0.3, hit_w + length + 1.4)))))
-    near = np.column_stack([np.clip(m.cam[:, 0], nose, nose + 45.4), np.zeros(n), np.full(n, 1.0)])
-    x = world()                                                           # steel on steel, all brakes on, far too late
-    put(x, clip("train_brake", 5.4, 12.4, -13, fi=0.5, fo=1.0, lo=500), W("head_turn") - 0.10)
-    m.place(m.warp(x), near, ref=5.5, air=0.35, dull=0.004, roll=0.9)
-    # horn with true Doppler shift from the closing speed; it never lets go
+    # felt in the ground first: the deep part for the chest, its overtones for small loudspeakers
+    grow = lambda a, p: smoother(lowq, a, hit_w - 0.4) ** p * (1 - smoother(lowq, hit_w + length - 0.3, hit_w + length + 1.4))
+    low = loop("rumble", 3, 38, wn, -13.0, hi=160)
+    m.bed(m.warp(low * grow(W("crows"), 1.7)), wide=0.8, lfe=0.9)
+    m.bed(m.warp(filt(np.tanh(9 * low), 95, 420, 1) * 0.10 * grow(W("crows"), 1.7)), wide=0.8)
+    # the rails and the boards begin to rattle on both sides of her
+    for k, az in enumerate((90, 270)):
+        q = loop("rumble", 2 + 17 * k, 20 + 17 * k, wn, -17.0, lo=60).mean(0)
+        m.around(m.warp(q * grow(W("glow"), 1.5)), az, -10.0, air=0.05)
+    # the engine: a big diesel under load, unbearable when it is close
+    q = clip("train_dark", 56, 88, -11, fi=1.5, fo=2.0)
     x = world()
+    put(x, q, W("glow") - 0.5)
+    m.place(m.warp(np.tanh(1.5 * x) / 1.2 * smoother(lowq, W("glow") - 0.4, W("glow") + 1.2)), eng, ref=9.0, air=0.18, dull=0.003, roll=0.85, lfe=0.8)
+    m.place(m.warp(np.roll(x, int(0.4 * SR)) * 0.6), line(nose + 24.0, 1.8), ref=9.0, air=0.10, dull=0.003, roll=0.85)
+    x = world()                                                           # steel on steel, all brakes on, far too late
+    put(x, clip("train_brake", 5.4, 12.4, -12, fi=0.3, fo=1.0, lo=500), W("horn") + 0.12)
+    m.place(m.warp(x), near, ref=6.5, air=0.35, dull=0.004, roll=0.9)
+
+    # ---- the horn: four horns in one, an octave of weight underneath, and it never lets go
+    x = world()
+    put(x, clip("horn_diesel", 0.08, 1.95, -9, fi=0.05, fo=0.35, hi=1500), W("glow") - 0.05)      # far off in the rain: the first warning, the reason she brakes
     h0 = W("horn")
-    put(x, clip("horn_long", 0.10, 3.75, -7, fi=0.02, fo=0.10), h0)
-    put(x, clip("horn_freight", 0.02, 1.9, -9, fi=0.03, fo=0.4), h0 + 0.05)
-    put(x, clip("horn_long", 3.55, 4.6, -9, fi=0.02, fo=0.5), h0 + 3.4)
+    put(x, clip("horn_close", 15.66, 16.95, -5, fi=0.012, fo=0.45), h0)
+    put(x, clip("horn_diesel", 3.10, 7.55, -5, fi=0.02, fo=0.30), h0 + 0.03)
+    put(x, clip("horn_long", 0.10, 3.75, -7, fi=0.02, fo=0.10), h0 + 0.01)
+    put(x, clip("horn_freight", 0.02, 1.9, -8, fi=0.03, fo=0.4), h0 + 0.05)
+    put(x, clip("horn_diesel", 3.10, 5.5, -9, fi=0.03, fo=0.40, rate=0.5, lo=55, hi=700), h0 + 0.02)
+    x = np.tanh(1.9 * x) / 1.35
     qx = np.arange(wn) / SR
     nx = C.TRAIN_GAP - C.TRAIN_SPEED * (qx - W_FREEZE)
-    x = np.interp(qx - np.sqrt(nx ** 2 + 5) / 343.0, qx, x, left=0)
-    eng = np.column_stack([nose + 1.5, np.zeros(n), np.full(n, 2.4)])
-    m.place(m.warp(np.tanh(1.3 * x) / 1.1), eng, ref=11.0, air=0.45, dull=0.002, roll=0.75)
+    x = np.interp(qx - np.sqrt(nx ** 2 + 5) / 343.0, qx, x, left=0)       # true Doppler shift from the closing speed
+    hw = m.warp(x)
+    first = t < T["horn"] - 0.01
+    m.place(hw * first, eng, ref=13.0, air=0.50, hall=0.12, dull=0.002, roll=0.70)
+    # from here the horn owns the mix: it goes to the front bus and everything but her heart steps back
+    blast = hw * (~first) * (t < T["ret"]) * 1.55
+    m.place(blast, eng, "front", ref=15.0, air=0.50, hall=0.05, dull=0.002, roll=0.55, lfe=0.35)
+    m.around(blast * 0.26, 270, 8.0, "front", air=0.35)                   # thrown back by the trees on the other side
+    m.place(hw * (t >= hit - 0.01), eng, ref=10.0, air=0.50, dull=0.002, roll=0.70)
+    m.duck(T["horn"] + 0.05, 0.52, attack=0.03, hold=T["freeze_a"] - T["horn"] + 0.2, release=0.3)
+    # the storm it pushes in front of itself, over her head
+    x = world()
+    put(x, clip("gust", 3.2, 6.4, -17, fi=0.7, fo=1.2), W("horn") + 0.2)
+    m.around(m.warp(x), 75, 35.0, air=0.05)
     # her scream: time seizes it in her throat and gives the rest back when the clock restarts
     x = world()
     put(x, clip("scream", 0.06, 1.25, -12, fo=0.25), W("freeze_a") - 0.34)
@@ -450,13 +441,13 @@ def render(cam, motion, path, stems=None):
     # ================================================= TIME STOPS
     fb = T["freeze_b"]
     m.at(clip("suck", 9.6, 11.62, -14, mono=False), fb - 2.02, "world", hall=0.15)
-    m.at(clip("boom_sub", 0.17, 2.3, -7, fo=1.8), fb - 0.03, hall=0.10)
+    m.at(clip("boom_sub", 0.17, 2.3, -7, fo=1.8), fb - 0.03, hall=0.10, lfe=0.9)
     m.at(clip("stinger_horn", 0.62, 4.0, -15, fo=2.2, mono=False), fb - 0.12, "front", hall=0.25)
     m.duck(fb, 0.9, release=0.5)
     m.at(clip("ringing", 0.05, 9.0, -36, fi=0.02, fo=5.0, mono=False, rate=0.92), fb + 0.05, "music")
     # the held world: pressure, and somewhere inside it the horn, stretched to a groan
     env = smoother(t, fb + 0.2, fb + 2.4) * (1 - smoother(t, T["ret"], T["back"]))
-    m.bed(loop("drone", 2, 36, n, -35.0) * env, "music", hall=0.25)
+    m.bed(loop("drone", 2, 36, n, -35.0) * env, "music", hall=0.25, wide=0.9)
     m.bed(loop("rumble", 14, 34, n, -36.0, rate=0.55, hi=110) * env, "music")
     dead = clip("horn_long", 0.15, 3.2, -31, fi=0.6, fo=1.0, rate=0.24, hi=700)
     m.place(np.concatenate([np.zeros(int(fb * SR)), dead, np.zeros(n)])[:n] * env, eng, ref=9.0, hall=0.5, roll=0.8)
@@ -471,12 +462,16 @@ def render(cam, motion, path, stems=None):
         put(x, clip("suck", 3.02, 3.46, -33 + 9 * u, rate=1.0, hi=1500), s - 0.44)
     m.place(x, np.column_stack([nose, np.zeros(n), np.full(n, 1.4)]), ref=5.0, air=0.05, hall=0.40, roll=0.7)
     # leaving her body; standing face to face with herself; the hand; the man
-    m.at(clip("ghost_breath", 0.6, 7.5, -29, fi=0.5, fo=3.0, mono=False), T["detach"] - 0.35, "music", hall=0.6)
+    x = np.zeros(n)                                                       # something breathes in a full circle around her
+    put(x, clip("ghost_breath", 0.6, 7.5, -25, fi=0.5, fo=3.0), T["detach"] - 0.35)
+    m.around(x, 100 + 420 * smoother(t, T["detach"] - 0.3, T["detach"] + 5.2), 15.0, "music", hall=0.5, turns=False)
     m.at(clip("whoosh_big", 0.2, 6.0, -31, fi=0.5, fo=2.0, mono=False, rate=0.6, hi=1800), T["detach"] - 0.2, "music", hall=0.3)
     m.at(clip("riser_strings", 0.6, 4.6, -30, fi=1.6, fo=1.0, mono=False, rate=0.8), T["face"] - 2.6, "music", hall=0.3)
     m.at(clip("boom_sub", 0.17, 2.0, -17, fo=1.5), T["face"] + 0.05, hall=0.25)
     m.at(clip("stinger", 8.35, 11.5, -17, fo=2.2, mono=False, hi=3500), T["hand_reveal"] - 0.10, "front", hall=0.30)
-    m.at(clip("ghost_breath", 1.5, 6.5, -28, fi=0.4, fo=2.5, mono=False, rate=0.75), T["hand_reveal"] - 0.2, "music", hall=0.5)
+    x = np.zeros(n)
+    put(x, clip("ghost_breath", 1.5, 6.5, -24, fi=0.4, fo=2.5, rate=0.75), T["hand_reveal"] - 0.2)
+    m.around(x, 185.0, 5.0, "music", hall=0.4, turns=False)               # right behind her
     x = np.zeros(n)
     put(x, clip("lantern", 1.0, 2.9, -25, fi=0.02, fo=0.4), T["keeper_reveal"] - 0.2)
     put(x, clip("lantern", 5.05, 6.4, -27, fo=0.4), T["keeper_turn"] + 0.6)
@@ -488,10 +483,13 @@ def render(cam, motion, path, stems=None):
     m.duck(T["back"], 0.6, release=0.3)
 
     # ================================================= THE LAST TWO METRES
-    slow = clip("train_pass", 8.2, 9.2, -17, fi=1.2, fo=0.3, rate=0.40, lo=26, hi=900, mono=False)
-    m.at(slow, T["back"] + 0.02, "world")
-    m.at(clip("train_brake", 9.0, 10.2, -23, fi=0.6, fo=0.25, rate=0.52, mono=False, lo=200), T["back"] + 0.05, "world", hall=0.1)
-    m.at(clip("horn_long", 0.3, 1.0, -20, fi=0.5, fo=0.2, rate=0.34, hi=1200), T["back"] + 0.1, "world", hall=0.1)
+    x = np.zeros(n)                                                       # the horn a hand's breadth away, dragged down to a howl
+    put(x, clip("train_pass", 8.2, 9.2, -16, fi=1.2, fo=0.3, rate=0.40, lo=26, hi=900), T["back"] + 0.02)
+    put(x, clip("train_brake", 9.0, 10.2, -22, fi=0.6, fo=0.25, rate=0.52, lo=200), T["back"] + 0.05)
+    put(x, clip("horn_diesel", 3.3, 4.25, -13, fi=0.5, fo=0.2, rate=0.42, hi=1500), T["back"] + 0.1)
+    put(x, clip("train_dark", 60, 62.0, -14, fi=0.5, fo=0.3, rate=0.60), T["back"] + 0.0)
+    m.place(x, eng, ref=FULL, hall=0.08, lfe=0.6)
+    m.around(x * 0.35, 270, 0.0)
     x = np.zeros(n)
     put(x, clip("bike_rattle", 1.78, 2.3, -16, fo=0.2, rate=0.7), 22.42)
     put(x, clip("metal_groan", 11.86, 12.7, -12, fo=0.3, rate=0.8), T["pull_a"] + 0.02)
@@ -499,25 +497,52 @@ def render(cam, motion, path, stems=None):
     m.place(x, front_wheel, ref=1.6, hall=0.12)
     # ... everything drops away. Only her heart. Then it hits.
     void = 1 - 0.965 * smooth(t, hit - 0.72, hit - 0.48) * (1 - smooth(t, hit - 0.035, hit - 0.005))
+    # the faders: the ride stays under her breath so that the train has somewhere to grow to
+    ride = np.interp(t, [0, 2.9, 3.7, 7.2, 7.6, 21.8, 22.3, hit - 0.05, hit, 27.2, 28.2], [1, 1, 0.66, 0.66, 0.95, 0.95, 0.80, 0.80, 1.05, 1.0, 0.85])
+    m.flush()
     for k2 in ("world", "body", "music"):
-        m.bus[k2] *= void
+        m.bus[k2] *= void * ride
+        m.sur[k2] *= (void * ride).astype(np.float32)
     m.air *= void
-    m.at(clip("boom_sub", 0.17, 4.0, -8.0, fo=2.6), hit - 0.01)
-    m.at(clip("train_pass", 9.0, 10.5, -6.5, fi=0.004, fo=1.1, lo=120, mono=False), hit - 0.02, "front", air=0.10)       # the clock is still catching up: her ears are not
-    m.at(clip("horn_long", 0.6, 1.9, -12, fi=0.004, fo=0.9, rate=0.86, mono=False), hit - 0.02, "front", air=0.20)
-    m.at(clip("whoosh_big", 1.22, 5.5, -6, fi=0.004, fo=1.6, mono=False), hit - 0.05, "front", air=0.10)
+    m.at(clip("boom_sub", 0.17, 4.0, -7.0, fo=2.6), hit - 0.01, lfe=1.0)
+    m.at(clip("impact_heavy", 0.0, 3.0, -9.0, fo=2.0, mono=False), hit - 0.01, lfe=0.6)
+    # the clock is still catching up, her ears are not: the nose and the air it drags go from the right ear to the left
+    sweep = 88 - 178 * smoother(t, hit - 0.12, hit + 0.62)
+    x = np.zeros(n)
+    put(x, clip("train_pass", 9.0, 10.5, -5.5, fi=0.004, fo=1.1, lo=120), hit - 0.02)
+    m.around(x, sweep, 0.0, "front", air=0.12, lfe=0.3)
+    x = np.zeros(n)
+    put(x, clip("whoosh_big", 1.22, 5.5, -5, fi=0.004, fo=1.6), hit - 0.05)
+    m.around(x, sweep - 15, 20.0, "front", air=0.12)
     m.at(clip("bike_hit", 0.0, 1.0, -16, fo=0.5, rate=0.7), hit + 0.01, "front")
-    # the wheels, bogie by bogie, a hand's breadth away
+    # the horn tears past from her right ear to her left; the fall in pitch is drawn larger than life
+    x = np.zeros(n)
+    put(x, clip("horn_diesel", 4.0, 7.5, -3, fi=0.004, fo=1.6), hit - 0.02)
+    put(x, clip("horn_close", 15.75, 16.95, -3, fi=0.004, fo=0.7), hit - 0.02)
+    put(x, clip("horn_diesel", 4.0, 5.5, -9, fi=0.004, fo=1.2, rate=0.5, lo=55, hi=700), hit - 0.02)
+    x = np.tanh(1.9 * x) / 1.35
+    x = np.interp(t - 2.2 * np.sqrt((nose + 1.5 - C.LANE_X) ** 2 + 6.0) / 343.0, t, x, left=0)
+    m.place(x, eng, "front", ref=9.0, air=0.45, dull=0.003, roll=0.85, lfe=0.3)
+    # the wall of air: up the line, over her head, down the line
+    x = np.zeros(n)
+    put(x, clip("gust", 6.6, 9.6, -12, fi=0.05, fo=1.8), hit - 0.10)
+    m.around(x, 95 - 200 * smoother(t, hit - 0.10, hit + 0.75), 10 + 45 * pulse(t, hit - 0.1, hit + 0.2, hit + 0.3, hit + 0.8), "front", air=0.10)
+    # the wheels, bogie by bogie, a hand's breadth away: three rail joints, right, in front of her, left
     ax, s0 = [1.95, 4.25, 9.85, 12.15], C.LOCO_LEN + C.COUPLING
     for _ in range(C.COACHES):
         ax += [s0 + 1.55, s0 + 3.65, s0 + C.COACH_LEN - 3.65, s0 + C.COACH_LEN - 1.55]
         s0 += C.COACH_LEN + C.COUPLING
-    x = world()
-    for i, a in enumerate(ax):
-        w = hit_w + a / C.TRAIN_SPEED
-        put(x, clip("gate", 4.62, 4.95, -15, fo=0.2, rate=0.62, hi=2600), w)
-        put(x, clip("gate", 4.62, 4.90, -18, fo=0.2, rate=0.66, hi=2600), w + 0.032)
-    m.place(m.warp(x), (C.LANE_X, 0, 0.0), ref=3.0, air=0.15)
+    c1, c2 = clip("gate", 4.62, 4.95, -15, fo=0.2, rate=0.62, hi=2600), clip("gate", 4.62, 4.90, -18, fo=0.2, rate=0.66, hi=2600)
+    for dx in (5.0, 0.0, -5.0):
+        x = world()
+        for a in ax:
+            w = hit_w + (a - dx) / C.TRAIN_SPEED
+            put(x, c1, w)
+            put(x, c2, w + 0.032)
+        m.place(m.warp(x), (C.LANE_X + dx, 0, 0.0), ref=3.4, air=0.15, lfe=0.3)
+    x = world()                                                           # and one last call, already far down the line
+    put(x, clip("horn_diesel", 0.08, 1.95, -13, fi=0.05, fo=0.4, hi=1600), hit_w + length + 1.5)
+    m.place(m.warp(x), eng, ref=11.0, air=0.8, hall=0.35, dull=0.004, roll=0.8)
 
     # ================================================= AFTER
     m.at(clip("ringing", 0.3, 8.0, -37, fi=0.6, fo=4.0, mono=False), float(TC.screen("audio", hit_w + length)) - 0.2, "music")
@@ -543,29 +568,19 @@ def render(cam, motion, path, stems=None):
     # ================================================= MASTER
     out_fade = 1 - smooth(t, T["lantern_out"] + 0.10, T["lantern_out"] + 0.60) * 0.93       # with the lamp the world goes too
     key = 1 - np.clip(m.key, 0, 1)
-    wet = reverb(m.air, 1.1, 180, 5200) * 0.55 + reverb(m.hall, 4.2, 90, 4200, 0.03) * 0.75
-    wet *= void
-    mix = (m.bus["world"] * (0.22 + 0.78 * key) + m.bus["body"] * (0.45 + 0.55 * key) + m.bus["music"] * (0.40 + 0.60 * key) + wet * (0.5 + 0.5 * key)) * out_fade + m.bus["front"]
-    mix = filt(mix, 24, None, 2)
+    m.flush()
+    wet, wet6 = m.rooms(rng, void)
+    depth = dict(world=0.78, body=0.55, music=0.60)
+
+    def fold(bus, room):
+        x = sum(bus[k] * (1 - d + d * key) for k, d in depth.items()) + room * (0.5 + 0.5 * key)
+        return x * out_fade + bus["front"]
+    mix, mix6 = filt(fold(m.bus, wet), 24, None, 2), fold(m.sur, wet6).astype(float)
     if stems is not None:                                  # for checks: every layer before mastering
-        stems.update(m.bus, reverb=wet, mix=mix, duck=np.array([key, key]))
-    glue = compress(mix)
-    # raise to target loudness; the limiter only touches the hits
-    for _ in range(3):
-        gain = db(-14.0 - lufs(limit(glue)))
-        glue = glue * gain
-    out = limit(np.tanh(glue * 0.92) / 0.92 if np.abs(glue).max() > 1 else glue)
-    f = np.minimum(1, np.minimum(np.arange(n) / (0.02 * SR), (n - np.arange(n)) / (0.12 * SR)))
-    out = out * f
-    pcm = np.clip(out, -1, 1)
-    d = (rng.random(pcm.shape) - rng.random(pcm.shape)) / 2 ** 23
-    i32 = np.round((pcm + d).T * (2 ** 23 - 1)).astype(np.int32)
-    raw = np.column_stack([i32.reshape(-1) & 0xFF, (i32.reshape(-1) >> 8) & 0xFF, (i32.reshape(-1) >> 16) & 0xFF]).astype(np.uint8).tobytes()
-    with wave.open(path, "wb") as wv:
-        wv.setnchannels(2)
-        wv.setsampwidth(3)
-        wv.setframerate(SR)
-        wv.writeframes(raw)
+        stems.update(m.bus, reverb=wet, mix=mix, six=mix6, duck=np.array([key, key]))
+    out, out6 = master(mix, -14.4), master(mix6, -16.0)
+    write(path, out)
+    write(path.replace(".wav", "_51.wav"), out6)
     if missing:
         print("SYNTHESISED STAND-INS (recording not found in output/sfx):", ", ".join(sorted(set(missing))))
-    return dict(lufs=lufs(out), peak=20 * np.log10(np.abs(out).max()), hit=hit, beats=[b[0] for b in beat])
+    return dict(lufs=lufs(out), lufs6=lufs(out6), peak=20 * np.log10(np.abs(out).max()), hit=hit, beats=[b[0] for b in beat])

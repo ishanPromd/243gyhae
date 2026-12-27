@@ -100,16 +100,19 @@ def animate_bicycle(bike, m):
 def animate_train(train):
     w = TC.local("vehicles", t)
     x = C.LANE_X + C.TRAIN_GAP - C.TRAIN_SPEED * (w - W_FREEZE)
-    sway = 0.004 * np.sin(w * 7.3) + 0.003 * np.sin(w * 11.9)
-    geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, np.zeros_like(x), np.zeros_like(x)]))
+    hard = smoother(t, T["head_turn"] - 0.2, T["head_turn"] + 0.3)                       # all brakes on: it rocks, shudders and buries its nose
+    sway = (0.004 + 0.007 * hard) * np.sin(w * 7.3) + (0.003 + 0.004 * hard) * np.sin(w * 11.9)
+    dive = hard * (0.0050 + 0.0022 * np.sin(w * 31) + 0.0016 * np.sin(w * 47))
+    geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, -dive, 0.10 * sway]))
     # its light reaches the boards long before she dares to look up: a glow, then a hard rake across the trapped wheel
-    gain = np.interp(t, [0, 7.3, 8.0, 8.6, 9.0, 9.5], [0.4, 0.4, 4.0, 20.0, 9.0, 1.0])
+    gain = np.interp(t, [0, 7.2, 7.8, 8.3, 8.7, 9.35, 10.6, 21.4, 22.2], [0.4, 0.4, 5.0, 22.0, 10.0, 1.4, 0.55, 0.55, 0.42])      # close up, less glare in the fog: a dark mass behind two eyes
     # while the view is on her face the train is out of frame: one lamp stays the key and the others drop, so the face has a shadow side
     face = smoother(t, 14.05, 14.75) * (1 - smoother(t, 17.3, 18.9))
-    for nm, keep in (("LGT_train_L", 0.27), ("LGT_train_R", 0.02), ("LGT_train_top", 0.05), ("LGT_train_spill", 0.10)):
+    for nm, keep in (("LGT_train_L", 0.05), ("LGT_train_R", 0.02), ("LGT_train_top", 0.14), ("LGT_train_spill", 0.10)):
         o = bpy.data.objects[nm]
         g = gain if nm != "LGT_train_spill" else np.ones_like(gain)
         geo.key_array(o.data, "energy", o.data.energy * g * (1 - (1 - keep) * face))
+    geo.key_array(bpy.data.objects["LGT_face"].data, "energy", 330 * face)
     rot = -(x - x[0]) / 0.46
     for o in train["wheels"]:
         geo.key_array(o, "rotation_euler", -rot, 1)
@@ -124,6 +127,7 @@ def animate_crossing(x, lights, tt=t):
     bounce = np.where(tt > hit, np.abs(np.sin((tt - hit) * 9.0)) * 0.085 * np.exp(-(tt - hit) * 4.2), 0)
     ang = np.radians(84) * (1 - fall) + bounce
     shiver = np.where(tt < b, 0.004 * np.sin(tt * 23) * smoother(tt, 23.9, 24.5) * (1 - smoother(tt, 26.9, 27.7)), 0)
+    shiver = shiver + 0.0035 * np.sin(TC.local("world", tt) * 27) * smoother(tt, T["crows"], T["freeze_a"]) * (1 - smoother(tt, 23.9, 24.5))      # everything loose starts to tremble before the train is seen
     for i, pv in enumerate(x["boom"]):
         d = int(i * 5)
         a = np.concatenate([np.full(d, ang[0]), ang[: len(ang) - d]]) if d else ang
@@ -242,9 +246,7 @@ def animate_keeper(k, cam, m):
 
 def animate_rider(h, m, cam):
     """Swap what the lens may see of her own body as consciousness leaves and returns."""
-    SM.key_cache(h.parts["jacket"], TC.local("simulation", t))
-    SM.key_cache(h.parts["sleeves"], TC.local("simulation", t))
-    SM.key_cache(h.core, TC.local("simulation", t))
+    SM.key_cache(h.carrier, TC.local("simulation", t))         # the riding sleeves follow it; the held coat needs no playback
     head = np.array(cam["eye"])
     d = np.linalg.norm(cam["pos"] - head, axis=1)
     inside = np.where((t < T["detach"]) | (t >= T["back"]), True, d < 0.50)

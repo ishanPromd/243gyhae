@@ -65,9 +65,10 @@ There are no cuts. The camera is a single animated object from frame 1 to frame 
 | 190 | 6.30 | Crows leave the roof |
 | 204 | 6.75 | Panic brake |
 | 229 | 7.60 | The board breaks; front wheel in the hole; train 40.7 m away |
-| 245, 260 | 8.12, 8.62 | She yanks at the wheel |
-| 256 | 8.50 | Horn |
-| 265 – 278 | 8.80 – 9.22 | She looks up |
+| 187 – 285 | 6.2 – 9.5 | Grit begins to dance on the boards, everything loose trembles, light grows in the fog |
+| 241, 271 | 8.02, 9.02 | She yanks at the wheel, the second time with her eyes on the train |
+| 247 | 8.20 | Horn |
+| 253 – 266 | 8.42 – 8.84 | She looks up into the lamps; the train comes out of its own light, wheels locked and throwing sparks |
 | 290 – 306 | 9.62 – 10.15 | World rate 1 → 0; train 4.1 m away |
 | 326 – 646 | 10.85 – 21.50 | 13 heartbeats, each moves the train about 9 cm |
 | 342 | 11.35 | Consciousness leaves the body |
@@ -117,11 +118,14 @@ out of her body for ever, the audience sees death coming closer, and the heart i
 | System | Method | Key values |
 |---|---|---|
 | Raincoat | Blender cloth on 27 000 points, self-collision, replayed from cache on `simulation` time; follows her from saddle to standing | head wind that grows as she flees, air pushed ahead of the train, its slipstream, the backward yank |
+| Folds of the coat | second solver at 3.6 mm: surplus cloth at elbows, armpits, waist and cuffs must buckle, bending resists, seams stay put (`wrinkles.py`) | solved once for the ride and once for the held pose, 89 000 points each |
 | Sewn-on parts | placket, snaps, pocket flaps and seams follow the cloth by surface deform | |
+| Arrival of the train | 1 900 sparks from the locked wheels, 2 600 drops thrown by the flanges, 150 pieces of grit; ballistic, on world time, so they hang still in the freeze | nothing may hang within 42 cm of the lens |
 | Broken board | 26 splinters fly on world time, so they hang in the air when time stops | |
 | Keeper's greatcoat | Blender cloth, 109 s bake, replayed on `supernatural` time | his own slow wind |
 | Bicycle | integrated speed → distance → wheel angle = distance / 0.345 m | validator: slip under 0.01 mm per frame |
 | Crash and pull | panic brake, front wheel drops 7.6 cm into the hole, two yanks that fail, then hauled out backward | validator: wheel is below the boards from crash to rescue |
+| Blow of air | when the nose passes, her head is knocked aside: damped 2.6 Hz swing, camera shake up to 2.5 times the ride | |
 | Train | 16 m/s constant, 14 m locomotive, two 15 m coaches, wheelsets turn with distance | |
 | Barrier | gravity-assisted fall with two damped bounces, flex delay along the boom | |
 | Lanterns | damped pendulums, 0.95 Hz | |
@@ -135,6 +139,8 @@ out of her body for ever, the audience sees death coming closer, and the heart i
 | Bicycle dynamo lamp | spot 85 W | proves the wet road |
 | Locomotive | two ditch lamps 1500 W, roof pair 2200 W, spill 260 W; raised while she looks down | the threat; rakes across the trapped wheel before she sees it, then shapes the fog |
 | Coaches | area lights + emissive windows | flicker on the rider as they pass |
+| Brake sparks | two orange points that run with the locomotive | the ground glows under the train |
+| Face light | the headlamp, moved 2 m aside while the lens stands in its way | one lit and one dark side on her face |
 | Keeper's lantern | point light with flame noise | the single warm colour in the film |
 | Crossing lamps | alternating red points, incandescent rise and decay | the late joke |
 
@@ -147,10 +153,10 @@ dispersion → vignette → tunnel vision (edges close in on each heartbeat) →
 
 ## 8. The rider and the bicycle
 
-- **Body:** CC0 base mesh, female shape, fear built from 16 expression targets on brows, eyelids, nostrils, lips and jaw. Skin with
-  subsurface light, cold red nose and ears, wet highlights; real eyeballs with a lens over the iris; teeth and tongue; lashes, brows and wet strands of hair
+- **Body:** CC0 base mesh, female shape, fear built from 16 expression targets on brows, eyelids, nostrils, lips and jaw. Skin colour from a
+  CC0 skin map, chilled and mottled in the shader, with pores, forehead lines, subsurface light, cold red nose and ears, wet highlights; real eyeballs with a lens over the iris; teeth and tongue; lashes, brows and wet strands of hair
   as curves.
-- **Clothes:** rubberised raincoat with placket, snaps, pocket flaps, taped seams, reflective band and drawcord hood; jeans with seams and
+- **Clothes:** old waxed-cotton raincoat, matte, with weave, cracked wax along the creases, soaked shoulders and faded edges; placket, snaps, pocket flaps, taped seams, reflective band and drawcord hood; jeans with seams and
   wet knees; laced boots; fingerless knitted gloves over bare, cold fingers.
 - **Grip:** every finger joint is solved to lie on the handlebar grip; thumb closed underneath. Two authored postures: riding, and standing astride the frame with one foot on the
   ground after the crash.
@@ -159,5 +165,5 @@ dispersion → vignette → tunnel vision (edges close in on each heartbeat) →
 
 ## 9. Sound synchronisation
 
-See [SOUND.md](SOUND.md): idea, cue sheet and the list of recordings. Sources sit in the 3-D scene; level, stereo position, air
-absorption, arrival delay and Doppler shift come from the animated camera and object positions.
+See [SOUND.md](SOUND.md): idea, cue sheet and the list of recordings. Sources sit in the 3-D scene; level, direction around her head,
+air absorption, arrival delay and Doppler shift come from the animated camera and object positions.

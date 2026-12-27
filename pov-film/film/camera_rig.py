@@ -5,9 +5,10 @@ import numpy as np
 import bpy
 from mathutils import Matrix, Vector, Euler
 from . import geo, config as C
-from .timeline import TC, smooth, smoother, pulse, beats, fbm1, spring
+from .timeline import TC, W_FREEZE, smooth, smoother, pulse, beats, fbm1, spring
 
 T = C.T
+HIT = float(TC.screen("vehicles", W_FREEZE + C.TRAIN_GAP / C.TRAIN_SPEED))      # screen second at which the nose crosses her line
 
 
 def build(col):
@@ -130,7 +131,11 @@ def animate(cam, t, bike):
         spring(-0.0085 * acc, dt, 2.2, 0.55) + C.LEAN_IN[1] * lean_in,
         0.0065 * vib(2, 1.6) * k_v + 0.004 * vib(3, 6.0) * k_v + breath + C.LEAN_IN[2] * lean_in + 0.35 * step,
     ])
-    off += rumble * np.array([0.013, 0.008, 0.017]) * (pass_env + 0.45 * near)[:, None]
+    slam = np.where(t >= HIT, np.exp(-np.maximum(t - HIT, 0) / 0.75), 0)                       # the blow of air when the nose tears past
+    quake = pass_env * (1 + 1.5 * slam) + 0.95 * near
+    off += rumble * np.array([0.013, 0.008, 0.017]) * quake[:, None]
+    kick = np.where(t >= HIT, np.exp(-np.maximum(t - HIT, 0) / 0.26) * np.sin(2 * np.pi * 2.6 * np.maximum(t - HIT, 0)), 0)
+    off += np.column_stack([-0.045 * kick, -0.075 * kick, 0.035 * kick])
     # flight: she stands on the pedals and her weight swings from side to side
     fear = np.array(bike["fear"])
     ph = 2 * np.pi * np.array(bike["crank"])
@@ -155,7 +160,8 @@ def animate(cam, t, bike):
         0.70 * fbm1(t * 0.7, 7) + 0.18 * vib(8, 3.0) * k_v,
         0.9 * fbm1(t * 0.5, 9) + 0.35 * vib(10, 2.0) * k_v,
     ])
-    rot += rumble[:, ::-1] * np.array([1.15, 0.6, 1.25]) * (pass_env + 0.45 * near)[:, None]
+    rot += rumble[:, ::-1] * np.array([1.15, 0.6, 1.25]) * quake[:, None]
+    rot += np.column_stack([4.5 * kick, -3.0 * kick, 7.5 * kick])
     tremble = np.column_stack([fbm1(t * 7.5, 70 + i, 2) for i in range(3)])                      # she cannot stop shaking
     rot += tremble * np.array([0.42, 0.42, 0.55]) * shiver[:, None]
     rot += np.column_stack([-0.55 * thump, 0 * thump, 0.35 * thump]) * (body_or_back(t))[:, None]
@@ -218,7 +224,7 @@ def animate(cam, t, bike):
         R = Euler((math.pi / 2 + Pt[i], 0, -Y[i])).to_matrix() @ Matrix.Rotation(-Rl[i], 3, "Z")
         quat[i] = R.to_quaternion()
     geo.key_transform(cam, loc=pos, quat=quat)
-    lens = (14.5 + 1.5 * smoother(t, 10.2, 12.2) + 5.5 * smoother(t, 9.30, 10.6) * (1 - smoother(t, T["detach"], T["detach"] + 0.9)) + 8.5 * pulse(t, 14.2, 14.95, 15.8, 16.5) + 3.4 * smoother(t, 17.7, 19.3) * (1 - smoother(t, 20.9, 21.7))
+    lens = (14.5 + 1.5 * smoother(t, 10.2, 12.2) + 4.5 * pulse(t, 8.75, 9.40, 9.62, 10.5) + 5.5 * smoother(t, 9.30, 10.6) * (1 - smoother(t, T["detach"], T["detach"] + 0.9)) + 8.5 * pulse(t, 14.2, 14.95, 15.8, 16.5) + 3.4 * smoother(t, 17.7, 19.3) * (1 - smoother(t, 20.9, 21.7))
             + 4.5 * smoother(t, T["back"] + 0.1, T["pull_a"]) * (1 - smoother(t, T["pull_a"], T["pull_a"] + 0.35)) + 3.8 * smoother(t, T["look_left"] + 0.8, C.DURATION))
     lens = lens + 0.55 * beats(t, C.BEATS_HELD, 0.05, 0.22) + 0.9 * beats(t, C.BEATS_BULLET, 0.05, 0.20)         # sight pulses with the heart
     lens = lens + push

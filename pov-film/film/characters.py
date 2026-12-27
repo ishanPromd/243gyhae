@@ -115,7 +115,9 @@ def hood(h, name, col, mat, trim):
     f += 0.0011 * np.exp(-(W / 0.06) ** 2) * np.sin(U * 41 + 4 * np.sin(U * 9)) * (0.6 + 0.4 * np.sin(U * 5 + 1))
     f -= 0.012 * np.exp(-((U - 0.12) / 0.20) ** 2 - ((W - 0.52) / 0.20) ** 2)            # one side has collapsed under the rain
     P = P + N * f[:, None]
-    me = geo.mesh(name, P, F, mat)
+    from . import wrinkles as WR
+    PF, FF = WR.shape(P, np.array(F), np.column_stack([U, W]))
+    me = geo.quads(name, PF, FF, mat, True)
     store_rest(me)
     o = geo.add(name, me, col)
 
@@ -128,9 +130,9 @@ def hood(h, name, col, mat, trim):
                 nk.add([i], k, "REPLACE")
         ob.parent = h.arm
         ob.modifiers.new("rig", "ARMATURE").object = h.arm
-    weight(o, P)
+    weight(o, PF)
     m = o.modifiers.new("thick", "SOLIDIFY")
-    m.thickness, m.offset = 0.0024, 1
+    m.thickness, m.offset = 0.0016, 1
     m = o.modifiers.new("sub", "SUBSURF")
     m.levels = m.render_levels = 1
     # rim channel with its cord, panel seams, cords and toggles
@@ -458,22 +460,29 @@ POV_HIDDEN = ("jacket", "trim", "hood", "hood_trim", "head", "eyes", "eyes2", "t
 
 
 def pov_sleeves(h, col):
-    """The coat while we are inside her: same cloth cache, but the lens sees only the outside of the torso, and
-    the collar right under the camera is left out. The full coat takes over when consciousness leaves."""
-    j = h.parts["jacket"]
-    o = j.copy()
-    o.data = j.data.copy()
-    o.name = "RIDER_sleeves_pov"
-    col.objects.link(o)
-    rest = np.empty(len(j.data.vertices) * 3, np.float32)
-    j.data.attributes["rest"].data.foreach_get("vector", rest)
-    R = rest.reshape(-1, 3)
+    """The coat while we are inside her: folded cloth riding on the simulated coat, but the lens sees only the outside
+    of the torso, and the collar right under the camera is left out. The full coat takes over when consciousness leaves."""
+    from . import wrinkles as WR
+    j, car = h.parts["jacket"], h.carrier
+    RIDE = 60                                                # a cloth frame from the steady ride
+    R, X, F, n = WR.coat(h, h.fold_src, "rider_coat", RIDE, "ride")
+    o = geo.add("RIDER_sleeves_pov", WR.to_mesh("RIDER_sleeves_pov", X, R, F, list(j.data.materials)), col)
+    o.parent = car.parent
+    o.matrix_parent_inverse, o.matrix_basis = car.matrix_parent_inverse.copy(), car.matrix_basis.copy()
+    tri = car.modifiers.new("tri", "TRIANGULATE")            # folded quads can be concave, triangles cannot
+    tri.quad_method = "FIXED"
+    car.modifiers["cloth_cache"].eval_frame = RIDE
+    sd = o.modifiers.new("ride", "SURFACE_DEFORM")
+    sd.target, sd.falloff = car, 4.0
+    bpy.context.view_layer.update()
+    with bpy.context.temp_override(object=o, active_object=o):
+        bpy.ops.object.surfacedeform_bind(modifier="ride")
+    if not sd.is_bound:
+        raise RuntimeError("riding sleeves did not bind to the cloth")
     nz = h.J["joint-neck"][2]
     keep = ~((np.abs(R[:, 0]) < 0.12) & (R[:, 2] > nz - 0.035))
     vg = o.vertex_groups.new(name="pov_mask")
     vg.add([int(i) for i in np.where(keep)[0]], 1.0, "REPLACE")
-    if o.modifiers.get("thick"):
-        o.modifiers.remove(o.modifiers["thick"])
     m = o.modifiers.new("mask", "MASK")
     m.vertex_group = "pov_mask"
     for i, mat in enumerate(o.data.materials):
@@ -699,7 +708,42 @@ def rider_cloth(h, col, seconds):
     sm.factor, sm.iterations = 0.5, 2
     h.stand = stand
     body.hide_viewport = True
+    fold_coat(h, col)
     return mc
+
+
+def fold_coat(h, col):
+    """Two folded coats on top of the simulation: one for the held world, where the lens walks around her and
+    nothing moves, and one for the sleeves she sees while riding, which rides on the moving cloth."""
+    from . import wrinkles as WR
+    from .simulation import SIM_FPS
+    from .timeline import TC
+    j, core = h.parts["jacket"], h.core
+    mats = list(j.data.materials)
+    # the held coat: time stands still, so one shape is enough
+    held = float(TC.local("simulation", C.T["face"])) * SIM_FPS
+    R, X, F, n = WR.coat(h, j.data, "rider_coat", round(held), "held")
+    me = WR.to_mesh("RIDER_jacket_folded", X, R, F, mats)
+    # carrier of the riding sleeves: the simulated cloth itself, kept for playback
+    car = core.copy()
+    car.data = core.data.copy()
+    car.name = "RIDER_coat_carrier"
+    col.objects.link(car)
+    car.hide_render = True
+    h.carrier = car
+    # the sewn-on parts follow the folded surface
+    lay = X[:n].copy()
+    for m in ("cloth_cache", "relax"):
+        core.modifiers.remove(core.modifiers[m])
+    core.data.vertices.foreach_set("co", lay.astype(np.float32).ravel())
+    core.data.update()
+    j.data = me
+    for m in ("cloth_cache", "relax"):
+        j.modifiers.remove(j.modifiers[m])
+    j.modifiers["thick"].thickness = 0.0012
+    h.fold_src = car.data
+
+
 
 
 def cap_mesh(name, ghost):

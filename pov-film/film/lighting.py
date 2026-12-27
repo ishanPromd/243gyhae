@@ -2,6 +2,7 @@
 import math
 import numpy as np
 import bpy
+from mathutils import Vector
 from . import geo, config as C
 
 
@@ -25,6 +26,10 @@ def build(col, bike, train, xing):
     spot("LGT_train_top", col, train["root"], (0.60, 0, 3.42), (math.radians(90 - 5.0), 0, math.pi / 2), 2200, warm, 30, 0.85, 0.11)
     # wide spill so the nose glows in fog and the hut catches light early
     spot("LGT_train_spill", col, train["root"], (-0.10, 0, 2.0), (math.radians(90), 0, math.pi / 2), 260, warm, 120, 1.0, 0.25)
+    # the same headlamp glare, moved aside while the lens stands in its way: her face gets a lit and a dark side
+    f = spot("LGT_face", col, None, (2.1, -2.75, 2.15), (0, 0, 0), 0, warm, 30, 1.0, 0.10)
+    f.rotation_mode = "QUATERNION"
+    f.rotation_quaternion = (Vector((-1.43, -0.55, 1.45)) - f.location).to_track_quat("-Z", "Y")
     t = bpy.data.lights.new("LGT_tail", "POINT")
     t.energy, t.color, t.shadow_soft_size = 26, (1.0, 0.015, 0.02), 0.08
     geo.add("LGT_tail", t, col, (train["length"] + 0.22, 0, 1.35), parent=train["root"])

@@ -4,7 +4,7 @@ import time
 import numpy as np
 import bpy
 from . import (config as C, geo, environment as ENV, vegetation, weather, bicycle, train as TR, characters as CH,
-               supernatural as SN, wildlife, lighting, camera_rig, director as D, post)
+               supernatural as SN, wildlife, lighting, camera_rig, director as D, post, arrival)
 from .timeline import TC, W_FREEZE
 
 BASE_EXPOSURE = 0.75
@@ -76,6 +76,7 @@ def build(profile="preview", verbose=True):
     tw = TC.local("world", D.t)
     wildlife.build(wild, tw, tw)
     wildlife.blown_leaves(fx, tw, W_FREEZE, keepout=camd["pos"][(D.t > C.T["jam"]) & (D.t < 24.6)][::4])
+    arrival.build(fx, lgt, tw, camd["pos"][(D.t > C.T["freeze_a"]) & (D.t < C.T["pull_a"])][::3])
     log("animation")
     np.savez(os.path.join(C.CACHE, "motion.npz"), cam_pos=camd["pos"], cam_yaw=camd["yaw"], cam_pitch=camd["pitch"], y=m["y"], x=m["x"], w=m["w"],
              world_speed=m["world_speed"], nose=nose, dist=m["dist"], keeper=keeper.path)

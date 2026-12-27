@@ -3,8 +3,9 @@
 A 34-second first-person supernatural short film, built entirely in Blender by Python. One unbroken camera, 1020 frames,
 vertical 1080 × 1920, 30 fps, no dialogue. Story, scene list and frame timeline: [docs/PRODUCTION.md](docs/PRODUCTION.md). Sound: [docs/SOUND.md](docs/SOUND.md).
 
-No AI video generation, no image-to-video, no downloaded footage or textures. Every frame is ray-traced from 3-D geometry by
-Cycles. The sound is mixed in code from licensed effects recordings.
+No AI video generation, no image-to-video, no downloaded footage. Every frame is ray-traced from 3-D geometry by Cycles. All surfaces
+are procedural except the rider's skin, which uses one public-domain (CC0) skin map. The sound is mixed in code, in three
+dimensions, from licensed effects recordings.
 
 ## Run it
 
@@ -14,16 +15,16 @@ Blender 5.x (written and tested with 5.3.1), FFmpeg, and about 8 GB of RAM.
 cd pov-film
 blender -b -P scripts/bake_cloth.py -- rider       # about 16 min, once
 blender -b -P scripts/bake_cloth.py -- keeper      # about 2 min, once
-blender -b -P scripts/build_scene.py               # about 10 s  -> output/still_on_duty.blend
-blender -b -P scripts/make_audio.py                # about 20 s  -> output/still_on_duty.wav
-blender -b -P scripts/validate.py                  # 33 continuity checks
+blender -b -P scripts/build_scene.py               # about 20 s, the first time 2 min (folds) -> output/still_on_duty.blend
+blender -b -P scripts/make_audio.py                # about 30 s  -> still_on_duty.wav (binaural) and still_on_duty_51.wav
+blender -b -P scripts/validate.py                  # 36 continuity checks
 blender -b -P scripts/render_preview.py            # one still per beat + contact sheet
 blender -b -P scripts/render_final.py              # 1080x1920, 256 samples, PNG sequence
-scripts/export_video.sh output/frames_final        # -> output/still_on_duty.mp4
+scripts/export_video.sh output/frames_final        # -> output/still_on_duty.mp4 and still_on_duty_51.mp4
 ```
 
 Without a Blender install, `pip install bpy numpy scipy` into Python 3.13 and replace `blender -b -P x.py --` with `python x.py`.
-`make_audio.py` needs SciPy; Blender's own Python can get it with `<blender>/python/bin/python -m pip install scipy`.
+SciPy is needed once, to solve the folds of the coat (the result is kept in `cache/`); Blender's own Python can get it with `<blender>/python/bin/python -m pip install scipy`.
 
 To edit by hand, open `output/still_on_duty.blend` (keep the `cache/` folder next to `output/`). Everything is keyed on
 normal F-curves, every material is a node tree, and the story beats are timeline markers.
@@ -41,6 +42,8 @@ pov-film/
     characters.py     clothing, coat trim, hood, gloves, boots, grip, cap, lantern, rider assembly
     supernatural.py   spirit shader, the keeper, beard strands, embers, spirit arms
     simulation.py     cloth bake and cached replay
+    wrinkles.py       fold solver: turns the simulated coat into real creased cloth
+    arrival.py        what the train does to the place: jumping grit, brake sparks, thrown rain
     bicycle.py        bicycle: steering, wheels, brakes, chain, cranks, mirror, speed read-out
     train.py          locomotive, coaches, bogies, passengers
     environment.py    terrain, wet asphalt, railway, crossing boards (whole and broken), hut
@@ -50,9 +53,10 @@ pov-film/
     materials.py      shared PBR materials        nodes.py  shader-node helper
     lighting.py       all lamps                   post.py   render settings, compositor
     director.py       turns clocks into keyframes assemble.py  builds everything
-    audio.py          sound mix                   geo.py    mesh and F-curve helpers
+    audio.py          sound score and mastering   geo.py    mesh and F-curve helpers
+    surround.py       3-D sound: binaural head model and 5.1 panning
   scripts/            bake_cloth, build_scene, make_audio, validate, render_preview, render_final, render_frames, export_video, make_face_masks
-  assets/mpfb_cc0/    human base mesh, morph targets, rig, weights (CC0)
+  assets/mpfb_cc0/    human base mesh, morph targets, rig, weights, skin map (CC0)
   docs/               PRODUCTION.md: story, scenes, timeline, physics, lighting   SOUND.md: sound
   cache/ output/      generated, not in git
 ```
@@ -63,14 +67,15 @@ pov-film/
 |---|---|---|
 | Human base mesh, morph targets, 53-bone rig, weights | MakeHuman / MPFB data, via the `anny` 0.6.2 package on PyPI | CC0, licence file in `assets/mpfb_cc0/` |
 | Expression targets, skin region map | MakeHuman / MPFB2 repository | CC0 |
-| 34 effects recordings in the soundtrack | Epidemic Sound library, listed in `docs/SOUND.md` | producer's subscription; the finished mix may be published, single recordings may not be passed on |
+| Skin colour map `textures/skin_female.jpg` | MakeHuman community skin, via the `ara3d-data` 1.4.0 package on npm | CC0 |
+| 39 effects recordings in the soundtrack | Epidemic Sound library, listed in `docs/SOUND.md` | producer's subscription; the finished mix may be published, single recordings may not be passed on |
 | Everything else: vehicles, clothing, hut, signals, trees, sky, textures | generated by this code | original |
 
-**What you have to supply:** nothing to watch, open or re-render the film; the mixed `still_on_duty.wav` is in the package. Only if you want to
+**What you have to supply:** nothing to watch, open or re-render the film; both mixed soundtracks are in the package. Only if you want to
 **re-mix** the sound, put the recordings into `output/sfx/`; without them `make_audio.py` uses weaker synthesised stand-ins and names them. Names, numbers and liveries are invented; there are no real brands.
 
 Worth replacing if you want to go beyond this version: photo-scanned trees and ground, and a sculpted face with
-wrinkle maps for the keeper and scanned skin for the rider. Import them into the collections `VEGETATION` and `SUPERNATURAL`.
+wrinkle maps for the keeper. Import them into the collections `VEGETATION` and `SUPERNATURAL`.
 
 ## Render profiles
 

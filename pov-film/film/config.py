@@ -53,7 +53,7 @@ T = dict(
     flee=3.75, mirror3_in=4.62, mirror3_hold=4.95, mirror3_out=5.40,   # she flees; the mirror is empty
     hut_in=5.45, hut_hold=5.90, hut_out=6.45,
     glow=6.2, crows=6.30, brake=6.75, jam=7.60,                 # rails, brakes, the board breaks
-    tug1=8.12, tug2=8.62, horn=8.50, head_turn=8.80,
+    tug1=8.02, horn=8.20, head_turn=8.42, tug2=9.02,            # she looks up early enough to watch it come, still pulling at the bars
     freeze_a=9.62, freeze_b=10.15,
     detach=11.35, hands_in=11.85, hands_out=14.0,
     face=14.95, hand_reveal=16.75, keeper_reveal=17.80, keeper_turn=18.90, keeper_nod=20.25,

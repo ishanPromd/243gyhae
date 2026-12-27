@@ -1,21 +1,23 @@
 """A real, frightened face: cold wet skin, moist eyes, lashes, brows, teeth and rain-soaked hair.
 
-Everything is geometry grown on the head mesh plus procedural shaders; no pictures are used."""
+The skin colour starts from a CC0 photographic skin map; everything else is geometry grown on the head mesh
+plus procedural shaders."""
 import math
+import os
 import numpy as np
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from . import geo, materials as M
+from . import config as C, geo, materials as M
 from .human import store_rest
 from .nodes import material
 
 E = "expression/"
-SHAPE = {E + "chin-width-decr": 0.35, E + "head-oval": 0.35, E + "mouth-upperlip-volume-incr": 0.35, E + "mouth-lowerlip-volume-incr": 0.30,
+SHAPE = {E + "chin-width-decr": 0.35, E + "head-oval": 0.35, E + "mouth-upperlip-volume-incr": 0.12, E + "mouth-lowerlip-volume-incr": 0.05,
          E + "nose-point-up": 0.25, E + "nose-width2-decr": 0.30, E + "l-cheek-bones-incr": 0.35, E + "r-cheek-bones-incr": 0.35,
          E + "l-eye-scale-incr": 0.20, E + "r-eye-scale-incr": 0.20}
-TERROR = {E + "eye-left-opened-up": 0.95, E + "eye-right-opened-up": 0.95, E + "eyebrows-left-inner-up": 0.95, E + "eyebrows-right-inner-up": 0.90,
-          E + "eyebrows-left-up": 0.35, E + "eyebrows-right-up": 0.42, E + "mouth-open": 0.36, E + "mouth-retraction": 0.50,
+TERROR = {E + "eye-left-opened-up": 0.72, E + "eye-right-opened-up": 0.78, E + "eyebrows-left-inner-up": 0.95, E + "eyebrows-right-inner-up": 0.90,
+          E + "eyebrows-left-up": 0.35, E + "eyebrows-right-up": 0.42, E + "mouth-open": 0.27, E + "mouth-retraction": 0.42,
           E + "mouth-depression-retraction": 0.30, E + "nose-left-dilatation": 0.7, E + "nose-right-dilatation": 0.7, E + "neck-platysma": 0.7}
 
 
@@ -31,7 +33,8 @@ def skin(name="Skin", pale=0.0):
     blotch = t.noise(v, 46, 4, 0.6)
     pores = t.voronoi(v, 1150)
     fine = t.noise(v, 420, 3, 0.6)
-    base = t.mix(t.rng(n, 0.3, 0.7), (0.445, 0.255, 0.180), (0.545, 0.345, 0.255))
+    photo = t.image(os.path.join(C.ASSETS, "textures", "skin_female.jpg"), "skin")
+    base = t.mix(1.0, photo, (0.72, 0.66, 0.65), "MULTIPLY")                             # drained by cold and fear
     eye_z, eye_x, eye_y = t.value("eye_z", 1.55), t.value("eye_x", 0.031), t.value("eye_y", 0.10)
     dz = t.sub(z, eye_z)
 
@@ -46,15 +49,17 @@ def skin(name="Skin", pale=0.0):
     red = t.math("MAXIMUM", t.mul(nose, 0.75), t.math("MAXIMUM", t.mul(cheek, 0.42), t.mul(t.attr("ears"), 0.6)))
     knuckle = t.mul(t.attr("knuckles"), 0.55)
     red = t.mul(t.math("MAXIMUM", red, knuckle), t.rng(blotch, 0.15, 0.6, 0.55, 1.0))
-    base = t.mix(t.mul(t.rng(blotch, 0.50, 0.75), 0.35), base, (0.50, 0.215, 0.165))          # cold mottling
-    col = t.mix(red, base, (0.50, 0.150, 0.118))
-    col = t.mix(t.mul(under, 0.45), col, (0.34, 0.170, 0.170))
+    base = t.mix(t.mul(t.rng(blotch, 0.48, 0.78), 0.22), base, t.mix(1.0, base, (0.86, 0.60, 0.56), "MULTIPLY"))      # cold mottling
+    col = t.mix(t.mul(red, 0.62), base, t.mix(1.0, base, (0.92, 0.42, 0.36), "MULTIPLY"))
+    col = t.mix(t.mul(under, 0.55), col, t.mix(1.0, col, (0.72, 0.56, 0.60), "MULTIPLY"))
     lids = t.attr("eyelids")
-    col = t.mix(t.mul(lids, 0.35), col, (0.46, 0.190, 0.150))
+    ring = t.math("MAXIMUM", t.rng(lids, 0.05, 0.4), t.mul(front, t.mul(t.rng(t.absn(t.sub(ax, eye_x)), 0.026, 0.016), t.rng(t.absn(dz), 0.016, 0.008))))
+    col = t.mix(t.mul(ring, 0.80), col, (0.50, 0.315, 0.255))                              # the photograph wears lashes and shadow; she does not
+    col = t.mix(t.mul(lids, 0.40), col, t.mix(1.0, col, (0.78, 0.50, 0.46), "MULTIPLY"))
     freckle = t.mul(t.rng(t.noise(v, 260, 2), 0.66, 0.74), t.math("MAXIMUM", nose, cheek))
-    col = t.mix(t.mul(freckle, 0.45), col, (0.28, 0.115, 0.060))
+    col = t.mix(t.mul(freckle, 0.35), col, (0.28, 0.130, 0.075))
     lips = t.rng(t.attr("lips"), 0.30, 0.75)
-    col = t.mix(lips, col, t.mix(n, (0.37, 0.140, 0.120), (0.45, 0.210, 0.180)))
+    col = t.mix(t.mul(lips, 0.72), col, t.mix(n, (0.335, 0.150, 0.145), (0.420, 0.215, 0.200)))        # lips gone pale and a little blue
     mouth = t.rng(t.attr("inside_mouth"), 0.3, 0.8)
     col = t.mix(mouth, col, (0.16, 0.022, 0.022))
     nails = t.rng(t.attr("fingernails"), 0.35, 0.7)
@@ -64,17 +69,25 @@ def skin(name="Skin", pale=0.0):
     trail = t.rng(t.noise(t.scale(v, (120, 60, 9)), 1.0, 3, 0.6), 0.58, 0.68)
     wrinkle = t.node("ShaderNodeTexWave", {"Vector": v, "Scale": 150, "Distortion": 3.0, "Detail": 2}, bands_direction="X").outputs[1]
     h = t.add(t.add(t.mul(pores, 0.55), t.mul(fine, 0.35)), t.mul(t.mul(lips, wrinkle), 0.22))
-    nrm = t.bump(h, 0.42, 0.0009)
-    nrm = t.bump(t.add(beads, t.mul(trail, 0.05)), 0.55, 0.0016, nrm)
-    r = t.fmix(trail, t.add(0.40, t.mul(fine, 0.12)), 0.16)
-    r = t.fmix(lips, r, 0.22)
+    # the raised brow gathers the forehead into three uneven lines and a pinch between the brows
+    fore = t.mul(t.rng(dz, 0.026, 0.036), t.mul(t.rng(dz, 0.066, 0.054), t.rng(ax, 0.046, 0.022)))
+    wob = t.add(dz, t.add(t.mul(t.noise(v, 34, 2), 0.010), t.mul(ax, -0.10)))
+    line = t.math("POWER", t.absn(t.math("SINE", t.mul(wob, 330))), 0.45)
+    pinch = t.mul(t.mul(t.rng(ax, 0.013, 0.004), t.rng(t.absn(t.sub(dz, 0.017)), 0.013, 0.004)), t.math("POWER", t.absn(t.math("SINE", t.mul(x, 560))), 0.5))
+    nrm = t.bump(t.add(t.mul(fore, t.mul(line, t.rng(t.noise(v, 52, 2), 0.3, 0.6))), t.mul(pinch, t.mul(front, 0.8))), 0.55, 0.0015)
+    grey = t.math("MULTIPLY", t.node("ShaderNodeRGBToBW", {0: photo}).outputs[0], 1.0)
+    nrm = t.bump(grey, 0.35, 0.004, nrm)
+    nrm = t.bump(h, 0.55, 0.0009, nrm)
+    nrm = t.bump(t.add(beads, t.mul(trail, 0.05)), 0.40, 0.0012, nrm)
+    r = t.fmix(trail, t.add(t.add(0.40, t.mul(fine, 0.14)), t.mul(t.sub(blotch, 0.5), 0.22)), 0.20)
+    r = t.fmix(lips, r, 0.36)
     r = t.fmix(nails, r, 0.16)
     around = t.mul(spot(0.0, -0.070, 0.062, 0.046), front)            # the lips are a thin wall: no light bleeding into the mouth
-    t.out(t.bsdf(color=col, rough=r, sss=t.mul(0.55, t.inv(around)), sss_scale=0.0040, sss_radius=(1.0, 0.36, 0.20), normal=nrm, spec=0.5, coat=t.fmix(mouth, 0.35, 1.0), coat_rough=0.09))
+    t.out(t.bsdf(color=col, rough=r, sss=t.mul(0.32, t.inv(around)), sss_scale=0.0026, sss_radius=(1.0, 0.36, 0.20), normal=nrm, spec=0.42, coat=t.fmix(mouth, t.mul(t.rng(blotch, 0.35, 0.65), 0.20), 1.0), coat_rough=0.14))
     return m
 
 
-def eye(name="Eye", iris=(0.060, 0.030, 0.014)):
+def eye(name="Eye", iris=(0.036, 0.018, 0.009)):
     """Eyeball from its own rest coordinates: fibrous iris, limbal ring, veined white, tear film. gaze_x/gaze_z shift the iris (m)."""
     m, t = material(name)
     if not t:
@@ -87,7 +100,7 @@ def eye(name="Eye", iris=(0.060, 0.030, 0.014)):
     ang = t.math("ARCTAN2", dz, dx)
     fib = t.noise(t.xyz(t.mul(t.math("COSINE", ang), 9.0), t.mul(t.math("SINE", ang), 9.0), t.mul(r, 260.0)), 1.0, 4, 0.6)
     k_iris = t.rng(r, 0.0062, 0.0056)
-    k_pupil = t.rng(r, 0.0023, 0.0019)                 # pinned by the headlamps
+    k_pupil = t.rng(r, 0.0028, 0.0024)                 # pinned by the headlamps
     limbal = t.mul(t.rng(r, 0.0044, 0.0060), k_iris)
     collar = t.rng(r, 0.0036, 0.0019)
     c_i = t.mix(t.rng(fib, 0.3, 0.7), tuple(c * 0.45 for c in iris), tuple(min(1, c * 2.6) for c in iris))
@@ -103,11 +116,11 @@ def eye(name="Eye", iris=(0.060, 0.030, 0.014)):
     return m
 
 
-def hair_mat(name="WetHair", color=(0.020, 0.0105, 0.0065)):
+def hair_mat(name="WetHair", color=(0.034, 0.018, 0.010)):
     m, t = material(name)
     if t:
         n = t.noise(t.rest(), 140, 2)
-        t.out(t.bsdf(color=t.mix(n, color, tuple(c * 2.2 for c in color)), rough=0.38, spec=0.35, coat=0.18, coat_rough=0.22))
+        t.out(t.bsdf(color=t.mix(n, color, tuple(c * 2.2 for c in color)), rough=0.30, spec=0.55, coat=0.35, coat_rough=0.14))
     return m
 
 
@@ -120,6 +133,14 @@ def teeth_mat():
         gap = t.rng(t.absn(t.sub(t.math("FRACT", a), 0.5)), 0.36, 0.49)
         c = t.mix(n, (0.46, 0.41, 0.33), (0.58, 0.535, 0.45))
         t.out(t.bsdf(color=t.mix(t.mul(gap, 0.85), c, (0.09, 0.040, 0.032)), normal=t.bump(t.inv(gap), 0.6, 0.001), rough=0.16, coat=1.0, coat_rough=0.05, sss=0.2, sss_scale=0.002))
+    return m
+
+
+def tongue_mat():
+    m, t = material("Tongue")
+    if t:
+        n = t.noise(t.rest(), 420, 2)
+        t.out(t.bsdf(color=t.mix(n, (0.17, 0.040, 0.038), (0.27, 0.085, 0.075)), rough=0.34, coat=0.5, coat_rough=0.12, normal=t.bump(n, 0.4, 0.0006), sss=0.2, sss_scale=0.002))
     return m
 
 
@@ -155,7 +176,7 @@ def lashes(h, col, mat, seed=3):
     paths, rad = [], []
     for side in "lr":
         eye = h.P[[i for f, g in zip(h.faces, h.groups) if g == f"helper-{side}-eye" for i in f]].mean(0)
-        for lid, cnt, L in ((2, 95, 0.0088), (1, 60, 0.0050)):
+        for lid, cnt, L in ((2, 78, 0.0080), (1, 34, 0.0040)):
             idx = np.unique([i for f, g in zip(h.faces, h.groups) if g == f"helper-{side}-eyelashes-{lid}" for i in f])
             Q = h.P[idx]
             # lid line = the card vertices nearest the eyeball, ordered across the eye
@@ -272,10 +293,9 @@ def grow(h, col, seed=11):
             paths.append(pts)
             rad.append(rng.uniform(r0, r1))
 
-    for x0, z0, L, drift, w, count, wave in ((-0.050, 0.061, 0.112, -0.10, 0.0034, 40, 0.14), (-0.036, 0.071, 0.066, -0.42, 0.0024, 26, 0.18), (-0.063, 0.040, 0.128, 0.05, 0.0040, 52, 0.08),
-                                             (-0.012, 0.077, 0.056, -0.62, 0.0018, 16, 0.24), (0.016, 0.076, 0.045, 0.70, 0.0016, 13, 0.14), (0.047, 0.065, 0.088, 0.26, 0.0032, 34, 0.16),
-                                             (0.063, 0.043, 0.132, -0.03, 0.0040, 50, 0.08), (-0.067, 0.015, 0.106, 0.0, 0.0034, 44, 0.09), (0.067, 0.015, 0.103, 0.02, 0.0034, 44, 0.09)):
-        fall(x0, z0, L, drift, w, count, wave, 0.55)
+    for x0, z0, L, drift, w, count, wave in ((-0.060, 0.050, 0.088, 0.06, 0.0034, 13, 0.24), (-0.050, 0.060, 0.050, 0.10, 0.0040, 6, 0.30), (-0.030, 0.0735, 0.044, -0.25, 0.0050, 5, 0.25),
+                                             (0.028, 0.0735, 0.052, 0.35, 0.0050, 5, 0.22), (0.059, 0.051, 0.074, -0.04, 0.0030, 11, 0.24), (0.050, 0.060, 0.036, 0.10, 0.0040, 5, 0.30)):
+        fall(x0, z0, L, drift, w, count, wave, 0.80, 0.00006, 0.00012)
     for _ in range(46):                                                                  # strays
         x0 = rng.uniform(-0.058, 0.058)
         fall(x0, 0.078 - 9.0 * x0 ** 2, rng.uniform(0.030, 0.095), 9 * x0 + rng.normal(0, 0.35), 0.0003, 1, rng.uniform(0.1, 0.4), 0.2, 0.00005, 0.00009)
@@ -298,7 +318,16 @@ def build(h, col, head_mat, eye_mat):
     p["teeth_l"] = h.region(h.name + "_teeth_l", col, lambda c, f: True, teeth_mat(), 0, subdiv=1, group="helper-lower-teeth")
     arch = h.P[np.unique(np.concatenate([f for f, g in zip(h.faces, h.groups) if g == "helper-upper-teeth"]))]
     teeth_mat().node_tree.nodes["arch_y"].outputs[0].default_value = float(arch[:, 1].min())
-    p["tongue"] = h.region(h.name + "_tongue", col, lambda c, f: True, head_mat, 0, subdiv=1, group="helper-tongue")
+    p["tongue"] = h.region(h.name + "_tongue", col, lambda c, f: True, tongue_mat(), 0, subdiv=1, group="helper-tongue")
+    # with the jaw dropped the tongue lies low and pulled back, clear of the upper teeth
+    me = p["tongue"].data
+    q = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", q)
+    q = q.reshape(-1, 3)
+    q[:, 2] = q[:, 2].min() + (q[:, 2] - q[:, 2].min()) * 0.72 - 0.0045
+    q[:, 1] += 0.0060
+    me.vertices.foreach_set("co", q.ravel())
+    me.update()
     for o in (p["teeth_u"], p["teeth_l"], p["tongue"]):       # they follow the skull (the jaw is part of the expression)
         o.vertex_groups.clear()
         o.vertex_groups.new(name="head").add(range(len(o.data.vertices)), 1.0, "REPLACE")

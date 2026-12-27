@@ -122,6 +122,16 @@ class Tree:
             self.set(n, "W", w)
         return n.outputs["Color" if color else 0]
 
+    def image(self, path, uv=None, data=False):
+        """Picture sampled through a named UV map."""
+        img = bpy.data.images.load(path, check_existing=True)
+        if not img.packed_file:
+            img.pack()                                   # travels inside the .blend
+        if data:
+            img.colorspace_settings.name = "Non-Color"
+        v = self.node("ShaderNodeUVMap", uv_map=uv).outputs[0] if uv else None
+        return self.node("ShaderNodeTexImage", {"Vector": v}, image=img, interpolation="Cubic").outputs["Color"]
+
     def voronoi(self, v, scale=1.0, feature="F1", out="Distance", rnd=1.0, dims="3D"):
         n = self.node("ShaderNodeTexVoronoi", {"Vector": v, "Scale": scale, "Randomness": rnd},
                       feature=feature, voronoi_dimensions=dims)

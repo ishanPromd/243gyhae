@@ -152,7 +152,7 @@ def waxed_cloth(name, color, weave=900.0, sheen=0.15, rough=0.5, wetness=0.55, d
 
 
 def raincoat(name="Raincoat", color=RASPBERRY, band=(1.085, 0.012)):
-    """Coated cotton rain shell: weave, sharp creases, shoulders soaked dark, running water, road dirt at the hem."""
+    """Old waxed-cotton coat: matte woven cloth, wax cracked pale along the folds, soaked dark where rain lands and runs."""
     m, t = material(name)
     if not t:
         return m
@@ -160,31 +160,37 @@ def raincoat(name="Raincoat", color=RASPBERRY, band=(1.085, 0.012)):
     bx, by, bz = t.sep(v)
     ax = t.absn(bx)
     big = t.noise(v, 4.5, 5, 0.62)
-    # rain falls on shoulders, hood and forearms first and runs down in tongues
-    run = t.noise(t.scale(v, (26, 26, 3.2)), 1.0, 4, 0.6)
-    top = t.rng(bz, 1.16, 1.40)
-    soak = t.rng(t.add(t.mul(top, 0.40), t.add(t.mul(run, 0.45), t.mul(big, 0.55))), 0.52, 0.80)
-    crease = t.noise(t.vmath("ADD", t.scale(v, (1, 1, 0.55)), t.scale(t.noise(v, 9, 2, color=True), 0.12)), 24, 4, 0.55)
-    ridge = t.inv(t.math("POWER", t.absn(t.mul(t.sub(crease, 0.5), 2.0)), 0.55))
-    weave = t.mul(t.math("SINE", t.mul(t.add(bx, bz), 5200)), t.math("SINE", t.mul(t.sub(by, bz), 5200)))
-    rub = t.noise(v, 210, 4, 0.65)
-    n1 = t.bump(ridge, 0.34, 0.0045)
-    n1 = t.bump(t.add(t.mul(weave, 0.10), t.mul(rub, 0.35)), 0.35, 0.0006, n1)
-    beads = t.math("MAXIMUM", droplets(t, v, 330, 0.55), t.mul(droplets(t, v, 120, 0.22), 1.6))
-    nrm = t.bump(beads, 0.65, 0.0017, n1)
-    dark = tuple(c * 0.36 for c in color)
-    dry = t.mix(t.rng(rub, 0.35, 0.7), tuple(c * 0.85 for c in color), tuple(min(1, c * 1.18 + 0.006) for c in color))
-    col = t.mix(t.mul(soak, 0.80), dry, dark)
-    dirt = t.mul(t.rng(bz, 0.90, 0.74), t.rng(t.noise(v, 60, 4, 0.7), 0.50, 0.66))
-    col = t.mix(t.mul(dirt, 0.75), col, (0.040, 0.030, 0.022))
-    r = t.fmix(soak, 0.58, 0.27)
+    run = t.noise(t.scale(v, (24, 24, 2.6)), 1.0, 5, 0.62)                               # rain runs down in tongues
+    top = t.rng(bz, 1.12, 1.38)
+    soak = t.rng(t.add(t.mul(top, 0.42), t.add(t.mul(run, 0.45), t.mul(big, 0.52))), 0.50, 0.70)
+    # woven cloth: uneven yarns in both directions
+    slub = t.add(t.noise(t.scale(v, (900, 900, 45)), 1.0, 2, 0.5), t.noise(t.scale(v, (60, 60, 1100)), 1.0, 2, 0.5))
+    yarn = t.mul(t.math("SINE", t.mul(t.add(bx, by), 4300)), t.math("SINE", t.mul(bz, 4300)))
+    rub = t.noise(v, 150, 5, 0.70)
+    crack = t.rng(t.voronoi(t.vmath("ADD", v, t.scale(t.noise(v, 20, 3, color=True), 0.09)), 27, "DISTANCE_TO_EDGE"), 0.045, 0.0)
+    crack = t.mul(crack, t.rng(t.noise(v, 13, 3), 0.42, 0.62))                            # creases ironed in by years of folding
+    pucker = t.noise(t.scale(v, (1, 1, 0.6)), 58, 3, 0.55, 0.6)
+    n1 = t.bump(t.add(t.mul(pucker, 0.8), t.mul(t.inv(crack), 0.5)), 0.42, 0.0032)
+    n1 = t.bump(t.add(t.mul(yarn, 0.22), t.add(t.mul(slub, 0.55), t.mul(rub, 0.40))), 0.55, 0.0008, n1)
+    beads = droplets(t, v, 420, 0.32)
+    nrm = t.bump(beads, 0.45, 0.0011, n1)
+    lum = lambda c, k, g: tuple(k * (q * (1 - g) + g * (0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2])) for q in c)
+    dry = t.mix(t.rng(t.add(t.mul(slub, 0.5), t.mul(rub, 0.5)), 0.35, 0.68), lum(color, 0.70, 0.10), lum(color, 1.12, 0.18))
+    dry = t.mix(t.mul(t.rng(big, 0.45, 0.72), 0.45), dry, lum(color, 0.78, 0.38))          # sun-faded, uneven
+    dry = t.mix(t.mul(crack, 0.42), dry, lum(color, 1.45, 0.42))
+    wetc = t.mix(1.0, dry, (0.34, 0.31, 0.33), "MULTIPLY")
+    col = t.mix(t.mul(soak, 0.88), dry, wetc)
+    dirt = t.mul(t.rng(bz, 0.92, 0.70), t.rng(t.noise(v, 55, 5, 0.72), 0.46, 0.64))
+    col = t.mix(t.mul(dirt, 0.80), col, (0.040, 0.031, 0.024))
+    r = t.add(t.fmix(soak, 0.86, 0.50), t.mul(t.sub(rub, 0.5), 0.22))
     k = t.mul(t.math("LESS_THAN", t.absn(t.sub(bz, band[0])), band[1]), t.math("LESS_THAN", ax, 0.215))
     grid = t.math("LESS_THAN", t.math("FRACT", t.mul(t.add(bx, by), 260)), 0.16)
-    col = t.mix(k, col, t.mix(grid, (0.50, 0.53, 0.55), (0.30, 0.32, 0.34)))           # sewn reflective tape
-    r = t.fmix(k, r, 0.34)
-    s = t.bsdf(color=col, rough=r, sheen=0.10, normal=nrm, spec=0.45, coat=t.mul(soak, 0.30), coat_rough=0.16)
+    tape = t.mix(grid, (0.40, 0.42, 0.43), (0.24, 0.26, 0.27))
+    col = t.mix(k, col, t.mix(t.rng(rub, 0.45, 0.65), tape, (0.17, 0.165, 0.155)))         # sewn reflective tape, scuffed
+    r = t.fmix(k, r, 0.45)
+    s = t.bsdf(color=col, rough=r, sheen=t.fmix(soak, 0.28, 0.06), normal=nrm, spec=t.fmix(soak, 0.22, 0.40), coat=t.mul(t.rng(beads, 0.2, 0.6), 0.35), coat_rough=0.10)
     tl = t.node("ShaderNodeBsdfTranslucent", {"Color": color}).outputs[0]
-    t.out(t.node("ShaderNodeMixShader", {0: 0.05, 1: s, 2: tl}).outputs[0])
+    t.out(t.node("ShaderNodeMixShader", {0: 0.03, 1: s, 2: tl}).outputs[0])
     return m
 
 

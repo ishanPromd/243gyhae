@@ -1,6 +1,26 @@
 # STILL ON DUTY — sound direction and sources
 
-Mixed in code by `film/audio.py`: 48 kHz, 24-bit, stereo, about −14 LUFS, peak −1.4 dBFS. No AI-made sound.
+Mixed in code by `film/audio.py` and `film/surround.py`: 48 kHz, 24-bit, peak −1.4 dBFS. No AI-made sound.
+
+| Master | For | Loudness |
+|---|---|---|
+| `still_on_duty.wav` | headphones first, also fine on phones and stereo speakers: binaural, the world is all around her head | about −13.6 LUFS |
+| `still_on_duty_51.wav` | television or home cinema with 5.1 loudspeakers | about −16 LUFS |
+
+## Sound around the head
+
+Every sound has a place in the 3-D scene, and the listener's head is the camera: when she turns, the world turns around the ears.
+For headphones each source goes through a model of a human head: the later arrival at the far ear, the shadow of the skull, and the change of
+colour that tells front from back and above. For 5.1 the same positions are panned between the loudspeakers.
+
+- The rain is eight pieces of storm in eight directions, two of them overhead. Her hood is close, inside the ring.
+- The horn is up the line on her right before she looks. She turns to it. When the train passes it tears from the right ear to the left.
+- The train is three sources, nose, flank and tail, so 44 metres of it rush by. The rail joints hammer on the right, in front and on the left.
+- When she leaves her body, something breathes in a full circle around the head. When the hand lands on the rack, it is behind her.
+- Crows cross over her head. The wall of air goes over her with the train.
+
+This is not Dolby Atmos: that format needs Dolby's own licensed encoder. The source positions are all in the code, so an Atmos mix can be made
+from this project in a studio that has it.
 
 ## The idea
 
@@ -11,7 +31,9 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 - **Her heart** runs on screen time. It is the only clock left. Every beat is also an animation event: the train jumps
   about 9 cm closer, metal groans, the edges of sight close in, the lens pulses. The beats are the lists `BEATS_FEAR`,
   `BEATS_HELD` and `BEATS_BULLET` in `film/config.py`, so picture and sound cannot drift apart.
-- **Loud needs quiet.** The frozen world is about 10 dB under the horn, so each beat is an event. In the last 0.7 s before the
+- **The horn owns the arrival.** Four horns in one plus an octave of weight underneath. When it sounds, everything except her heart steps back,
+  and the flight before it is kept lower, so it has somewhere to come from.
+- **Loud needs quiet.** The frozen world is about 16 dB under the horn, so each beat is an event. In the last 0.7 s before the
   train reaches her everything drops out except the heart. Then the train hits like a wall.
 - No bells, no chimes, no glass sounds.
 
@@ -24,10 +46,11 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 | 2.3 – 3.5 | Running boots in water, closer and closer |
 | 3.02 | He is right behind her: string scare, sub impact, his breath, her gasp |
 | 3.75 – 7.5 | Flight: panicked breath, bicycle at full speed, heart 120 → 150 bpm, strings tighten |
-| 6.2 | The ground begins to rumble; crows |
+| 6.2 | A horn far off in the rain, to the right. The ground begins to rumble; crows |
+| 6.3 – 8.2 | Rails and boards rattle on both sides, a heavy diesel comes up |
 | 6.75 – 7.6 | Skid, wood cracks, the front wheel slams into the hole |
-| 8.12, 8.62 | Two yanks: frame rattle, metal, wood. The wheel does not move |
-| 8.50 | Train horn, with true Doppler shift, and all brakes screaming |
+| 8.02, 9.02 | Two yanks: frame rattle, metal, wood. The wheel does not move |
+| 8.20 | THE HORN, with true Doppler shift, and all brakes screaming |
 | 9.3 – 10.15 | Her scream is seized half-way by the freeze; sub impact |
 | 10.2 – 21.9 | Ear ringing, near silence, 13 heavy heartbeats; the train groans closer on each one |
 | 11.0 | Breath of air as she leaves her body |
@@ -36,9 +59,10 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 | 21.9 | Slammed back into her lungs; stretched train, horn and brakes |
 | 23.05 | The wheel is torn out of the wood |
 | 23.3 – 24.0 | Everything drops away. Only her heart |
-| 24.04 | The train |
+| 24.04 | The train: impact, wall of air, the horn past her face from right to left (its fall in pitch is drawn larger than life) |
 | 24.1 – 27.0 | Full pass, wheels hammering at the real bogie distances |
 | 25.4 – 32 | Gasping, sobbing, the heart slows down |
+| 28.4 | One last call, already far down the line |
 | 29.07 | The barrier slams down, far too late |
 | 30.4 – 31.6 | Four wet steps |
 | 32.75 | The lamp goes out and the world with it |
@@ -68,6 +92,10 @@ weaker than the delivered `still_on_duty.wav`.
 | `gate.mp3` | Doors, Gate, Metal, Yard, Aggressive, Slam | aa7397bd-96d2-4df2-b309-10495870fc9a |
 | `ghost_breath.mp3` | Creatures, Ethereal, Ghost, Breath, Reverb 07 | fdb1a443-6e97-49fa-ab2e-22407f3a9396 |
 | `heart_fat.mp3` | Human, Heartbeat, Designed, Evil Heartbeat, Fat Bass | 44f4869f-f2d2-4666-b2f5-4c639c60ae91 |
+| `gust.mp3` | Swooshes, Whoosh, Air, Large, Gust | e3669201-f66e-4df8-a0ea-cd89b271a654 |
+| `horn_close.mp3` | Trains, Diesel, Shunting Diesel Locomotive Passes Empty Station, Distant Horn, Then Very Close Loud Horn | d3e6cf9b-bbcf-488a-9c91-91a01b107596 |
+| `horn_diesel.mp3` | Trains, Horn, Train Diesel Horn | 7665f1fa-6666-4efe-8622-2104291bf8a0 |
+| `impact_heavy.mp3` | Designed, Boom, Impact, Dark, Cinematic, Heavy Hit, Rumble | 47d83a22-8d8e-46a3-ba58-57a672705070 |
 | `horn_freight.mp3` | Trains, Horn, Freight, Horn, Close & Distant, Reverberant | be29879d-3836-4fd8-bbf3-a8a0850ac1e3 |
 | `horn_long.mp3` | Trains, Horn, Honk, Burst, Long, Indian 01 | 96f3dc6f-907c-49c0-a624-6561307379a6 |
 | `lantern.mp3` | Metal, Handle, Lantern, Squeaks, Moves | c3542b7c-c562-4a45-9023-7a8f6febf49e |
@@ -85,6 +113,7 @@ weaker than the delivered `still_on_duty.wav`.
 | `stinger_horn.mp3` | Designed, Stinger, Jump Scare, Horror, Cinematic, Suspenseful Horn, Metallic Impact | 7502244d-41dc-466c-ab23-e64976c393f0 |
 | `suck.mp3` | Swooshes, Whoosh, Transitions, Reversed, Low Swoop 01 | f2ad2b05-b6c5-46a9-bfac-cbc22a04ff3c |
 | `train_brake.mp3` | Trains, Brake, Brake Squeaks, Screech, High Pitch, Long | e4f32b7d-0f8d-4365-9023-e8bd0f838a4f |
+| `train_dark.mp3` | Trains, Misc, Train Arrival, Pass By, Dark, Scary, Vibrations, Horn, Diesel Locomotive, Freight Train | dac6f54c-f4b2-4eb9-be4e-4365b8744483 |
 | `train_pass.mp3` | Trains, High Speed, Exterior, Pass By, Intercity Passenger, Fast, Close Distance 02 | d2c9ea1c-c661-4bc9-bd04-63cc691a8b81 |
 | `whoosh_big.mp3` | Designed, Whoosh, Massive, Deep, Boom, Pass By 01 | e08613a4-8438-41ef-b013-1986052d4374 |
 | `wood.mp3` | Wood, Break, Cracking Wood 01 | 45fb42fa-1ca2-4840-b9f4-990b0b60e518 |

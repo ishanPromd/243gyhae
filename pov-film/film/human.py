@@ -21,12 +21,14 @@ _cache = {}
 def _load_base():
     if "base" in _cache:
         return _cache["base"]
-    V, faces, groups, g = [], [], [], ""
+    V, VT, faces, uvs, groups, g = [], [], [], [], [], ""
     joints = {}
     with gzip.open(os.path.join(C.ASSETS, "base.obj.gz"), "rt") as f:
         for ln in f:
             if ln.startswith("v "):
                 V.append([float(x) for x in ln.split()[1:4]])
+            elif ln.startswith("vt "):
+                VT.append([float(x) for x in ln.split()[1:3]])
             elif ln.startswith("g "):
                 g = ln.split()[1]
             elif ln.startswith("f "):
@@ -35,12 +37,14 @@ def _load_base():
                     joints.setdefault(g, set()).update(idx)
                 else:
                     faces.append(idx)
+                    uvs.append([int(p.split("/")[1]) - 1 for p in ln.split()[1:]])
                     groups.append(g)
     with gzip.open(os.path.join(C.ASSETS, "weights.game_engine.json.gz"), "rt") as f:
         w = json.load(f)["weights"]
     with open(os.path.join(C.ASSETS, "rig.game_engine.json")) as f:
         rig = json.load(f)
     rig = rig.get("bones", rig)
+    _cache["uv"] = (np.array(VT), uvs)
     _cache["base"] = (np.array(V), faces, np.array(groups), {k: sorted(v) for k, v in joints.items()}, w, rig)
     return _cache["base"]
 
@@ -149,7 +153,8 @@ class Human:
     def region(self, name, col, face_filter, mat=None, offset=0.0, smooth_iter=0, subdiv=0, group="body",
                thickness=0.0, skin=True, noise=None, post=None):
         """Extract a body region as its own skinned object, optionally pushed out as clothing."""
-        fs = [f for f, g in zip(self.faces, self.groups) if g == group and face_filter(self.P[f].mean(0), f)]
+        pick = [i for i, (f, g) in enumerate(zip(self.faces, self.groups)) if g == group and face_filter(self.P[f].mean(0), f)]
+        fs = [self.faces[i] for i in pick]
         idx = np.unique(np.concatenate(fs))
         remap = -np.ones(len(self.P), int)
         remap[idx] = np.arange(len(idx))
@@ -168,6 +173,10 @@ class Human:
         me = geo.mesh(name, P, F, mat)
         store_rest(me)
         if group == "body":
+            VT, uvs = _cache["uv"]
+            uv = np.concatenate([VT[uvs[i]] for i in pick]).astype(np.float32)
+            if len(uv) == len(me.loops):
+                me.uv_layers.new(name="skin").data.foreach_set("uv", uv.ravel())
             for k, w in skin_regions().items():          # lips, lids, ears, nails... as vertex weights for the skin shader
                 if w[idx].max() > 0.05:
                     me.attributes.new(k, "FLOAT", "POINT").data.foreach_set("value", w[idx].astype(np.float32))
