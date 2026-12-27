@@ -2,7 +2,7 @@
 
 You sit in a parked car at night in the rain, on the phone with a roadside help line. Told almost entirely by sound, with 3D audio for headphones. Everything seen is computer generated; no real person is shown.
 
-- `SCRIPT.md`: the whole script and every voice line
+- `SCRIPT.md`: the script of the new version (two ghosts, about 2:55) that is being made now; everything outside `two/` belongs to the finished 2:14 version
 - `look_test.jpg`: four moments from the finished film
 
 ## How the picture is made
@@ -64,9 +64,23 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `qa8.py`, `cover8.py` | checks the finished film for missing or repeated pictures; makes the cover |
 | `old8.py`, `snd8.py`, `mix8.py`, `join8.py`, `lev8.py` | 3D sound for headphones and for six speakers: every sound hangs on a real point of the scene and is heard from where his eyes are |
 
+`two/`: the new story with the two ghosts (in work, see `SCRIPT.md`). It uses the scene and the tools of `run/`; everything runs on one clock `F`, the second of the finished film
+
+| file | what it does |
+| --- | --- |
+| `act9.py` | the clock: truck, steps, jumps between the flashes, three blows, the belt, the grab; his eyes, hands and voices |
+| `one9.py`, `bones9.py`, `dress.py`, `people9.py` | how the two ghosts move (walk and blows from motion capture), their raincoats, gloves and the steel pipe |
+| `mov9.py` | finds movements that jump or stand still before anything is rendered |
+| `crack9.py`, `fx9.py` | the glass in three stages: star, web over the whole pane, torn hole; flying pieces; the spray of the truck |
+| `rend9.py`, `frames9.py`, `sheet9.sh` | renders the pictures, coarse ones first; small trial pictures |
+| `comp9.py`, `fin9.py`, `look9.sh`, `z9.py` | from light to picture; the short test as a video; trial sheets; close looks |
+| `mksnd9.py`, `snd9_part.py`, `mix9.py`, `prof9.py`, `ev9.py` | the sound: every source on its real place in the scene, stereo for headphones and 5.1; loudness second by second; where the hits are in a recording |
+
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.
 
 ## Credits
+
+Walk and blows of the ghosts: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 These models are free to use, also commercially, as long as the authors are named (CC BY 4.0). Changed: posed, simplified, new materials. **Put these lines in the video description:**
 
