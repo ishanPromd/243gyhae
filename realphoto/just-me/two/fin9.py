@@ -6,7 +6,7 @@ tot=sum(b-a for a,b in PARTS)+GAP*2; N=int(round(tot*30))
 for i in range(N):
     t=i/30.; p=0.; hit=None
     for a,b in PARTS:
-        if p<=t<p+b-a-1e-6: u=t-p; hit=(int(round((a+u)*30)),float(np.interp(u,[0,FI,b-a-FO,b-a],[0,1,1,0])))
+        if p<=t<p+b-a-1e-6: u=t-p; hit=(int(np.floor((a+u)*30+.5+1e-4)),float(np.interp(u,[0,FI,b-a-FO,b-a],[0,1,1,0])))
         p+=b-a+GAP
     J.append(hit)
 if ar[1]=='list': print(N,tot,sum(x is None for x in J)); sys.exit()
