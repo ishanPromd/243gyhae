@@ -8,9 +8,11 @@ for s in SD: PAR.update({'clavicle_'+s:'spine_03','upperarm_'+s:'clavicle_'+s,'l
 IX={b:i for i,b in enumerate(BO)}; PI=np.array([IX[PAR[b]] if b in PAR else -1 for b in BO])
 # ---- his own proportions (the coat, 1.85 m), standing with hanging arms, looking at -y; right side is -x ----
 co=fig.Coat(); g_=lambda s:1 if s=='l' else -1; J0={}
-J0.update(pelvis=(0,.0,.95),spine_01=(0,.0,1.07),spine_02=(0,.0,1.18),spine_03=(0,.0,1.31),neck_01=tuple(co.neck),Head=(0,-.01,1.535))
-for s in SD:
-    g=g_(s); a,e,w=co.J[g]; J0.update({'clavicle_'+s:(g*.03,.0,1.43),'upperarm_'+s:tuple(a),'lowerarm_'+s:tuple(e),'hand_'+s:tuple(w),'thigh_'+s:(g*.105,.0,.93),'calf_'+s:(g*.125,.01,.50),'foot_'+s:(g*.13,.03,.09),'ball_'+s:(g*.13,-.115,.025)})
+import man as MN; _j=lambda n:MN.JH[MN.BI[n]]; _d=lambda *v:nz(np.array(v,float))
+J0.update(pelvis=_j('spine05'),spine_01=_j('spine04'),spine_02=_j('spine03'),spine_03=_j('spine01'),neck_01=_j('neck01'),Head=_j('head'))
+for s in SD:                                                                            # his arms and legs hang down; lengths of the real bones
+    g=g_(s); u=MN.U[s]; a=_j('upperarm01'+u); A_=MN.ARM[s]; e=a+A_['L1']*_d(g*.12,.01,-.95); w=e+A_['L2']*_d(g*.06,-.10,-.99); h=_j('upperleg01'+u); l1=np.linalg.norm(_j('lowerleg01'+u)-h); l2=np.linalg.norm(_j('foot'+u)-_j('lowerleg01'+u)); k=h+l1*_d(g*.02,.01,-.43); f=k+l2*_d(g*.005,.02,-.41)
+    J0.update({'clavicle_'+s:_j('clavicle'+u),'upperarm_'+s:a,'lowerarm_'+s:e,'hand_'+s:w,'thigh_'+s:h,'calf_'+s:k,'foot_'+s:f,'ball_'+s:f+np.array([0,-.145,-.055])})
 J0=np.array([J0[b] for b in BO],float); OFF=np.array([J0[i]-J0[PI[i]] if PI[i]>=0 else J0[i]*0 for i in range(len(BO))])
 SOLE=np.array([[0,.075,-.09],[0,-.185,-.09]])                                           # heel and tip of the shoe from the ankle
 def smat(x): return x/np.linalg.norm(x,axis=-2,keepdims=True)
@@ -58,7 +60,7 @@ def chain(parts,bl=26):
         i,j=np.unravel_index(np.argmin(cost[:L-bl,:L-bl]),(L-bl,L-bl)); i0=len(D)-L+i; k=np.linspace(0,1,bl)[:,None,None]; k=k*k*(3-2*k); M=mix(D[i0:i0+bl],E[j:j+bl],k); kz=k[:,0,0]; Z=z[i0:i0+bl]*(1-kz)+y[j:j+bl]*kz; print('join cost',cost[i,j].round(3)); D=np.concatenate([D[:i0],M,E[j+bl:]]); z=np.concatenate([z[:i0],Z,y[j+bl:]]); q=k[:,0]*np.ones((1,1)); S=np.concatenate([S[:i0],S[i0:i0+bl]*(1-kz)[:,None,None]+T[j:j+bl]*kz[:,None,None],T[j+bl:]])
     return D,z,S
 if __name__=='__main__':
-    D,H,S=clip('c105_25'); a=straight(D,H,S,int(16.75*60),int(24.2*60)); b=straight(D,H,S,int(5.75*60),int(11.85*60)); W,z,S=chain([a,b]*5); X,hs,w=ground(W,z,S); t=np.arange(len(W))/60; print('walk',t[-1].round(1),'s',(-X[-1,1]).round(1),'m sideways',X[:,0].min().round(2),X[:,0].max().round(2),'speed',(-X[-1,1]/t[-1]).round(2)); F=feet(W,X[:,2]); F[...,:2]+=X[:,None,None,:2]; sp=np.linalg.norm(np.diff(F[...,:2],axis=0),axis=-1)*60; c=(w[1:]>.2)
+    D,H,S=clip('c105_25'); a=straight(D,H,S,int(16.75*60),int(24.2*60)); b=straight(D,H,S,int(5.75*60),int(11.85*60)); W,z,S=chain([a,b]*7); X,hs,w=ground(W,z,S); t=np.arange(len(W))/60; print('walk',t[-1].round(1),'s',(-X[-1,1]).round(1),'m sideways',X[:,0].min().round(2),X[:,0].max().round(2),'speed',(-X[-1,1]/t[-1]).round(2)); F=feet(W,X[:,2]); F[...,:2]+=X[:,None,None,:2]; sp=np.linalg.norm(np.diff(F[...,:2],axis=0),axis=-1)*60; c=(w[1:]>.2)
     for k in (0,1): print('slip of foot',SD[k],'on the ground (m/s)',np.percentile(sp[:,k][c[:,k]],[50,90]).round(3),'share on ground',c[:,k].any(1).mean().round(2))
     np.savez_compressed(os.path.join(HERE,'walk.npz'),D=W.astype('f4'),X=X.astype('f4'),hs=hs.astype('f4'),w=w.astype('f4'))
     st=[]                                                                               # when a foot comes down: it starts to carry
