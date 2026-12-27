@@ -198,8 +198,9 @@ def windscreen(I,t,E,B,f,Z):
         for p,c_ in glints(t,E,B,f): S_=S_+np.exp(-(((x+LK*gx-p[0])/LS)**2+((y+LK*gy-p[1])/LS)**2))[...,None]*c_
         J=J+w_*S_*np.clip(a*1.6-.25,0,1)[...,None]
     if MANM[0] is not None: M_=MANM[0][...,None]; J=J*(1-M_)+M_*(I+.05*(J-I)); rim=rim*(1-.85*MANM[0])              # drops in front of the dark man stay dark: a bright one could look like an eye
-    R_=I*(1-a[...,None])+a[...,None]*(J*sh[...,None]+sky*.22*rim[...,None]+.0012); fo=float(np.clip((f-930)/260,0,1))*(t+A.X0<A.LAND)
-    if fo>.02: sg=max(.3,8.5*fo); g_=lambda q:cv2.GaussianBlur(q.astype('f4'),(0,0),sg); R_=I*(1-g_(a))[...,None]+g_(a[...,None]*np.minimum(J*sh[...,None]+sky*.22*rim[...,None]+.0012,3.))                         # he looks at the man far away: the drops right in front of him lose their edges
+    lf=.0012*(1-.92*MANM[0][...,None]) if MANM[0] is not None and t+A.X0>110 else .0012                 # and they never make his black coat lighter
+    R_=I*(1-a[...,None])+a[...,None]*(J*sh[...,None]+sky*.22*rim[...,None]+lf); fo=float(np.clip((f-930)/260,0,1))*(t+A.X0<A.LAND)
+    if fo>.02: sg=max(.3,8.5*fo); g_=lambda q:cv2.GaussianBlur(q.astype('f4'),(0,0),sg); R_=I*(1-g_(a))[...,None]+g_(a[...,None]*np.minimum(J*sh[...,None]+sky*.22*rim[...,None]+lf,3.))                         # he looks at the man far away: the drops right in front of him lose their edges
     return R_ if ho is None or ho.max()<.01 else R_*(1-ho[...,None])+I0*ho[...,None]
 _K=None
 def crk():

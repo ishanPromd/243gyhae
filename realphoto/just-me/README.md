@@ -74,7 +74,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `coat10.py`, `cloth10.py`, `sim10.py`, `bake10.py` | the raincoats, calculated as cloth over the moving bodies |
 | `folds10.py` | the small folds of the wet coat at elbow, wrist, armpit and hood; they grow as the joint bends |
 | `people9.py` | bodies, coats, gloves, boots and the steel pipe in the scene; Daniel's hands and sleeves |
-| `smooth10.py`, `plim.py`, `touch10.py`, `pen10.py`, `jit.py`, `slip.py`, `clip.py` | measure before rendering: does a joint jump, is one bent too far, do the gloves really hold what they hold, does a finger go through a sleeve, does the cloth tremble |
+| `smooth10.py`, `plim.py`, `touch10.py`, `pen10.py`, `jit.py`, `slip.py`, `clip.py`, `strip.py` | measure before rendering: does a joint jump, is one bent too far, do the gloves really hold what they hold, does a finger go through a sleeve, does the cloth tremble |
 | `see.py`, `view.py`, `look10.py` | quick pictures of the bodies alone, from any side |
 | `mov9.py`, `jolt.py` | find movements that jump, jolt or stand still before anything is rendered |
 | `crack9.py`, `fx9.py` | the glass: whole after the first blow, then a web over the whole pane, then a torn hole; the pieces in the picture; the spray of the truck |
