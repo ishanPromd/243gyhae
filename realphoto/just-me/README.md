@@ -74,6 +74,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `crack9.py`, `fx9.py` | the glass in three stages: star, web over the whole pane, torn hole; flying pieces; the spray of the truck |
 | `rend9.py`, `frames9.py`, `sheet9.sh` | renders the pictures, coarse ones first; small trial pictures |
 | `comp9.py`, `fin9.py`, `look9.sh`, `z9.py` | from light to picture; the short test as a video; trial sheets; close looks |
+| `film9.sh`, `hard9.py` | waits for the pictures, finishes and joins the short test; how hard each blow sounds |
 | `mksnd9.py`, `snd9_part.py`, `mix9.py`, `prof9.py`, `ev9.py` | the sound: every source on its real place in the scene, stereo for headphones and 5.1; loudness second by second; where the hits are in a recording |
 
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.
