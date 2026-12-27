@@ -4,7 +4,7 @@ import time
 import numpy as np
 import bpy
 from . import (config as C, geo, environment as ENV, vegetation, weather, bicycle, train as TR, characters as CH,
-               supernatural as SN, wildlife, lighting, camera_rig, director as D, post, arrival)
+               supernatural as SN, wildlife, lighting, camera_rig, director as D, post, arrival, sleeves)
 from .timeline import TC, W_FREEZE
 
 BASE_EXPOSURE = 0.75
@@ -65,6 +65,7 @@ def build(profile="preview", verbose=True):
     nose = D.animate_train(train)
     camd = camera_rig.animate(cam, D.t, m)
     D.animate_rider(rider, m, camd)
+    sleeves.build(rider, chars, m["dist"])
     D.animate_crossing(x, lights)
     D.animate_deck(boards)
     D.animate_hut(hut, lamp)
