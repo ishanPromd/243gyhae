@@ -81,7 +81,7 @@ class Ghost:
         if S is None: return
         R,p=MN.solve(S['D'],S['P'],S['H'],IX); S6.put(s.b,s.sk.put(R,p)); X=s.cloth(F,R,p); X=s.cs.put(R,p) if X is None else X; S6.put(s.c,X)
         if s.p and S['pipe'] is None: s.p.hide_render=True
-        elif s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()
+        elif s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()@M4.Scale(float(np.linalg.norm(np.asarray(b)-a))/N1.LP,4,V((0,0,1)))
 OA=A.OA
 GZ=.112                                                                                  # the thick sleeve lies between his hand and the arm
 class Dan(Daniel):

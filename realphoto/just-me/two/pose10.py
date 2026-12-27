@@ -1,6 +1,6 @@
 """all postures of the two, prepared once: elbows where they are comfortable (forearm and wrist never turn further than a real one), shoulders that come along. python pose10.py -> pose_A.npz pose_B.npz"""
 import sys,os; from one9 import *; from man import ARM,frame3,rv as rv1; HZ=60
-RG=dict(A=[(88.5,A.GONE-.01),(115.0,A.CUT+.4)],B=[(A.RISE-.04,A.CUT+.4)])
+RG=dict(A=[(61.5,71.7),(88.5,A.GONE-.01),(115.0,A.CUT+.4)],B=[(A.RISE-.04,A.CUT+.4)])
 nzv=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 def fr3(d,h): d=nzv(d); h=nzv(h-d*(h*d).sum(-1,keepdims=True)); return np.stack([h,d,np.cross(h,d)],-1)
 def ang(R): return np.arccos(np.clip((np.trace(R,axis1=-2,axis2=-1)-1)/2,-1,1))
@@ -71,9 +71,10 @@ def bank(n,rg,verbose=1):
             if verbose:
                 for lab,m in (('',slice(None)),): print(n,q,f'{T[0]:.1f}-{T[-1]:.1f}','forearm turn',np.percentile(np.abs(tw),(50,95,100)).round(),'wrist',np.percentile(sw,(50,95,100)).round(),'upper arm turn',np.percentile(np.abs(tu),(50,95,100)).round(),'too far',far.max().round(3),'worst at',T[np.argmax(np.maximum(np.abs(tw)-75,sw-55))].round(2),'far at',T[np.argmax(far)].round(2))
         pp=np.array([np.r_[s['pipe'][0],s['pipe'][1]] if s.get('pipe') is not None else np.full(6,np.nan) for s in S]); O.append(dict(T=T,D=D,P=P,H=np.stack([np.concatenate([H[q][0],H[q][1],H[q][2],H[q][3]],1) for q in SD],1),pipe=pp))
-    if __name__=='__main__': np.savez_compressed(f'pose_{n}.npz',**{k:np.concatenate([o[k] for o in O]).astype('f8' if k=='T' else 'f4') for k in O[0]}); return O
+    if __name__=='__main__': np.savez_compressed(f'pose_{n}.npz',**{k:np.concatenate([o[k] for o in O]).astype('f8' if k=='T' else 'f4') for k in O[0]})
+    return O
 class Bank:
-    def __init__(s,n): z=np.load(os.path.join(HERE,f'pose_{n}.npz')); s.T,s.D,s.P,s.H,s.pp=[z[k].astype(float) for k in ('T','D','P','H','pipe')]
+    def __init__(s,n,O=None): z=np.load(os.path.join(HERE,f'pose_{n}.npz')) if O is None else {k:np.concatenate([o[k] for o in O]) for k in O[0]}; s.T,s.D,s.P,s.H,s.pp=[z[k].astype(float) for k in ('T','D','P','H','pipe')]
     def __call__(s,F):
         i=int(np.searchsorted(s.T,F,'right'))-1
         if i<0 and s.T[0]-F<.02: i=0; F=s.T[0]

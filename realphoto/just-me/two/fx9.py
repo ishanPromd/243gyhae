@@ -1,5 +1,5 @@
 """what is neither lamp nor thing: the cloud of water behind the truck, and the flying glass"""
-import numpy as np,math,cv2,act9 as A; from act9 import ease
+import os,numpy as np,math,cv2,act9 as A; from act9 import ease
 W,H=1080,1920; COL=lambda *c:np.array(c,'f4')
 # ---- spray: soft clouds torn off the wheels, they hang, spread and sink ----
 _r=np.random.default_rng(41); NS=150; _y=np.linspace(-30,170,NS)+_r.uniform(-.6,.6,NS); _sd=_r.choice([-1,1],NS)*_r.uniform(.5,1.35,NS); _h=_r.uniform(.45,1.3,NS); _w=_r.uniform(.75,1.35,NS); _k=_r.uniform(.6,1.4,NS); _dr=_r.normal(0,.35,NS)
@@ -15,7 +15,7 @@ def spray(t,E,d,Z):
         x=-2.45+1.75*float(A.ss((_y[i]-20)/60.))+_sd[i]*(1+.35*a)+_dr[i]*a; c=np.array([x,_y[i]+6.5*(1-math.exp(-a/.55)),max(.25,_h[i]+.9*(1-math.exp(-a/.35))-.55*a)],'f4')-E.astype('f4')
         if c[1]<1.2: continue
         b=u@c; h2=np.maximum((c@c)-b*b,0); g=am*s*1.77*np.exp(-h2/(s*s))*np.clip((Lm-b)/s*.5+.5,0,1)*(b>0)
-        dist=max(2.,float(np.linalg.norm(c))); back=max(.4,ty-_y[i]); lt=COL(1.,.05,.02)*(1.35/(1+(back/5.)**2)+.10*math.exp(-back/40.))+COL(1.,.96,.9)*hd*.17*math.exp(-dist/26.)+COL(.0165,.0195,.0300)*.9
+        dist=max(2.,float(np.linalg.norm(c))); back=max(.4,ty-_y[i]); lt=COL(1.,.05,.02)*(.95/(1+(back/5.)**2)+.10*math.exp(-back/40.))+COL(1.,.96,.9)*hd*.17*math.exp(-dist/26.)+COL(.0165,.0195,.0300)*.9
         tr=np.exp(-tau); tau+=g; S+=(tr*(1-np.exp(-g)))[...,None]*lt*math.exp(-.0135*dist)
     T=cv2.resize(np.exp(-tau),(w,h),interpolation=cv2.INTER_CUBIC); return np.clip(T,0,1),np.maximum(cv2.resize(S,(w,h),interpolation=cv2.INTER_CUBIC),0)
 # ---- the pane bursts: plates, splinters and crumbs of glass with their own flight; they bounce on the dashboard and stay in his lap ----
@@ -28,11 +28,7 @@ def _born():
 _B=None
 def _sim():
     """all pieces over time (120 steps a second): place and how far they have tumbled"""
-    P,V,T0,s,k,sd=_born(); r=np.random.default_rng(3); n=len(P); dt=1/120; T=np.arange(A.HIT2,A.CUT+.3,dt); O=np.zeros((len(T),n,3),'f4'); sp=np.zeros((len(T),n),'f4'); p=P.copy(); v=V.copy(); a=np.zeros(n); w=r.uniform(6,34,n)*r.choice([-1,1],n); rest=np.zeros(n,bool)
-    for i,q in enumerate(T):
-        on=(q>=T0)&~rest; v[on,2]-=9.81*dt; v[on]*=(1-dt*(.35+.0016/s[on])[:,None]); p[on]+=v[on]*dt; a[on]+=w[on]*dt
-        fl=np.where(p[:,1]>.60,.985+.0*p[:,1],np.where((p[:,1]>.02)&(np.abs(p[:,0]+.38)<.24),.735+.05*np.exp(-((np.abs(p[:,0]+.38)-.11)/.07)**2),np.where(p[:,1]<=.02,.80,.62))); hit=on&(p[:,2]<fl)&(v[:,2]<0); hard=hit&(p[:,1]>.60); p[hit,2]=fl[hit]; v[hit]*=np.where(hard[hit],1,.35)[:,None]*np.array([.55,.55,-.32]); w[hit]*=.5; rest|=hit&(np.abs(v[:,2])<.28)
-        O[i]=p; sp[i]=a
+    P,V,T0,s,k,sd=_born(); r=np.random.default_rng(3); n=len(P); Z_=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'glass10.npz')); T,O,sp=Z_['T'],Z_['O'],Z_['sp']; global _UP; _UP=Z_['up']
     ax=r.normal(size=(n,3)); ax/=np.linalg.norm(ax,axis=1,keepdims=True); b=np.cross(ax,r.normal(size=(n,3))); b/=np.linalg.norm(b,axis=1,keepdims=True); m=[]
     for j in range(n): q=np.random.default_rng(int(sd[j])); c=int(q.choice([3,3,4,5])); an=(np.arange(c)+q.uniform(-.38,.38,c))*2*np.pi/c; rr_=q.uniform(.45,1.2,c); rr_[int(q.integers(c))]*=q.uniform(1.1,2.1); m.append((an,rr_))
     return T,O,sp,T0,s,k,ax,b,np.cross(ax,b),m
@@ -42,12 +38,14 @@ def shards(I,t,Z):
     if F<A.HIT2 or F>A.CUT+.2: return I
     import comp9 as C9
     if _B is None: _B=_sim()
-    T,O,sp,T0,s,k,ax,b1,b2,m=_B; sd_=np.arange(len(s))*7.31; E,B,f=C9.cam(t); hz=A.hazard(t); h,w=Z.shape; sh=C9.SHUT*.95; L=I.astype('f4').copy(); no=5; Q=[]
+    T,O,sp,T0,s,k,ax,b1,b2,m=_B; sd_=np.arange(len(s))*7.31; E,B,f=C9.cam(t); hz=A.hazard(t); h,w=Z.shape; sh=C9.SHUT*.95; Zx=cv2.dilate(np.minimum(Z,400.).astype('f4'),np.ones((3,3),'u1')); L=I.astype('f4').copy(); no=5; Q=[]
     for j_ in range(2): q=F+(j_-.5)*sh; i=min(len(T)-1,max(0,(q-T[0])*120)); a=int(i); u=i-a; a2=min(a+1,len(T)-1); Q.append((O[a]*(1-u)+O[a2]*u,sp[a]*(1-u)+sp[a2]*u))
-    al=F>=T0; c=(Q[0][0]+Q[1][0])/2; x,y,z=C9.proj(c.astype('f4'),E,B,f); ok=al&(z>.045)&(x>-60)&(x<W+60)&(y>-60)&(y<H+60); X=np.clip((x*w/W).astype(int),0,w-1); Y=np.clip((y*h/H).astype(int),0,h-1); ok&=Z[Y,X]>z-.03; J=np.nonzero(ok)[0]; J=J[np.argsort(-z[J])]
+    al=F>=T0; c=(Q[0][0]+Q[1][0])/2; al_=np.linalg.norm(O[min(len(T)-1,int(max(0,(F-T[0])*120)))]-O[-1],axis=1)<1e-4; x,y,z=C9.proj(c.astype('f4'),E,B,f); ok=al&(z>.045)&(x>-60)&(x<W+60)&(y>-60)&(y<H+60); X=np.clip((x*w/W).astype(int),0,w-1); Y=np.clip((y*h/H).astype(int),0,h-1); ok&=Zx[Y,X]>z-np.where(z<.35,.012,.006); J=np.nonzero(ok)[0]; J=J[np.argsort(-z[J])]
     lamps=[(np.array(p,'f4'),col*g) for p,col,g in (((.9,2.6,.8),COL(1.,.46,.16),.42*hz),((-.9,2.6,.8),COL(1.,.46,.16),.42*hz),((-.3,3.5,3.),COL(.62,.76,1.),.20),((.03,.75,.88),COL(.75,.95,1.),.050),((-.38,.78,.98),COL(.95,.85,.7),.035))]; sky=COL(.0165,.0195,.0300)
     for j in J:
-        r=s[j]*f/z[j]; n=ax[j]*0; an=Q[1][1][j]; ca,sa=math.cos(an),math.sin(an); e1=b1[j]*ca+ax[j]*sa; nn=-b1[j]*sa+ax[j]*ca; e2=b2[j]; vv=E-c[j]; vv=vv/np.linalg.norm(vv); gl_=.35+.65*((sd_[j]*.61803)%1.)**2; ag=F-T0[j]; col=sky*.75
+        r=s[j]*f/z[j]; n=ax[j]*0; an=Q[1][1][j]; ca,sa=math.cos(an),math.sin(an); e1=b1[j]*ca+ax[j]*sa; nn=-b1[j]*sa+ax[j]*ca; e2=b2[j]
+        if al_[j]: nn=_UP[j]; e1=np.cross(nn,b1[j]); e1/=np.linalg.norm(e1)+1e-6; e2=np.cross(nn,e1)              # it lies flat on what it fell on
+        vv=E-c[j]; vv=vv/np.linalg.norm(vv); gl_=.35+.65*((sd_[j]*.61803)%1.)**2; ag=F-T0[j]; col=sky*.75
         for p,cl in lamps:
             l=p-c[j]; l/=np.linalg.norm(l); hh=l+vv; hh/=np.linalg.norm(hh); col=col+cl*gl_*(1.9*max(0,abs(hh@nn))**60+.20*max(0,abs(hh@e1))**20+.030)
         xa,ya,_=C9.proj(Q[0][0][j:j+1].astype('f4'),E,B,f); xb,yb,_=C9.proj(Q[1][0][j:j+1].astype('f4'),E,B,f); dx,dy=float(xb[0]-xa[0]),float(yb[0]-ya[0]); ln=math.hypot(dx,dy)

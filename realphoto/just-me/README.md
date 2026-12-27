@@ -68,15 +68,16 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 
 | file | what it does |
 | --- | --- |
-| `act9.py` | the clock: truck, steps, the flashes, the car on its springs, three blows, the steel thrown away, the belt, both grabs; his eyes, hands and voices |
-| `one9.py`, `bones9.py`, `dress.py` | how the two ghosts move: one slow walk up to the car, climbing up, three blows, the hold, the grab (walk and blows from motion capture) |
+| `act9.py` | the clock: truck, steps, the flashes, the car on its springs (the truck pushes and sucks at it, a man's weight comes onto it step by step), three blows, the steel thrown away, the belt, both grabs; his eyes, hands and voices |
+| `one9.py`, `bones9.py`, `dress.py` | how the two ghosts move: one slow walk up to the car with the steel dragging behind him, climbing up (hands, boot, push, knees), three blows, the hold, the grab (walk and blows from motion capture) |
 | `man.py`, `pose10.py` | a whole human body with real joints and finger bones; finds for every moment the elbow, shoulder and wrist that are comfortable for a real arm, without a jump |
 | `coat10.py`, `cloth10.py`, `sim10.py`, `bake10.py` | the raincoats, calculated as cloth over the moving bodies |
 | `people9.py` | bodies, coats, gloves, boots and the steel pipe in the scene; Daniel's hands and sleeves |
 | `smooth10.py`, `plim.py`, `touch10.py`, `pen10.py`, `jit.py` | measure before rendering: does a joint jump, is one bent too far, do the gloves really hold what they hold, does a finger go through a sleeve, does the cloth tremble |
 | `see.py`, `view.py`, `look10.py` | quick pictures of the bodies alone, from any side |
-| `mov9.py` | finds movements that jump or stand still before anything is rendered |
-| `crack9.py`, `fx9.py` | the glass: whole after the first blow, then a web over the whole pane, then a torn hole; flying pieces; the spray of the truck |
+| `mov9.py`, `jolt.py` | find movements that jump, jolt or stand still before anything is rendered |
+| `crack9.py`, `fx9.py` | the glass: whole after the first blow, then a web over the whole pane, then a torn hole; the pieces in the picture; the spray of the truck |
+| `glass10.py`, `glfix.py` | the flight of every piece of glass, calculated: it falls, hits the real surfaces of the car and of the body, bounces, slides and comes to rest |
 | `rend9.py`, `frames9.py`, `sheet9.sh` | renders the pictures, coarse ones first; small trial pictures |
 | `comp9.py`, `fin9.py`, `look9.sh`, `z9.py` | from light to picture; the short test as a video; trial sheets; close looks |
 | `go.sh`, `finish.sh`, `snd.sh`, `film9.sh`, `hard9.py` | render all pictures of a list, finish and join the short test, build the sound; how hard each blow sounds |

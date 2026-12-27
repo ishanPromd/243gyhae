@@ -2,7 +2,7 @@
 import sys,os,subprocess,time; import numpy as np; from cloth10 import *; import pose10 as Q; from pose10 import IX,A,mix,ease,Zt,fk
 
 # name: who, from, to, steps a second, how it begins (0: from a standing man who takes the posture; else seconds of the movement before), what lies around
-SEG=dict(w1=('A',88.6,93.4,90,0,''),w2=('A',93.2,97.6,90,1.1,''),w3=('A',97.4,A.GONE-.02,90,1.1,''),f1=('A',115.7,118.9,120,0,'bg'),h1=('A',118.7,121.2,120,1.0,'bg'),h2=('A',121.0,124.6,120,1.0,'bg'),h3=('A',124.4,127.9,120,1.0,'b'),h4=('A',127.7,131.0,120,.9,'bd'),h5=('A',130.8,134.6,90,1.1,'bd'),h6=('A',134.4,137.75,90,1.1,'bd'),h7=('A',137.55,A.CUT+.2,120,1.0,'bd'),b1=('B',A.RISE-.02,137.3,90,0,''),b2=('B',137.1,A.CUT+.2,120,1.0,''))
+SEG=dict(p1=('A',A.SPAWN+.02,71.6,60,0,''),w1=('A',88.6,93.4,90,0,''),w2=('A',93.2,97.6,90,1.1,''),w3=('A',97.4,A.GONE-.02,90,1.1,''),f1=('A',115.7,118.9,120,0,'bg'),h1=('A',118.7,121.2,120,1.0,'bg'),h2=('A',121.0,124.6,120,1.0,'bg'),h3=('A',124.4,127.9,120,1.0,'b'),h4=('A',127.7,131.0,120,.9,'bd'),h5=('A',130.8,134.6,90,1.1,'bd'),h6=('A',134.4,137.75,90,1.1,'bd'),h7=('A',137.55,A.CUT+.2,120,1.0,'bd'),b1=('B',A.RISE-.02,137.3,90,0,''),b2=('B',137.1,A.CUT+.2,120,1.0,''))
 def things(s):
     o={}
     if 'b' in s: ys=[1.17,1.25,1.4,1.6,1.8,2.0,2.2,2.3,2.36]; z=[1.036,1.034,1.024,1.004,.981,.951,.907,.86,.70]; v=[(x,y,h) for y,h in zip(ys,z) for x in (-.95,-.6,-.2,.2,.6)]; o['b']=(np.array(v),[(i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j) for i in range(8) for j in range(4)])

@@ -45,7 +45,7 @@ DANIEL *(tired, small laugh)*: Two? It's just me in here. Must be a fault.
 NINA *(easy, moving on)*: Yeah. Probably a fault. Anyway, nobody's getting in now.
 
 **2. The truck (0:55)**
-*A huge truck comes from behind. Its lights fill the car, and for one second they show a dark shape on the back seat. Daniel does not notice. It passes at his left ear, shakes the car, throws water over the glass and drives away, straight ahead. Nobody talks.*
+*A huge truck comes from behind. First two lights in the mirror, growing. Then its light fills the car, and for one second it shows a dark shape on the back seat. Daniel does not notice. It passes at his left ear, its wind pushes the car over and pulls it back, throws water over the glass and drives away, straight ahead. Nobody talks.*
 
 **3. He is just there (1:00)**
 *The truck passes one spot on the road. The spray falls, the wipers sweep once, and where there was nothing a man is standing in the middle of the road, black against the red lights of the truck. The film sound for his first appearance hits here. The lights get smaller. He stays. The sound of the truck is gone, only rain. Then, far in front, one long quiet scrape of steel.*
@@ -77,7 +77,7 @@ NINA *(whispers)*: Can you still hear him?
 DANIEL: He's going around the car.
 
 **6. Three hits (1:56)**
-*Total quiet. Flash: he is there, coming the last steps, the steel dragging behind him. Flash: he bends down and puts both fists on the hood. As the light goes out he pulls himself up, and in the dark a great weight comes onto the car: the front goes down, the springs groan, the drops jump off the glass. One flash is missing. Then light: he kneels on the hood, his glove flat on the windshield, the black hood right in front of us. The appearance sound again, short.*
+*Total quiet. Flash: he is there, coming the last steps, the steel dragging behind him. Flash: he puts a hand and the fist with the steel on the hood, bends low, sets a boot on the bumper and pushes himself up. A great weight comes onto the car: the front goes down, the springs groan, the drops jump off the glass. Next light: he kneels on the hood, his glove flat on the windshield, the black hood right in front of us. The appearance sound again, short.*
 
 *Hit one: a dull, heavy knock on a car window. The glass bends and holds. Nothing breaks.*
 NINA: Daniel! What was that?

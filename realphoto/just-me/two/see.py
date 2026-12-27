@@ -3,7 +3,7 @@ import os,sys; from view import *; import pose10 as Q; from man import *; from p
 out,n,k=sys.argv[1],sys.argv[2],float(sys.argv[3]); FS=[float(x) for x in sys.argv[4:]]; S_=Skin(V0,W0)
 if os.environ.get('BK'): get=Q.Bank(n)
 else:
-    L=sorted(FS); Q.bank(n,[(a-.35 if i==0 or L[i]-L[i-1]>.7 else L[i-1]+1/60+1e-4,a+(.35 if i==len(L)-1 or L[i+1]-a>.7 else 0)) for i,a in enumerate(L)],0); get=Q.Bank(n)
+    L=sorted(FS); O=Q.bank(n,[(a-.35 if i==0 or L[i]-L[i-1]>.7 else L[i-1]+1/60+1e-4,a+(.35 if i==len(L)-1 or L[i+1]-a>.7 else 0)) for i,a in enumerate(L)],0); get=Q.Bank(n,O)
 VW=dict(side=(-3,0,.1),side2=(3,0,.1),front=(0,-3,.3),back=(0,3,.5),top=(0,-.3,3),q=(-2,-2.4,.8)); rows=[]; w,h=int(os.environ.get('PW','260')),int(os.environ.get('PH','300')); t2=np.arange(12)/12*2*np.pi
 for v in os.environ.get('V','side,front').split(','):
     r=[]

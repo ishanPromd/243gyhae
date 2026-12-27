@@ -38,26 +38,39 @@ def roady(F):
     a,k=wi(F); y=A.SPY+(WX_[a,1]*(1-k)+WX_[a+1,1]*k)-WX_[_i0,1]
     return y
 STILL=A.GONE-.35                                                                       # he never changes place: one long slow walk
-def body_road(F):
-    Fw=min(F,STILL+.02); a,k=wi(Fw); D=mix(WD_[a],WD_[a+1],k); y=roady(Fw); x=A.XM+.50*float(ss_(np.array(A.SPY-y),0,30.))+WX_[a,0]*(1-k)+WX_[a+1,0]*k; z=WX_[a,2]*(1-k)+WX_[a+1,2]*k
-    st=1-ease(F,A.WALK,.8) if F<A.WALK+1 else ease(F,STILL,.3) if F>STILL else 0.
-    spine_(D,(0,1,0),-.10+.02*math.sin(F*1.3)*st); spine_(D,(1,0,0),(.03*math.sin(F*1.9))*st-.04)                         # the weight pulls his right shoulder down
-    if F>STILL-.55: k=ease(F,STILL-.55,.75); turnhead(D,0.,-.42*k,.22*k)                                                 # right in front of the car: his head comes up, to one side
-    P=fk(D,np.array([x,y,z])); return D,P
+LPW=1.45; NEARE=.10; TIPW=LPW-NEARE                                                      # on the road the pole is held at its very end; so long it is
+def lean_(D,F,go,surge=0.):
+    """a man who pulls something heavy: the chest far in front of the hips, the pulling shoulder drawn back and down, the head low between the shoulders"""
+    spine_(D,(0,1,0),-.07-.06*go,(.10,.25,.30,.35,.05,.0)); spine_(D,(0,0,1),-.10-.20*go-.07*surge,(.12,.25,.32,.31,0,-.6)); spine_(D,(1,0,0),.05+.27*go+.07*surge,(.22,.25,.28,.25,-.05,-.15)); return D
+def road_i(F):
+    """which picture of the recorded walk, and how far he is walking (0..1)"""
+    Fw=min(F,STILL+.02); a,k=wi(Fw); return a,k,float(ease(F,A.WALK-.25,1.0)*(1-.55*ease(F,STILL-.25,.7)))
+def body_road(F,sg=None):
+    a,k,go=road_i(F); D=mix(WD_[a],WD_[a+1],k); y=roady(min(F,STILL+.02)); x=A.XM+.50*float(ss_(np.array(A.SPY-y),0,30.))+WX_[a,0]*(1-k)+WX_[a+1,0]*k; z=WX_[a,2]*(1-k)+WX_[a+1,2]*k; st=1-go; root=np.array([x,y,z]); P0=fk(D,root); an={s:P0[IX['foot_'+s]].copy() for s in SD}; Rf={s:D[IX['foot_'+s]].copy() for s in SD}
+    lean_(D,F,go,surge(F) if sg is None else sg); spine_(D,(0,1,0),.020*math.sin(F*1.3)*st); spine_(D,(1,0,0),.025*math.sin(F*1.9)*st)
+    if F>STILL-.55: k=ease(F,STILL-.55,.75); turnhead(D,0.,-.30*k,.22*k)                                                 # right in front of the car: his head comes up, to one side
+    root[2]-=.040*go; P=fk(D,root)
+    for s in SD: legik(D,P,s,an[s],D[IX['thigh_'+s]]@np.array([0,-1.,0]),Rf[s])          # the feet stay where the recording has them, the knees bend under the load
+    return D,P
 def _pre():
-    """the pipe is dragged: its end follows the fist over the road like a trailer"""
-    T=np.arange(A.SPAWN-1,A.GONE+.3,1/60); tip=None; o=[]
-    for F in T:
-        D,P=body_road(F); sh=P[IX['upperarm_r']]; sw=P[IX['foot_l']][1]-P[IX['foot_r']][1]; c=sh+np.array([-.075,.12+.10*np.clip(sw,-.5,.5),-.665]); c[2]=max(c[2],.60); h=math.sqrt(max(.05,TIP**2-(c[2]-.035)**2))
-        if tip is None or abs(tip[1]-c[1])>2.5: tip=np.array([c[0]-.16,c[1]+h])
-        v=tip-c[:2]; v/=np.linalg.norm(v); v=v+.05*np.array([-.60,.80]); v/=np.linalg.norm(v); tip=c[:2]+v*h; o.append([*c,*tip])
-    return T,np.array(o)
-_PT,_PO=_pre()
+    """the pole is heavy. It sticks on the road while the body goes on and the arm gets long, then it comes after with a jerk -> fist, end of the pole, how far the arm is pulled back, its speed over the road"""
+    T=np.arange(A.SPAWN-1,A.GONE+.3,1/60); go=np.array([road_i(F)[2] for F in T]); Y=-np.array([roady(min(F,STILL+.02)) for F in T]); v=np.gradient(smooth(Y[:,None],9)[:,0],1/60); m=np.convolve(np.pad(v,(75,75),'edge'),np.ones(151)/151,'valid'); A0=.10+.10*go; a=A0[0]; AA=[]; U=[]
+    for i in range(len(T)):
+        g=v[i]*1.0+.45*(v[i]-m[i])+2.6*(a-A0[i]); u=m[i]*1.55*float(np.log1p(np.exp((g/max(m[i],.05)-.35)*4))/4/1.05) if m[i]>.05 else 0.; a+=(v[i]-u)/60 if m[i]>.05 else (A0[i]-a)*.03; a=float(np.clip(a,.03,.36)); AA.append(a); U.append(u)
+    AA=smooth(np.array(AA)[:,None],5)[:,0]; sg=np.clip((AA-.12)/.20,0,1)*go; o=[]
+    for i,F in enumerate(T):
+        D,P=body_road(F,float(sg[i])); sh=P[IX['upperarm_r']]; b=AA[i]; ph=math.radians(37+5*noise(F,.35,7)+4*math.sin(F*.9)); h=np.array([-math.sin(ph),math.cos(ph)]); La=.655+.030*np.clip((b-.10)/.18,0,1); sd=.085; c=np.array([sh[0]-sd+h[0]*b*.45,sh[1]+b,0]); q=c[:2]-sh[:2]; c[2]=max(.52,sh[2]-math.sqrt(La**2-float(q@q))); l=math.sqrt(TIPW**2-(c[2]-.022)**2); o.append([*c,*(c[:2]+h*l),b,sg[i]])
+    o=np.array(o); g=go>0
+    return T,o
+def surge(F): return float(np.interp(F,_PT,_PO[:,6]))
+_PT,_PO=_pre(); _PV=np.linalg.norm(np.gradient(_PO[:,3:5],1/60,axis=0),axis=1)
+def pole_road(F,off=np.zeros(3),Fs=None):
+    """the pole while it is dragged: fist, direction to its far end"""
+    q=np.array([np.interp(F,_PT,_PO[:,i]) for i in range(5)]); v=tipspeed(F); Fs=F if Fs is None else Fs; r=min(1,v/.5); hop=.008*abs(noise(Fs,9.,3))*r; tip=np.array([q[3]+.007*noise(Fs,6.,1)*r,q[4],.022+hop])+off; c=q[:3]+off; return c,nz(tip-c)
 def road(F):
-    D,P=body_road(F); q=np.array([np.interp(F,_PT,_PO[:,i]) for i in range(5)]); v=tipspeed(F); hop=.010*abs(noise(F,8.,3))*min(1,v/.4); tip=np.array([q[3]+.012*noise(F,5.,1)*min(1,v/.4),q[4],.022+hop]); d=nz(tip-q[:3]); H={}
-    H['r']=(*hold(D,P,'r',q[:3],d,-1,(-.5,.8,.1)),'rod'); w=P[IX['hand_l']]; f=nz(w-P[IX['lowerarm_l']]); n=nz(np.cross(f,[0,1.,0])); H['l']=(w.copy(),f,nz(-n+f*(n@f)),'rest')
-    return dict(D=D,P=P,H=H,wide=1,pipe=(q[:3]-d*(LP-TIP),q[:3]+d*TIP),rod={'r':(q[:3],d,-1,1.)})
-def tipspeed(F): v=np.linalg.norm(np.gradient(_PO[:,3:5],1/60,axis=0),axis=1); v=np.where(v>3,0,v); return float(np.interp(F,_PT,v))
+    D,P=body_road(F); c,d=pole_road(F); H={}; H['r']=(*hold(D,P,'r',c,d,-1,(-.35,.9,.1)),'rod'); w=P[IX['hand_l']]; f=nz(w-P[IX['lowerarm_l']]); n=nz(np.cross(f,[0,1.,0])); H['l']=(w.copy(),f,nz(-n+f*(n@f)),'rest')
+    return dict(D=D,P=P,H=H,wide=1,pipe=(c-d*NEARE,c+d*TIPW),rod={'r':(c,d,-1,1.)})
+def tipspeed(F): return float(np.interp(F,_PT,_PV))
 def steps_():
     """when a foot comes down on the road, and where: (film second, side, x, y, dragged)"""
     o=[]; T=np.arange(A.WALK,A.GONE,1/60); W=np.array([[np.interp(clock(F),np.arange(NW),WW_[:,k].sum(1)) for k in (0,1)] for F in T])
@@ -106,13 +119,13 @@ def crouch(F):
     """how he lands: folded, one fist and the pipe on the metal"""
     D,c=cl(TC[1]+17); r=ROOT[0]+np.array([0,.10,-.06]); return D,r,c+r+np.array([-.02,.05,-.12]),nz(np.array([-.35,-.90,-.02]))
 def perch(F):
-    """the first thing the light shows: he kneels on the bonnet, his face almost at the glass, one glove flat on it"""
-    q=F-A.LAND; n=ease(F,A.LAND+.45,.55); hip=np.array([-.17,1.66,1.24])+np.array([.02*math.sin(q*5.),0,-.05*math.exp(-q/.30)*math.cos(q*7.)]); nk=np.array([-.300,1.13-.09*n,1.255-.03*n])+jj(F,.006,1.6,4); v=nz(nk-hip); an=math.atan2(-v[1],v[2]); D=np.repeat(np.eye(3)[None],len(BO),0)
-    for b,k in (('pelvis',.72),('spine_01',.86),('spine_02',1.0),('spine_03',1.10),('neck_01',.70)): D[IX[b]]=rot((1,0,0),an*k)
+    """on hands and knees on the bonnet: he comes a little closer, his head turns to one side"""
+    q=F-A.LAND; n=ease(F,A.LAND+.45,.7); hip=np.array([-.25,2.04-.03*n,1.41+.01*math.sin(q*3.)]); v=nz(np.array([-.03,-.94-.02*n,.32-.03*n])+jj(F,.010,1.2,4)); an=math.atan2(-v[1],v[2]); D=np.repeat(np.eye(3)[None],len(BO),0)
+    for b,k in (('pelvis',.80),('spine_01',.92),('spine_02',1.04),('spine_03',1.10),('neck_01',.72)): D[IX[b]]=rot((1,0,0),an*k)
     for s in SD:
         for b in ('clavicle_','upperarm_','lowerarm_','hand_'): D[IX[b+s]]=D[IX['spine_03']]
-    D[IX['Head']]=rot((1,0,0),.30); turnhead(D,.10-.22*n,-.05,-.12+.42*n); hip=hip+(nk-fk(D,hip)[IX['neck_01']]); return D,hip,np.array([-.67,1.205,1.115]),nz(np.array([.94,.33,-.07]))
-_PG=np.array([.030,.700,glassz(.700)])+NG*.008; _PY=nz(np.array([.06,-.90,.402])); PALM=(_PG-_PY*.095+NG*.034,_PY,-NG)
+    D[IX['Head']]=rot((0,1,0),.10*math.sin(F*1.7)+.16+.16*n)@rot((1,0,0),.24-.06*n); d=nz(np.array([.88,-.44,.045])); return D,hip,np.array([-.560,1.50,bonnet(1.50)+.056])-d*.13,d
+_PG=np.array([.015,1.385,bonnet(1.385)+.004]); _PY=nz(np.array([-.10,-.99,.05])); _PZ=np.array([0,-.06,-1.]); _PZ=nz(_PZ-_PY*(_PZ@_PY)); PALM=(_PG-_PY*.088-_PZ*.034,_PY,_PZ); _p1=np.array([.0,1.700,bonnet(1.70)+.004]); PAL1=_p1-_PY*.088-_PZ*.034
 def blend(a,b,k): return mix(a[0],b[0],k),a[1]*(1-k)+b[1]*k,a[2]*(1-k)+b[2]*k,nz(a[3]*(1-k)+b[3]*k+.35*math.sin(A.pi*k)*(np.array([-.3,.1,3.]) if a[3][0]>.5 else np.array([-1.,0,.2])*(a[3]@b[3]<.2)))
 # ---- after the third blow: he stays folded over it, straightens, throws the steel away, comes in slowly on his hands, and stops: face to face. Nobody moves. Then both at once ----
 T3=A.HIT3; TH=A.THROW; G0=A.GRABF
@@ -161,44 +174,82 @@ def attack(F):
 def hits(F):
     H={}
     if F<A.HIT1+.35:
-        a=perch(F); b=swing(0,F); k=ease(F,A.LAND+.62,.95); s_=blend(a,b,k) if k<1 else b; q=max(0.,F-A.LAND); w=np.array([.035*math.sin(q*6.),.02*math.sin(q*5.+1),-.05*math.exp(-q/.30)])*math.exp(-q/.8); s_=(s_[0],s_[1]+w,s_[2]+w,s_[3])          # his knees give a little when the car swings under him
+        a=perch(F); b=swing(0,F); k=ease(F,A.LAND+.86,.86); s_=blend(a,b,k) if k<1 else b; q=max(0.,F-A.LAND); w=np.array([.035*math.sin(q*6.),.02*math.sin(q*5.+1),-.05*math.exp(-q/.30)])*math.exp(-q/.8); s_=(s_[0],s_[1]+w,s_[2]+w,s_[3])          # his knees give a little when the car swings under him
     elif F<A.HIT2+.90: k=ease(F,A.HIT1+.35,1.25); s_=blend(swing(0,F),swing(1,F),k) if k<1 else swing(1,F)
     elif F<A.HIT3+.10: k=ease(F,A.HIT2+.90,1.75); s_=blend(swing(1,F),swing(2,F),k) if k<1 else swing(2,F); by=math.sin(A.pi*float(np.clip((F-A.HIT2-.7)/2.0,0,1)))**2; s_=(s_[0],s_[1]+by*np.array([.035*math.sin(F*2.1),.02*math.sin(F*1.3),.014*math.sin(F*3.4)]),s_[2]+by*np.array([.035*math.sin(F*2.1),0,.022*math.sin(F*3.4)]),s_[3])                         # he takes his time, heavy
     else: s_=None
     if s_ is not None:
         D,r,c,d=s_; d=above(c,d,TM); D=D.copy(); r=r+jj(F,.006,1.3,2); im=sum(math.exp(-((F-h-.05)/.09)**2) for h in (A.HIT1,A.HIT2)); turnhead(D,.05*noise(F,.7,4),-.18+.16*im,.10*noise(F,.5,2)); P=fk(D,r)
         for s in SD: legs_kneel(D,P,s,ROOT[0])
-        H['r']=(*hold(D,P,'r',c+d*.13,d,1,(-.9,.1,-.4)),'rod'); H['l']=(*hold(D,P,'l',c-d*.13,d,1,(.9,.1,-.4)),'rod'); kp=ease(F,A.LAND+.66,.55); rod={'r':(c+d*.13,d,1,1.),'l':(c-d*.13,d,1,kp**2 if F<A.HIT1-.4 else 1.)}
-        if F<A.HIT1-.4 and kp<1: p,y,z,_=H['l']; p=PALM[0]*(1-kp)+p*kp+NG*.10*math.sin(A.pi*kp); y=nz(PALM[1]*(1-kp)+y*kp); z=PALM[2]*(1-kp)+z*kp; ik(D,P,'l',p,(.9,.45,-.25)); H['l']=(P[IX['hand_l']].copy(),y,z,fmix('flat','rod',ease(F,A.LAND+.95,.26)))
+        H['r']=(*hold(D,P,'r',c+d*.13,d,1,(-.9,.1,-.4)),'rod'); Pq=P.copy(); Dq=D.copy(); H['l']=(*hold(D,P,'l',c-d*.13,d,1,(.9,.1,-.4)),'rod'); kp=ease(F,A.LAND+.92,.50); rod={'r':(c+d*.13,d,1,1.),'l':(c-d*.13,d,1,kp**2 if F<A.HIT1-.4 else 1.)}
+        if F<A.HIT1-.4 and kp<1:
+            p,y,z,_=H['l']
+            for b_ in ('clavicle_l','upperarm_l','lowerarm_l','hand_l'): P[IX[b_]]=Pq[IX[b_]]; D[IX[b_]]=Dq[IX[b_]]      # (the first try must not move his shoulder)
+            p=PALM[0]*(1-kp)+p*kp+np.array([.02,0,.10])*math.sin(A.pi*kp); y=nz(PALM[1]*(1-kp)+y*kp); z=PALM[2]*(1-kp)+z*kp; ik(D,P,'l',p,(.9,.45,-.25)); H['l']=(P[IX['hand_l']].copy(),y,z,fmix('flat','rod',ease(F,A.LAND+1.16,.24)))
         lo=CLR-(.014 if 0<=F-A.HIT2<STUCK+.12 else 0.); c=c+NG*max(0.,lo-.004-sdg(c+d*TM)); return dict(D=D,P=P,H=H,pipe=(c-d*BK,c+d*TM),rod=rod)
     return attack(F)
 def legs_kneel(D,P,s,base=None):
     g=g_(s); h=P[IX['thigh_'+s]]; b=h if base is None else np.array([base[0]+g*.117,base[1],0]); an=np.array([b[0]+g*.05,max(b[1]+.02,1.75)+.26,1.00]); an[2]=.93+.055*float(np.clip((2.02-b[1])/.16,0,1)); legik(D,P,s,an,(g*.12,-1.,-.25),rot((1,0,0),1.15))
-FA=117.25; BOW=116.95; CL=117.50                                                         # his last step before the car; he bends down; he pulls himself up
-_fe=body_road(STILL+.02)[1][0]; _FD=np.array([-.33-_fe[0],2.95-_fe[1],0]); FRONT=[(115.0,0,0)]
-def front(F):
-    """no jump: the last steps of the same slow walk, then he bends down and his fists come down on the bonnet"""
-    Fw=STILL+F-FA; ln=ease(F,BOW,.56); D,P=body_road(Fw); D=D.copy(); q=np.array([np.interp(Fw,_PT,_PO[:,i]) for i in range(5)]); br=math.sin(F*2.4); k0=ease(F,FA-.3,.4); spine_(D,(1,0,0),.02*br*k0+.86*ln); turnhead(D,.05*noise(F,.7,2)*k0,-.62*ln+.02*br*k0,.26*ln)
-    r=P[0]+_FD+np.array([0,0,-.03*ln]); P=fk(D,r); q[[0,3]]+=_FD[0]; q[[1,4]]+=_FD[1]; v=tipspeed(Fw); hop=.010*abs(noise(F,8.,3))*min(1,v/.4); tip=np.array([q[3]+.012*noise(F,5.,1)*min(1,v/.4),q[4],.022+hop]); d=nz(tip-q[:3]); c=q[:3]; H={}
-    kp=ease(F,BOW-.06,.56); c=c*(1-kp)+np.array([-.62,2.24,1.03])*kp+np.array([-.05,0,.07])*math.sin(A.pi*kp); d=nz(d*(1-kp)+nz(np.array([-.93,-.36,.05]))*kp+np.array([-.45,0,0])*math.sin(A.pi*kp))          # he lifts the steel in a bow and lays it on the metal
-    H['r']=(*hold(D,P,'r',c,-d,1,nz(np.array([-.5,.8,.1])*(1-kp)+np.array([-.6,.6,.4])*kp)),'rod'); w=P[IX['hand_l']]; f=nz(w-P[IX['lowerarm_l']]); n=nz(np.cross(f,[0,1.,0])); z=nz(-n+f*(n@f)); kl=ease(F,BOW+.08,.40)
-    y=nz(f*(1-kl)+np.array([-.15,-.97,-.12])*kl); z=z*(1-kl)+np.array([0,-.12,-.99])*kl; z=nz(z-y*(z@y))
-    if kl>0: ik(D,P,'l',w*(1-kl)+np.array([-.04,2.22,1.00])*kl+np.array([.02,.05,.10])*math.sin(A.pi*kl),nz((P[IX['lowerarm_l']]-P[IX['upperarm_l']])*(1-kl)*3+np.array([.6,.5,.5])*kl))
-    H['l']=(P[IX['hand_l']].copy(),y,z,fmix('rest','flat',kl)); return dict(D=D,P=P,H=H,wide=1,pipe=(c+d*TIP,c-d*(LP-TIP)),rod={'r':(c,-d,1,1.)})
-UP=A.LAND+.62
-def climb(F):
-    """he pulls himself up in one heavy movement: hands, one knee, the other knee; the glove finds the glass last"""
-    a=front(min(F,CL+.12)); b=hits(max(F,A.LAND+.001)); u=F-CL; k=ease(F,CL,.62); D=mix(a['D'],b['D'],k); spine_(D,(1,0,0),.22*math.sin(A.pi*k)); hip=a['P'][0]*(1-k)+b['P'][0]*k+np.array([0,.02,.13])*math.sin(A.pi*k); P=fk(D,hip); H={}; fa,fb=fk(a['D'],a['P'][0]),fk(b['D'],b['P'][0])
-    for i in (IX['upperarm_l'],IX['upperarm_r']): P[i]=P[i]+(a['P'][i]-fa[i])*(1-k)+(b['P'][i]-fb[i])*k
-    for s,t0 in (('r',.06),('l',.20)):
-        i=IX['foot_'+s]; q=ease(F,CL+t0,.44); an=a['P'][i]*(1-q)+b['P'][i]*q+np.array([g_(s)*.10,.10,.10])*math.sin(A.pi*q); kn=nz(a['P'][IX['calf_'+s]]-(a['P'][IX['thigh_'+s]]+a['P'][i])/2+1e-6); kb=nz(b['P'][IX['calf_'+s]]-(b['P'][IX['thigh_'+s]]+b['P'][i])/2+1e-6); legik(D,P,s,an,nz(kn*(1-q)+kb*q+np.array([g_(s)*.5*math.sin(A.pi*q),0,0])),mix(a['D'][i][None],b['D'][i][None],q)[0])
-    (e0,e1),(f0,f1)=a['pipe'],b['pipe']; kp=ease(F,CL+.14,.56); m=((e0+e1)*(1-kp)+(f0+f1)*kp)/2+np.array([0,0,.05])*math.sin(A.pi*kp); d=nz((e1-e0)*(1-kp)+(f1-f0)*kp); pipe=(m-d*LP/2,m+d*LP/2); s0=float((a['rod']['r'][0]-e0)@nz(e1-e0)); s1=float((b['rod']['r'][0]-f0)@nz(f1-f0)); c=pipe[0]+d*(s0*(1-kp)+s1*kp); H['r']=(*hold(D,P,'r',c,d,1,nz(np.array([-.6,.6,.4])*(1-kp)+np.array([-.9,.1,-.4])*kp)),'rod')
-    pa,ya,za,_=a['H']['l']; pb,yb,zb,fb=b['H']['l']; mid=np.array([.03,1.42,bonnet(1.42)+.062]); t1,t2=A.LAND-.02,A.LAND+.60; k1=ease(F,CL+.10,t1-CL-.10); k2=ease(F,t1+.10,t2-t1-.10); p=(pa*(1-k1)+mid*k1+np.array([.03,0,.12])*math.sin(A.pi*k1))*(1-k2)+np.asarray(pb)*k2+np.array([.04,.05,.09])*math.sin(A.pi*k2); y=nz(np.asarray(ya)*(1-k2)+np.asarray(yb)*k2); z=np.asarray(za)*(1-k2)+np.asarray(zb)*k2; z=nz(z-y*(z@y)); ik(D,P,'l',p,nz(np.array([.6,.5,.5])*(1-k2)+np.array([.9,.45,-.25])*k2)); H['l']=(P[IX['hand_l']].copy(),y,z,FP('flat')*(1-k2)+FP(fb)*k2)
-    return dict(D=D,P=P,H=H,pipe=pipe,rod={'r':(c,d,1,1.)})
+FRONT=[(115.0,0,0)]
+# ---- onto the car: the end of the slow walk, both hands on the metal, a boot on the bumper, he sinks, pushes off, and his whole weight comes down on the bonnet. The movement of back and legs is recorded (a man on a ledge, c81_15, played backwards) ----
+_KD,_KH,_=clip('c81_15'); _KD=Zt(math.pi/2)[None,None]@_KD
+TO=116.40; HND=116.88; BMP=117.03; UP=A.LAND+.55                                        # his right boot leaves the road for the last time; hands on the metal; boot on the bumper
+def _toeoff():
+    T=np.arange(97.,100.6,1/60); w=np.array([np.interp(clock(F),np.arange(NW),WW_[:,1].sum(1)) for F in T]); q=[T[i] for i in range(1,len(T)) if w[i]<.15<=w[i-1]]; return min(q,key=lambda x:abs(x-99.7))
+FW0=_toeoff(); FW=lambda F:FW0+F-TO; _sl=body_road(FW0)[1]; _FD=np.array([-.20-_sl[IX['foot_l']][0],3.14-_sl[IX['foot_l']][1],0]); LF0=_sl[IX['foot_l']]+_FD
+_KR=PC([TO,116.62,HND,117.10,117.30,117.48,117.64,117.80,A.LAND,A.LAND+.40],[15.60,15.10,14.62,14.20,13.92,13.50,13.20,12.98,12.80,12.66])
+_RY=PC([TO-.1,TO+.12,116.70,HND,117.10,117.28,117.44,117.60,117.78,A.LAND,A.LAND+.12,A.LAND+.36,UP+.1],[3.40,3.28,3.17,3.02,2.94,2.92,2.80,2.59,2.36,2.22,2.17,2.10,2.06])      # his hips: how far away ...
+_RZ=PC([TO,116.70,HND,117.10,117.27,117.42,117.58,117.74,117.86,A.LAND,A.LAND+.11,A.LAND+.36,UP+.1],[1.01,1.00,.965,.905,.880,1.03,1.27,1.465,1.500,1.445,1.355,1.405,1.41])                                  # ... and how high: sinks, shoots up, falls on his knees, gives way, comes up again
+def krec(F):
+    r=float(_KR(np.clip(F,TO,A.LAND+.40)))*60; a=int(r); k=r-a; D=mix(_KD[a],_KD[a+1],k); return D
+def tilt_(D,P,k,to):
+    """turns the whole trunk round the hips towards a direction (hips to neck)"""
+    v=nz(P[IX['neck_01']]-P[0]); R=turn(v,nz(v*(1-k)+nz(np.array(to,float))*k)); 
+    for b in BO:
+        if not b.startswith(('thigh','calf','foot','ball')): D[IX[b]]=R@D[IX[b]]
+    return D
+_TD=_T([(TO,(-.04,-.30,.95)),(116.70,(-.05,-.50,.86)),(HND,(-.04,-.76,.65)),(117.10,(-.03,-.86,.50)),(117.28,(-.02,-.88,.46)),(117.46,(.0,-.80,.60)),(117.64,(.01,-.76,.65)),(117.82,(.0,-.86,.51)),(A.LAND,(-.03,-.93,.36)),(A.LAND+.12,(-.04,-.96,.27)),(A.LAND+.40,(-.03,-.95,.30)),(UP+.1,(-.03,-.94,.32))])
+def onto(F):
+    kw=ease(F,TO+.02,.34); H={}
+    if F<HND+.05: Dw,Pw=body_road(min(FW(F),STILL-.6)); Pw=Pw+_FD
+    if F>TO:
+        D=krec(F); an=float(np.degrees(math.atan2(*(fk(D,np.zeros(3))[IX['thigh_l']]-fk(D,np.zeros(3))[IX['thigh_r']])[[1,0]]))); D=Zt(-math.radians(an)*.75)[None]@D; hip=np.array([-.20-.05*float(ease(F,117.3,.6)),float(_RY(F)),float(_RZ(F))]); D=tilt_(D,fk(D,hip),.92,_TD(F))
+    else: D=Dw; hip=Pw[0]
+    if kw<1 and F>TO: D=mix(Dw,D,kw); hip=Pw[0]*(1-kw)+hip*kw
+    q=max(0.,F-A.LAND); look=ease(F,TO+.05,.5); hd=rot((0,1,0),.10*math.sin(F*1.7)+.16*ease(F,A.LAND+.2,.5))@rot((1,0,0),.34-.10*ease(F,117.3,.4)+.42*math.exp(-q/.10)*(q>0)*(1-math.exp(-q/.03))); D=D.copy()
+    D[IX['Head']]=mix(D[IX['Head']][None],hd[None],.85*look)[0]; D[IX['neck_01']]=mix(D[IX['neck_01']][None],D[IX['Head']][None],.45*look)[0]; P=fk(D,hip)
+    # ---- the boots: left on the road until the push is over, right one on the bumper
+    aw={s:(Pw[IX['foot_'+s]] if kw<1 else None) for s in SD}; kn={s:np.array([hip[0]+g_(s)*.167,2.500,.955]) for s in SD}
+    l0=LF0+np.array([0,-.10,.10])*ease(F,117.02,.28); kl=ease(F,117.30,A.LAND-117.30-.01); L=(aw['l'] if F<TO+.05 else l0)*(1-kl)+kn['l']*kl+np.array([.06,.05,.16])*math.sin(A.pi*kl)
+    r0=LF0*0+_sl[IX['foot_r']]+_FD; bm=np.array([-.42,2.50,.575]); kr=ease(F,TO,BMP-TO); ku=ease(F,117.66,A.LAND-117.66-.01); R_=(aw['r'] if F<=TO else r0)*(1-kr)+bm*kr+np.array([-.03,.03,.16])*math.sin(A.pi*kr); R_=R_*(1-ku)+kn['r']*ku+np.array([-.03,.09,.06])*math.sin(A.pi*ku)
+    for s,a_,k_ in (('l',L,kl),('r',R_,ku)):
+        g=g_(s); f0=np.eye(3) if F>TO else Dw[IX['foot_'+s]]; f1=rot((1,0,0),-.45) if s=='l' else np.eye(3); kf=ease(F,117.02,.28) if s=='l' else 1.; Rf=mix(mix((Dw if kw<1 else D)[IX['foot_'+s]][None] if F<=TO else np.eye(3)[None],f1[None],kf),rot((1,0,0),1.15)[None],k_)[0]; legik(D,P,s,a_,(g*(.10+.25*math.sin(A.pi*k_)),-1.,-.10-.15*k_),Rf)
+    # ---- the pole: comes along the road, stands in the wet while his fist lies on the metal, flies with him, falls across the bonnet
+    c0,d0=pole_road(min(FW(F),STILL-.6),_FD); k=ease(F,TO+.10,HND+.04-TO-.10); b1=np.array([-.560,2.235,bonnet(2.235)+.058]); b2=np.array([-.560,1.700,bonnet(1.70)+.056]); c=c0*(1-k)+b1*k+np.array([-.04,.0,.13])*math.sin(A.pi*k); u=ease(F,117.58,A.LAND+.01-117.58); c=c*(1-u)+b2*u+np.array([-.10,0,.24])*math.sin(A.pi*u)
+    dg_=nz(np.array([-.52,.60,-.70])); d=nz(d0*(1-k)+dg_*k); 
+    if True: s_=c+d*TIPW; d=nz(np.array([*(s_-c)[:2],0])*1.+np.array([0,0,-(c[2]-.022)/max(.2,math.sqrt(max(.05,TIPW**2-(c[2]-.022)**2)))*np.linalg.norm((s_-c)[:2])]))
+    d2=nz(np.array([-.88,.44,-.045])); u2=ease(F,117.52,A.LAND+.03-117.52); d=nz(d*(1-u2)+d2*u2+np.array([-.2,0,.30])*math.sin(A.pi*u2)); q_=F-A.LAND-.03; d=nz(d+np.array([0,0,.05*math.exp(-q_/.12)*abs(math.sin(q_*22))])) if q_>0 else d
+    w_=np.array([noise(F,21.,4),noise(F,19.,5),0])*.006*math.exp(-q/.10)*(q>0); c=c+w_; ph=nz(np.array([-.35,.9,.1])*(1-k)+np.array([-.75,.45,.30])*k)
+    H['r']=(*hold(D,P,'r',c,d,-1,ph),'rod')
+    # ---- the free hand: comes down flat, holds him, leaves the metal when he flies, comes down again
+    if F<HND+.05: Dq,Pq=Dw,Pw; w0=Pq[IX['hand_l']]; f0=nz(w0-Pq[IX['lowerarm_l']]); n=nz(np.cross(f0,[0,1.,0])); z0=nz(-n+f0*(n@f0))
+    else: w0=np.array([.2,2.8,.9]); f0=np.array([0,-.5,-.86]); z0=np.array([-.9,0,-.2])
+    yb=nz(np.array([-.14,-.985,-.10])); zb=np.array([0,-.12,-.99]); p1,yb,zb=palmat((-.005,2.205,bonnet(2.205)+.004),yb,zb); p2,y2,z2=PALM; k=ease(F,TO+.06,HND-TO-.06); p=w0*(1-k)+p1*k+np.array([.03,-.02,.17])*math.sin(A.pi*k); u=ease(F,117.60,A.LAND-.01-117.60); p=p*(1-u)+PAL1*u+np.array([.05,0,.20])*math.sin(A.pi*u); v=ease(F,A.LAND+.22,.26); p=p*(1-v)+p2*v+np.array([.02,0,.07])*math.sin(A.pi*v); y=nz(nz(f0*(1-k)+yb*k)*(1-u)+y2*u); z=(z0*(1-k)+zb*k)*(1-u)+z2*u; z=nz(z-y*(z@y))
+    ik(D,P,'l',p,nz(np.array([.35,.9,.1])*(1-k)+np.array([.75,.40,.30])*k)); fl=max(k*(1-math.sin(A.pi*u)),u)*(1-.6*math.sin(A.pi*v)); H['l']=(P[IX['hand_l']].copy(),y,z,fmix('rest','flat',fl))
+    s_=dict(D=D,P=P,H=H,wide=1,pipe=(c+d*TIPW,c-d*NEARE),rod={'r':(c,d,-1,1.)})
+    return s_
+def tipspeed_front(F): return tipspeed(FW(F)) if F<TO+.1 else 0.
+def settle(F):
+    """after the fall on his knees: melts into the posture before the first blow"""
+    a=onto(F); k=ease(F,A.LAND+.14,UP-A.LAND-.14)
+    if k<=0: return a
+    b=hits(F); m=lambda x,y:np.asarray(x)*(1-k)+np.asarray(y)*k; H={}
+    for s in SD: p,q=a['H'][s],b['H'][s]; y=nz(m(p[1],q[1])); z=m(p[2],q[2]); H[s]=(m(p[0],q[0]),y,nz(z-y*(z@y)),m(FP(p[3]),FP(q[3])))
+    (c0,d0,_,_),(c1,d1,_,_)=a['rod']['r'],b['rod']['r']; up=np.array([0,0,.05])*math.sin(A.pi*k)**2; P=m(a['P'],b['P']); return dict(D=mix(a['D'],b['D'],k),P=P,H=H,wide=1,pipe=tuple(m(x,y)+up for x,y in zip(a['pipe'],b['pipe'])),rod={'r':(m(c0,c1)+up,nz(m(-np.asarray(d0),d1)),1,1.)})
 def one(F):
     """the one on the road, or None"""
     if F<A.SPAWN or A.GONE<=F<FRONT[0][0]: return None
-    return road(F) if F<A.GONE else front(F) if F<CL else climb(F) if F<UP else hits(F)
+    return road(F) if F<A.GONE else settle(F) if F<UP else hits(F)
 # ================= behind the seat =================
 def two(F):
     """the one on the back seat: a tall dark shape comes up in the mirror; two arms come round the seat"""
