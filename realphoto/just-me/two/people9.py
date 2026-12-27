@@ -17,16 +17,17 @@ class Ghost:
     """one dark figure: coat (with or without hood), trousers, gloves, a head without a face"""
     G=None; L=None
     def __init__(s,n,cloth,hood=True,pipe=False):
-        if Ghost.G is None: Ghost.G=_coat(); Ghost.L=LegsG()
+        if Ghost.G is None: Ghost.G=_coat(); Ghost.W=_coat(True); Ghost.L=LegsG()
         F=co.F if hood else co.F[(co.K!=2)[co.F].all(1)]; i,f=seam(co.V,F); u,k=np.unique(f,return_inverse=True); s.ci=i[u]; s.c=S6.meshobj(n+'_coat',k.reshape(-1,3),len(u),cloth); s.t=S6.meshobj(n+'_legs',Ghost.L.f,len(Ghost.L.G.X),dark(n+'_tr',(.0045,.0045,.005),.7)); b=fig.Body(); s.hv,hf=b.head(); s.h=S6.meshobj(n+'_head',hf,len(s.hv),dark(n+'_void',(.0012,.0012,.0014),1.)); s.hh={'r':H6.Hand(1),'l':H6.Hand(-1)}; lm=dark(n+'_leather',(.0075,.0075,.0080),.62,.06,260.); s.g={q:B6.meshobj(n+'_hand_'+q,s.hh[q].pose(**H6.P['grip']),s.hh[q].f,lm,s.hh[q].uv,1) for q in 'lr'}
         for o in (s.c,s.t,s.h,*s.g.values()): o.pass_index=25 if pipe else 26
         s.p=tube(n+'_pipe',steel()) if pipe else None; s.o=[s.c,s.t,s.h,*s.g.values()]+([s.p] if pipe else [])
+        if pipe: s.p.pass_index=24
     def show(s,on):
         for o in s.o: o.hide_render=not on
     def set(s,S):
         s.show(S is not None); s.S=S
         if S is None: return
-        D,P=S['D'],S['P']; S6.put(s.c,_put(Ghost.G,s.ci,D,P)); S6.put(s.t,Ghost.L.G.put(D,P)); h=IX['Head']; n=IX['neck_01']; S6.put(s.h,(s.hv-[0,0,1.50])@D[h].T+P[n]+D[h]@np.array([0,.0,.045]))
+        D,P=S['D'],S['P']; S6.put(s.c,_put(Ghost.W if S.get('wide') else Ghost.G,s.ci,D,P)); S6.put(s.t,Ghost.L.G.put(D,P)); h=IX['Head']; n=IX['neck_01']; S6.put(s.h,(s.hv-[0,0,1.50])@D[h].T+P[n]+D[h]@np.array([0,.0,.045]))
         for q,(p,y,z,k) in S['H'].items():
             y=nz(y); z=nz(np.array(z)-y*(np.array(z)@y)); M=np.stack([np.cross(y,z),y,z],1); fd=nz(p-P[IX['lowerarm_'+q]]); f=M.T@fd; th=math.acos(max(-1,min(1,f[1]))); ax=np.cross([0,1.,0],f); B=np.eye(3) if np.linalg.norm(ax)<1e-5 else rot(ax,min(th,1.2)*.8); a,b=fing('open'),fing('tight'); c=a*(1-k)+b*k; v=s.hh[q].pose(curl=c[:12].reshape(4,3),thumb=c[12:16],spread=c[16],B=B)*1.08; B6.put(s.g[q],v@M.T+p)
         if s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()

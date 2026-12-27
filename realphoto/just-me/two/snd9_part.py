@@ -57,7 +57,7 @@ for a_,u,v,g,px in ((LAND+.55,2.08,2.62,-11,.05),(LAND+.98,4.38,4.95,-12,-.3),(H
 PO=[.17,1.67,3.39,5.56,7.53]; ring=lambda i:sec('pole',PO[i]-.01,PO[i]+1.3,.002,.8)
 def swing(t0,g): obj('hit',put(t0-.24,sec('whoosh',0,.45,.01,.08,-20)*db(g)),lambda x:(-.25,1.35,np.interp(x,[t0-.25,t0],[2.0,1.25])),1.4,.5,wet=.1,muf=.5)
 # first blow: hard, the glass holds, one star
-W_=L(HIT1); swing(W_,0); bang(W_-.012,kick(sec('win_in',1.70,2.6,.002,.4),3.5,1.4),GLS,1.1,.5,.9); bang(W_-.012,nm(sec('ws_hammer',.34,1.2,.002,.4))*db(-3.),GLS,1.,.45,0.); bang(W_-.01,kick(sec('win_in',.0,.7,.002,.3),1.5),HOOD,1.4,.4,.7); bang(W_-.005,filt(nm(ring(0)),300,'high',1)*db(-10),GLS,1.,.4,0.); bang(W_+.03,filt(nm(sec('windshield',2.55,3.15,.02,.25)),3000,'high',1)*db(-13),GLS,1.,.3,0.)
+W_=L(HIT1); swing(W_,0); bang(W_-.012,kick(sec('win_in',1.70,2.6,.002,.4),3.5,1.4),GLS,1.1,.5,.9); bang(W_-.012,filt(nm(sec('ws_hammer',.34,1.2,.002,.4)),350,'high',1)*db(5.),GLS,1.,.45,0.); bang(W_-.01,kick(sec('win_in',.0,.7,.002,.3),1.5),HOOD,1.4,.4,.7); bang(W_-.005,filt(nm(ring(0)),300,'high',1)*db(-10),GLS,1.,.4,0.); bang(W_+.03,filt(nm(sec('windshield',2.55,3.15,.02,.25)),2500,'high',1)*db(-5),GLS,1.,.3,0.)
 # second blow: deeper, it runs through the whole pane, the glass goes on cracking
 W_=L(HIT2); swing(W_,2); bang(W_-.012,kick(sec('win_in',4.43,5.3,.002,.4),5.5,1.5),GLS,1.1,.55,1.); bang(W_-.012,nm(sec('windshield',4.42,6.4,.002,.6))*db(1.5),GLS,1.,.5,.6); bang(W_-.01,kick(sec('win_hits',2.82,3.7,.002,.4),1.5),GLS,1.1,.4,.6); bang(W_-.01,kick(sec('bonnet',.31,1.2,.002,.3),0.),HOOD,1.3,.5,.7); bang(W_-.005,filt(nm(ring(1)),260,'high',1)*db(-7),GLS,1.,.4,0.)
 bang(W_+.04,nm(sec('debris',1.0,2.8,.02,1.1))*db(-9),(-.23,.80,1.1),1.,.3,0.)
@@ -83,7 +83,8 @@ sl_=lambda x,k:np.interp(np.arange(int(len(x)/k))*k,np.arange(len(x)),x)
 for t0,a,b,g in ((130.6,.1,.9,-33),(RISE+.05,.1,1.0,-25),(RISE+.85,.9,1.88,-24)): obj('behind',put(L(t0),filt(sl_(ACT(sec('creak',a,b,.08,.25)),.72),2600,'low',1)*db(g)),(-.10,-.80,.90),.5,.5,True,.2)
 hb(RISE+.75,24.95,27.0,-20.5,lambda x:np.array([np.interp(x,[L(133.5),L(134.3)],[-.05,-.40]),-.55,1.22]))
 W_=L(GRABF); GJ=[1.17,2.37,3.11,4.44,6.83,9.88]
-for a_,i,g,s in ((-.02,0,0,.16),(.06,2,-2,-.16)): obj('grab',put(W_+a_,kick(sec('grabj',GJ[i]-.02,GJ[i]+.7,.003,.2),g)),eyeoff(s,.05,-.20),.24,.5,True,.15)
+obj('grab',put(W_-.015,kick(filt(sec('slap',.68,1.0,.002,.12),350,'high',1),6.)),(-.38,-.02,1.0),.25,.5,True,.15)
+for a_,i,g,s in ((-.02,0,6.5,.16),(.06,2,4.5,-.16)): obj('grab',put(W_+a_,kick(sec('grabj',GJ[i]-.02,GJ[i]+.7,.003,.2),g)),eyeoff(s,.05,-.20),.24,.5,True,.15)
 obj('grab',put(W_-.03,lv(sec('leather',7.6,8.4,.01,.1),-13)),eyeoff(.2,.0,-.12),.25,.5,True,.1)
 for t0,i,g in ((PULL1,3,3.),(PULL2,5,3.)): obj('grab',put(L(t0)-.02,kick(sec('grabj',GJ[i]-.02,GJ[i]+.8,.003,.25),g)),eyeoff(.0,-.10,-.20),.25,.5,True,.2); bang(L(t0)+.02,kick(sec('thuds',2.82,3.7,.002,.4),2.),(-.37,-.22,.95),.4,.4,.9); bang(L(t0)+.03,lv(sec('seat',6.6,7.5,.02,.3),-15),(-.37,-.25,.8),.4,.3,.3); obj('grab',put(L(t0)+.04,lv(sec('jacket',.3,1.0,.02,.25),-16)),eyeoff(.0,.05,-.2),.25,.5,True,.1)
 # ---------- his hands and clothes ----------

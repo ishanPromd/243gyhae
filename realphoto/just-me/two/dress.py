@@ -16,11 +16,24 @@ class Garment:
 def spine(z):
     """share of hips, three spine bones by height"""
     a,b,c=ss_(z,.98,1.10),ss_(z,1.10,1.24),ss_(z,1.24,1.40); return [('pelvis',1-a),('spine_01',a*(1-b)),('spine_02',b*(1-c)),('spine_03',c)]
-def coat():
+def heavy(X,arm):
+    """on the road he wears it open and full of water: no waist, broad shoulders, wide sleeves, a deep hood"""
+    X=X.copy(); z=X[:,2]; b=(arm<.02)&(co.K==0) if (co.K==0).any() else (arm<.02)&(co.K!=2); Z=np.arange(.40,1.50,.04); hx,hy=[],[]
+    for q in Z: m=b&(np.abs(z-q)<.035); hx.append(np.percentile(np.abs(X[m,0]),97) if m.sum()>5 else np.nan); hy.append(np.percentile(np.abs(X[m,1]),97) if m.sum()>5 else np.nan)
+    hx,hy=np.array(hx),np.array(hy); ok=~np.isnan(hx); hx,hy=np.interp(Z,Z[ok],hx[ok]),np.interp(Z,Z[ok],hy[ok]); os.environ.get('DBG') and print(np.stack([Z,hx,hy],1).round(3))
+    tx=np.interp(Z,[.44,.60,.80,1.00,1.20,1.34,1.44],[.375,.345,.305,.268,.242,.235,.0]); ty=np.interp(Z,[.44,.60,.80,1.00,1.20,1.34,1.44],[.265,.245,.215,.190,.172,.150,.0]); fx=np.interp(z,Z,np.maximum(1,tx/hx)); fy=np.interp(z,Z,np.maximum(1,ty/hy)); k=(1-ss_(arm,.0,.35))*(co.K!=2); th=np.arctan2(X[:,1],X[:,0]); fd=1+(.018+.035*np.clip((1.2-z)/.7,0,1))*np.sin(6*th+.7+1.5*z)+.02*np.clip((1.2-z)/.7,0,1)*np.sin(11*th+2.)
+    X[:,0]*=1+(fx*fd-1)*k; X[:,1]*=1+(fy*fd-1)*k
+    for g in (-1,1):
+        a,e,w=[np.array(q,float) for q in co.J[g]]; m=(arm>0)&(np.sign(co.V[:,0])==g); P=X[m]; best=None
+        for p,q in ((a,e),(e,w)): t=np.clip(((P-p)@(q-p))/((q-p)@(q-p)),0,1); c=p+t[:,None]*(q-p); r=np.linalg.norm(P-c,axis=1); best=(r,c) if best is None else (np.minimum(best[0],r),np.where((r<best[0])[:,None],c,best[1]))
+        X[m]=best[1]+(P-best[1])*(1+.34*ss_(arm[m],.05,.6))[:,None]
+    h=co.K==2; c=np.array([0,.01,co.neck[2]+.08]); X[h]=(X[h]-c)*[1.16,1.12,1.03]+c; return X
+def coat(wide=False):
     X=co.V.copy(); n=len(X); arm=np.zeros(n); fo=np.zeros(n); side=np.where(X[:,0]>0,1,-1)
     for g in (-1,1): m,u,f=co.w[g]; arm[m]=u; fo[m]=f
     # a long raincoat: everything below the waist is drawn down to the knees, wider and in folds; the hood is a size too big
     k=np.clip((1.02-X[:,2])/(1.02-.759),0,1)*(1-arm)*(co.K!=1); th=np.arctan2(X[:,1],X[:,0]); fl=1+.26*k**1.1+.050*k*np.sin(7*th+1.)+.030*k*np.sin(13*th+.5); X[:,0]*=fl; X[:,1]*=1+(fl-1)*1.35; X[:,2]=np.where(k>0,1.02-k*(1.02-.44)-.012*k*np.sin(5*th),X[:,2]); h=co.K==2; c=np.array([0,.01,co.neck[2]+.10]); X[h]=(X[h]-c)*[1.13,1.10,1.07]+c
+    if wide: X=heavy(X,arm)
     z=X[:,2]
     hood=co.K==2; h=np.where(hood,ss_(z,co.neck[2]-.02,co.neck[2]+.11),0.); body=(1-arm); w=[(b,k*body*(1-h)) for b,k in spine(z)]
     leg=.80*ss_(-z,-.98,-.62)*body; L=ss_(X[:,0],-.13,.13)                                # the lower edge of the coat goes a little with the thighs

@@ -50,13 +50,13 @@ def _pre():
     for F in T:
         D,P=body_road(F); sh=P[IX['upperarm_r']]; sw=P[IX['foot_l']][1]-P[IX['foot_r']][1]; c=sh+np.array([-.075,.12+.10*np.clip(sw,-.5,.5),-.665]); c[2]=max(c[2],.60); h=math.sqrt(max(.05,TIP**2-(c[2]-.035)**2))
         if tip is None or abs(tip[1]-c[1])>2.5: tip=np.array([c[0]-.16,c[1]+h])
-        v=tip-c[:2]; v/=np.linalg.norm(v); tip=c[:2]+v*h; o.append([*c,*tip])
+        v=tip-c[:2]; v/=np.linalg.norm(v); v=v+.05*np.array([-.60,.80]); v/=np.linalg.norm(v); tip=c[:2]+v*h; o.append([*c,*tip])
     return T,np.array(o)
 _PT,_PO=_pre()
 def road(F):
     D,P=body_road(F); q=np.array([np.interp(F,_PT,_PO[:,i]) for i in range(5)]); v=tipspeed(F); hop=.010*abs(noise(F,8.,3))*min(1,v/.4); tip=np.array([q[3]+.012*noise(F,5.,1)*min(1,v/.4),q[4],.022+hop]); d=nz(tip-q[:3]); H={}
     H['r']=(*hold(D,P,'r',q[:3],d,-1,(-.5,.8,.1)),1.); w=P[IX['hand_l']]; f=nz(w-P[IX['lowerarm_l']]); n=nz(np.cross(f,[0,1.,0])); H['l']=(w.copy(),f,nz(-n+f*(n@f)),.35)
-    return dict(D=D,P=P,H=H,pipe=(q[:3]-d*(LP-TIP),q[:3]+d*TIP))
+    return dict(D=D,P=P,H=H,wide=1,pipe=(q[:3]-d*(LP-TIP),q[:3]+d*TIP))
 def tipspeed(F): v=np.linalg.norm(np.gradient(_PO[:,3:5],1/60,axis=0),axis=1); v=np.where(v>3,0,v); return float(np.interp(F,_PT,v))
 def steps_():
     """when a foot comes down on the road, and where: (film second, side, x, y, dragged)"""

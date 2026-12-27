@@ -14,7 +14,7 @@ k,n=int(ar[1]),int(ar[2]); import comp9 as C; Q=J[N*k//n:N*(k+1)//n]; CUT=int(ro
 P=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','14','-g','30','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',ar[3]+'.tmp.mp4'],stdin=subprocess.PIPE)
 def black(i):
     I=np.zeros((H,W,3),'f4'); o=C.overlay(C.tl(i))
-    if o: c,al,s=o; I[1190:1330]=I[1190:1330]*(1-al)+c*al
+    if o: c,al,s,y0=o; I[y0:y0+140]=I[y0:y0+140]*(1-al)+c*al
     return (I*255).astype('u1')
 for q in Q:
     if q is None: P.stdin.write(bytes(W*H*3)); continue
