@@ -248,7 +248,7 @@ def weights(t):
     F=t+A.X0; hz=A.hazard(t); k=float(np.interp(F,[94.2,95.2,97,101.5,110],[1.,.50,.55,.75,1.])); return dict(amb=COL(.62,.80,1.22)*.150*k,haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05,head=COL(1,1,1)*A.headl(t)*11.,dome=COL(0,0,0),torch=COL(0,0,0),trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*.36)
 def blind(t):
     """after every flash his eyes see nothing for a moment: whatever comes nearer, comes nearer in the dark"""
-    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.95,.5))+ease(F,116.05,.35)*(1-ease(F,118.62,.12)); return 1. if w<=0 else 1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t))
+    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.95,.5))+ease(F,116.05,.35)*(1-ease(F,118.62,.12)); dk=1-.62*ease(F,117.76,.14)*(1-ease(F,118.64,.05)); return 1. if w<=0 else dk*(1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t)))              # the one missing flash: he gets onto the car, and nobody sees how
 def cool(I):
     """dead grass in white lamps: pale, not yellow"""
     r,g,b=I[...,0],I[...,1],I[...,2]; y=np.maximum(np.minimum(r,g)-b,0); k=np.exp(-((np.log((r+1e-4)/(g+1e-4))-.05)/.45)**2)*.62; J=I.copy(); J[...,2]=b+y*k; J[...,0]=r-.10*y*k; J[...,1]=g-.12*y*k; return J
