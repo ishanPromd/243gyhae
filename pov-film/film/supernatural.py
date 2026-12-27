@@ -12,9 +12,10 @@ UP = Vector((0, 0, 1))
 
 
 def ghost_mat(name="Spirit", tint=(0.50, 0.78, 1.0), rim=1.2, opacity=0.70, albedo=(0.07, 0.12, 0.20), fade=(0.02, 0.62),
-              relief=0.012, inner=0.04, cavity=0.0):
+              relief=0.012, inner=0.04, cavity=0.0, wrist=None):
     """A body made of fog that remembers its surface. Lamps and dusk light it like cloth or skin
-    (diffuse share), silhouettes glow (Fresnel), and slow wisps eat holes toward the ground."""
+    (diffuse share), silhouettes glow (Fresnel), and slow wisps eat holes toward the ground. wrist = (elbow, wrist, from, to): the body
+    dissolves along the forearm, so no cut edge shows through a transparent sleeve."""
     m, t = material(name)
     if not t:
         return m
@@ -30,6 +31,12 @@ def ghost_mat(name="Spirit", tint=(0.50, 0.78, 1.0), rim=1.2, opacity=0.70, albe
     vis = t.value("visibility", 1.0)
     a = t.add(t.mul(t.fmix(wisp, 0.62, 1.0), opacity), t.mul(f, 0.75))
     a = t.mul(t.mul(a, ground), t.mul(vis, t.inv(ge.outputs["Backfacing"])))
+    if wrist:
+        el, wr, a0, a1 = wrist
+        k = (np.asarray(wr) - el) / ((np.asarray(wr) - el) @ (np.asarray(wr) - el))
+        x, y, z2 = t.sep(v)
+        run = t.add(t.add(t.mul(t.absn(x), float(k[0])), t.mul(y, float(k[1]))), t.sub(t.mul(z2, float(k[2])), float(k @ el)))
+        a = t.mul(a, t.rng(run, a0, a1))
     crease = t.noise(t.scale(v, (1, 1, 0.45)), 17, 5, 0.6, 0.8)
     nrm = t.bump(crease, 0.45, relief)
     shade = t.rng(crease, 0.30, 0.70, 0.62, 1.12)
@@ -295,7 +302,6 @@ class Spirit:
     def __init__(self, col, camera):
         from . import characters as CH
         self.root = geo.empty("SPIRIT_root", col, (0, 0, 0), camera, (-math.pi / 2, 0, 0))
-        g = ghost_mat("SpiritSelf", (0.66, 0.86, 1.0), 1.25, 0.30, (0.42, 0.52, 0.62), fade=(-90, -89), relief=0.002, inner=0.03)
         coat = ghost_mat("SpiritCoat", (1.0, 0.42, 0.60), 1.0, 0.26, (0.40, 0.05, 0.11), fade=(-90, -89), inner=0.02)
         h = self.h = Human("SPIRIT", female=0.62, stature=1.67)
         h.scale_hand = 0.97
@@ -307,11 +313,14 @@ class Spirit:
         el = np.array([abs(J["joint-l-elbow"][0]), *J["joint-l-elbow"][1:]])
         wr = np.array([abs(J["joint-l-hand"][0]), *J["joint-l-hand"][1:]])
 
+        g = ghost_mat("SpiritSelf", (0.66, 0.86, 1.0), 1.25, 0.30, (0.42, 0.52, 0.62), fade=(-90, -89), relief=0.002, inner=0.03,
+                      wrist=(el, wr, 0.90, 1.00))
+
         def along(c):
             return ((np.array([abs(c[0]), c[1], c[2]]) - el) @ (wr - el)) / ((wr - el) @ (wr - el))
         self.parts["sleeves"] = h.region("SPIRIT_sleeves", col, lambda c, f: abs(c[0]) > 0.25 and along(c) < 0.955, coat,
                                          lambda P: 0.016 + 0.004 * np.sin(P[:, 0] * 90 + 4 * np.sin(P[:, 2] * 40)), smooth_iter=3, subdiv=2, group="helper-tights")
-        self.parts["hands"] = h.region("SPIRIT_hands", col, lambda c, f: abs(c[0]) > 0.24 and along(c) > 0.88, g, 0.0012, subdiv=2)
+        self.parts["hands"] = h.region("SPIRIT_hands", col, lambda c, f: abs(c[0]) > 0.24 and along(c) > 0.76, g, 0.0012, subdiv=2)
         self.tgt = {}
         for s in "lr":
             sg = -1 if s == "l" else 1
