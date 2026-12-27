@@ -67,10 +67,10 @@ class Mix:
 
     def __init__(self, cam):
         self.n = int(round(C.DURATION * SR))
-        self.t = np.arange(self.n) / SR
+        self.t = C.START + np.arange(self.n) / SR                 # story seconds
         self.w = TC.local("audio", self.t)
         self.r = np.clip(TC.rate("audio", self.t), 0, 1)
-        ft = np.arange(C.FRAMES) / C.FPS
+        ft = C.START + np.arange(C.FRAMES) / C.FPS
         self.cam = np.column_stack([np.interp(self.t, ft, cam["pos"][:, i]) for i in range(3)])
         self.yaw = np.interp(self.t, ft, np.unwrap(cam["yaw"]))
         self.bus = {k: np.zeros((2, self.n)) for k in ("world", "body", "front", "music")}
@@ -89,7 +89,7 @@ class Mix:
         """Read a world-time stem at the controller's rate; muffle it as it slows."""
         if stem.ndim == 2:
             return np.array([self.warp(s) for s in stem])
-        x = np.interp(self.w * SR, np.arange(len(stem)), stem, right=0.0)
+        x = np.interp((self.w - C.START) * SR, np.arange(len(stem)), stem, right=0.0)
         dull, = bands(x, [low(520)])
         k = self.r ** 0.5
         return (x * k + dull * (1 - k)) * np.clip(self.r * 5.0, 0, 1) ** 0.6
@@ -178,9 +178,9 @@ class Mix:
                 send[1] += (amt * S[1]).astype(np.float32); send[3] += (amt * 0.8 * S[1]).astype(np.float32)
 
     def at(self, x, sec, bus="front", air=0.0, hall=0.0, g=1.0, wide=0.35, lfe=0.0):
-        """Place a finished cue at a screen second."""
+        """Place a finished cue at a story second."""
         b = np.zeros((2, self.n))
-        i = int(round(sec * SR))
+        i = int(round((sec - C.START) * SR))
         X = x if x.ndim == 2 else np.array([x, x])
         if i < 0:
             X, i = X[:, -i:], 0

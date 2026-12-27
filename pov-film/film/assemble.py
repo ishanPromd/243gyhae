@@ -44,7 +44,7 @@ def build(profile="preview", verbose=True):
     train = TR.build(veh)
     log("vehicles")
     rider = CH.build_rider(chars, bike)
-    end = float(TC.local("simulation", C.DURATION))
+    end = float(TC.local("simulation", C.END))
     CH.rider_cloth(rider, chars, end + 0.15)      # replays cache/rider_coat.pc2, bakes it if missing
     CH.pov_sleeves(rider, chars)
     log("rider + cloth")
@@ -75,14 +75,14 @@ def build(profile="preview", verbose=True):
     D.animate_weather(S, rain, splash, camd)
     tw = TC.local("world", D.t)
     wildlife.build(wild, tw, tw)
-    wildlife.blown_leaves(fx, tw, W_FREEZE, keepout=camd["pos"][(D.t > C.T["jam"]) & (D.t < 24.6)][::4])
+    wildlife.blown_leaves(fx, tw, W_FREEZE, keepout=camd["pos"][(D.t > 7.6) & (D.t < 24.6)][::4])
     arrival.build(fx, lgt, tw, camd["pos"][(D.t > C.T["freeze_a"]) & (D.t < C.T["pull_a"])][::3])
     log("animation")
     np.savez(os.path.join(C.CACHE, "motion.npz"), cam_pos=camd["pos"], cam_yaw=camd["yaw"], cam_pitch=camd["pitch"], y=m["y"], x=m["x"], w=m["w"],
              world_speed=m["world_speed"], nose=nose, dist=m["dist"], keeper=keeper.path)
     post.render_settings(S, profile)
     post.compositor(S, D.exposure(S, BASE_EXPOSURE), D.tunnel())
-    for nm in ("mirror", "mirror2", "flee", "mirror3", "hut", "brake", "jam", "horn", "freeze_b", "detach", "face", "hand_reveal", "keeper_reveal", "restore_a", "pull_a", "restore_b", "barrier", "lantern_out"):
+    for nm in ("mirror", "mirror2", "flee", "mirror3", "hut", "brake", "jam", "look1", "horn", "look2", "head_turn", "freeze_b", "detach", "face", "hand_reveal", "keeper_reveal", "restore_a", "pull_a", "restore_b", "barrier", "lantern_out"):
         key = nm if nm in C.T else nm + "_in"
         S.timeline_markers.new(nm.upper(), frame=C.t2f(C.T[key]))
     S.frame_set(1)

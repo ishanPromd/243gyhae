@@ -18,7 +18,7 @@ for o in list(bpy.data.objects):
         o.hide_viewport = "wheel" in o.name or "seg" in o.name
 if who == "rider":
     h = CH.build_rider(geo.collection("CHARACTERS"), bike)
-    CH.rider_cloth(h, geo.collection("CHARACTERS"), float(TC.local("simulation", C.DURATION)) + 0.2)
+    CH.rider_cloth(h, geo.collection("CHARACTERS"), float(TC.local("simulation", C.END)) + 0.2)
 else:
     k = SN.Keeper(geo.collection("SUPERNATURAL"), bike)
     k.simulate(15.5)

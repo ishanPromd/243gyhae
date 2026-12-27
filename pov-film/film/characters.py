@@ -648,6 +648,20 @@ def coat_trim(h, col, core, mat):
     return geo.add("RIDER_coat_trim", me, col)
 
 
+COAT_JAM = 7.60                # second of the coat simulation in which the board breaks
+
+
+def coat_clock(w):
+    """World second -> second of the coat simulation. Ride and crash play as simulated; while she fights the wheel the
+    standing coat keeps stirring in the wind; from second nine on both clocks agree."""
+    from .timeline import W_JAM
+    w = np.asarray(w, float)
+    a, b = W_JAM + 0.60, 9.0
+    u = np.clip((w - a) / (b - a), 0, 1)
+    stir = COAT_JAM + 0.60 + (b - COAT_JAM - 0.60) * u + 0.32 * np.sin(np.pi * u) * np.sin(2 * np.pi * 2.6 * u)
+    return np.where(w < a, w - W_JAM + COAT_JAM, np.where(w < b, stir, w))
+
+
 def rider_cloth(h, col, seconds):
     from . import simulation as SM
     from .timeline import TC, W_FREEZE, W_JAM, smoother
@@ -688,7 +702,7 @@ def rider_cloth(h, col, seconds):
 
     def wind(t):
         g = 1 + 0.55 * math.sin(t * 7.1) * math.sin(t * 2.3 + 1)
-        ride = (95.0 + 45.0 * float(np.clip((t - 4.0) / 1.5, 0, 1))) * g * (1 - 0.85 * float(np.clip((t - W_JAM + 0.5) / 0.6, 0, 1)))
+        ride = (95.0 + 45.0 * float(np.clip((t - 4.0) / 1.5, 0, 1))) * g * (1 - 0.85 * float(np.clip((t - COAT_JAM + 0.5) / 0.6, 0, 1)))
         if t < W_FREEZE:
             bow = 60.0 * float(np.clip((t - W_FREEZE + 1.2) / 1.2, 0, 1))      # air the train pushes ahead of itself
             return (-bow * g, -ride, 14 * math.sin(t * 9))
@@ -697,8 +711,8 @@ def rider_cloth(h, col, seconds):
         blast = 300 * float(np.clip((u - 0.22) / 0.12, 0, 1)) * math.exp(-max(0, u - 3.2) * 1.6)
         return (-60.0 * g - blast * g, pull - 0.25 * blast * math.sin(u * 13), 28 * math.sin(u * 17) * (blast > 5))
 
-    stand = lambda w: float(smoother(np.array([w]), W_JAM + 0.08, W_JAM + 0.46)[0])
-    mc = SM.cloth(h, j, body, "rider_coat", seconds, wind, pin, bend=0.9, stiff=26, mass=0.30, quality=7, grow=0.055, pose=lambda w: set_pose(h, stand(w)),
+    stand = lambda w, jam=W_JAM: float(smoother(np.array([w]), jam + 0.08, jam + 0.46)[0])
+    mc = SM.cloth(h, j, body, "rider_coat", seconds, wind, pin, bend=0.9, stiff=26, mass=0.30, quality=7, grow=0.055, pose=lambda s: set_pose(h, stand(s, COAT_JAM)),
                   keyed=[(h.arm, "location")] + [(o, f'constraints["{c.name}"].influence') for o, c in h.foot_con])
     set_pose(h, 0.0)
     m2 = core.modifiers.new("cloth_cache", "MESH_CACHE")

@@ -10,10 +10,10 @@ from . import config as C
 
 T = C.T
 CRAWL = 0.07             # world rate while the train creeps the last two metres
-_WORLD = [(0, 1), (T["freeze_a"], 1), (T["freeze_b"], 0), (T["restore_a"], 0),
-          (T["bullet_a"], CRAWL), (T["bullet_b"], CRAWL), (T["restore_b"], 1), (C.DURATION + 5, 1)]
+_WORLD = [(C.START - 1, 1), (T["freeze_a"], 1), (T["freeze_b"], 0), (T["restore_a"], 0),
+          (T["bullet_a"], CRAWL), (T["bullet_b"], CRAWL), (T["restore_b"], 1), (C.END + 5, 1)]
 SLIP_W = 0.13            # seconds one heartbeat lets the world move
-_ONE = [(0, 1), (C.DURATION + 5, 1)]
+_ONE = [(C.START - 1, 1), (C.END + 5, 1)]
 
 CHANNELS = {
     "world": _WORLD,          # rain, fog drift, clouds, foliage, leaves
@@ -33,10 +33,10 @@ class TimeController:
         self.channels = dict(channels or CHANNELS)
         self._lut = {}
         n = int((C.DURATION + 2) * C.FPS * self.SUB)
-        self._t = np.linspace(0, C.DURATION + 2, n + 1)
+        self._t = np.linspace(C.START, C.END + 2, n + 1)
         for name in self.channels:
             r = self.rate(name, self._t)
-            self._lut[name] = np.concatenate([[0], np.cumsum((r[1:] + r[:-1]) / 2 * np.diff(self._t))])
+            self._lut[name] = C.START + np.concatenate([[0], np.cumsum((r[1:] + r[:-1]) / 2 * np.diff(self._t))])
 
     def rate(self, channel, t):
         k = self.channels[channel]

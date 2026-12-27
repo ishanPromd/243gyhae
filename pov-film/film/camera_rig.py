@@ -88,25 +88,30 @@ def animate(cam, t, bike):
     world = TC.rate("world", t)
     # ------------------------------------------------------------- in-body gaze (degrees)
     M_ = lambda k: T[k]
-    yaw = track(t, [(0, 0), (M_("mirror_in"), 0), (M_("mirror_hold"), -21), (M_("mirror_out") - .35, -22), (M_("mirror_out") + .30, 1.5),
+    yaw = track(t, [(C.START, 0), (M_("mirror_in"), 0), (M_("mirror_hold"), -21), (M_("mirror_out") - .35, -22), (M_("mirror_out") + .30, 1.5),
                     (M_("mirror2_in"), 0), (M_("mirror2_hold"), -21), (M_("mirror2_out") - .22, -22), (M_("mirror2_out") + .20, 2),
                     (M_("mirror3_in"), 0), (M_("mirror3_hold"), -21), (M_("mirror3_out") - .12, -22),
-                    (M_("hut_hold"), -30), (M_("hut_out"), -41), (6.82, -2), (M_("jam"), 0),
-                    (M_("jam") + .42, 9), (M_("head_turn"), 8), (M_("head_turn") + .42, 78), (M_("freeze_a") + .5, 82), (10.7, 76), (M_("detach"), 74)])
-    pit = track(t, [(0, -21), (M_("mirror_in"), -22), (M_("mirror_hold"), -31), (M_("mirror_out") - .35, -31), (M_("mirror_out") + .30, -20),
+                    (M_("hut_hold"), -30), (M_("hut_out"), -41), (M_("brake") + .07, -2), (M_("jam"), 0),
+                    (M_("jam") + .42, 9), (M_("look1"), 8), (M_("look1") + .42, 85), (M_("down1"), 87), (M_("down1") + .40, 10),
+                    (M_("look2"), 9), (M_("look2") + .38, 84), (M_("down2"), 86), (M_("down2") + .32, 70), (M_("head_turn"), 69), (M_("head_turn") + .42, 78), (M_("freeze_a") + .5, 82), (10.7, 76), (M_("detach"), 74)])
+    pit = track(t, [(C.START, -21), (M_("mirror_in"), -22), (M_("mirror_hold"), -31), (M_("mirror_out") - .35, -31), (M_("mirror_out") + .30, -20),
                     (M_("mirror2_in"), -21), (M_("mirror2_hold"), -31), (M_("mirror2_out") - .22, -31), (M_("mirror2_out") + .20, -15),
                     (M_("mirror3_in"), -19), (M_("mirror3_hold"), -31), (M_("mirror3_out") - .12, -31),
-                    (M_("hut_hold"), -7), (M_("hut_out"), -5), (6.82, -23), (7.35, -27), (M_("jam"), -30),
-                    (M_("jam") + .42, -76), (M_("head_turn"), -75), (M_("head_turn") + .42, -4), (10.0, 3), (M_("detach"), 4)])
+                    (M_("hut_hold"), -7), (M_("hut_out"), -5), (M_("brake") + .07, -23), (M_("brake") + .60, -27), (M_("jam"), -30),
+                    (M_("jam") + .42, -76), (M_("look1"), -75), (M_("look1") + .42, -5), (M_("down1"), -3), (M_("down1") + .40, -71),
+                    (M_("look2"), -70), (M_("look2") + .38, -5), (M_("down2"), -2), (M_("down2") + .32, -30), (M_("head_turn"), -28), (M_("head_turn") + .42, -4), (10.0, 3), (M_("detach"), 4)])
     lean_in = (pulse(t, T["mirror_in"], T["mirror_hold"], T["mirror_out"] - .35, T["mirror_out"] + .15)
                + pulse(t, T["mirror2_in"], T["mirror2_hold"], T["mirror2_out"] - .25, T["mirror2_out"] + .10)
                + pulse(t, T["mirror3_in"], T["mirror3_hold"], T["mirror3_out"] - .12, T["mirror3_out"] + .20))
-    down = pulse(t, T["jam"] + 0.05, T["jam"] + 0.45, T["head_turn"] + 0.10, T["head_turn"] + 0.66)      # over the bars, looking at the wheel; her eyes snap up before her body does
+    # over the bars, looking at the wheel; her eyes snap up before her body does. The third time she cannot take her eyes off the lamps
+    down = (pulse(t, T["jam"] + 0.05, T["jam"] + 0.45, T["look1"] + 0.10, T["look1"] + 0.66)
+            + 0.78 * pulse(t, T["down1"] + 0.02, T["down1"] + 0.44, T["look2"] + 0.06, T["look2"] + 0.56)
+            + 0.45 * pulse(t, T["down2"], T["down2"] + 0.34, T["head_turn"] + 0.06, T["head_turn"] + 0.60))
     # after the return: the train fills her eyes, she wrenches at the bars, then she is torn away
     yaw2 = track(t, [(T["back"], 68), (22.35, 66), (22.60, 58), (22.95, 64), (23.30, 56), (23.95, 8), (24.5, -4), (26.4, -7), (27.10, -30), (27.65, -22), (28.45, 0),
-                     (T["look_left"], 0), (T["look_left"] + 1.25, -103), (C.DURATION, -101)])
+                     (T["look_left"], 0), (T["look_left"] + 1.25, -103), (C.END, -101)])
     pit2 = track(t, [(T["back"], -2), (22.35, 0), (22.60, -14), (22.95, 2), (23.3, 4), (23.9, 7), (25.0, 0), (27.0, -2), (28.1, -10), (28.95, -17), (T["look_left"], -13),
-                     (T["look_left"] + 1.25, 2), (T["walk_b"], 5), (C.DURATION, 5)])
+                     (T["look_left"] + 1.25, 2), (T["walk_b"], 5), (C.END, 5)])
     body = t < T["detach"]
     after = t >= T["back"]
     yaw = np.where(after, yaw2, yaw)
@@ -141,7 +146,7 @@ def animate(cam, t, bike):
     ph = 2 * np.pi * np.array(bike["crank"])
     off += np.column_stack([0.034 * np.sin(ph) * fear, 0.05 * fear, (0.022 * np.sin(2 * ph) + 0.035) * fear])
     # braking throws her weight over the bars; trapped, she cranes at the train and cannot get away from it
-    brace = smoother(t, T["head_turn"], T["head_turn"] + 0.4) * (1 - smoother(t, T["walk_a"], T["walk_a"] + 0.6))      # standing astride until she walks
+    brace = smoother(t, T["look1"], T["look1"] + 0.4) * (1 - smoother(t, T["walk_a"], T["walk_a"] + 0.6))      # standing astride until she walks
     off += np.column_stack([0.025 * brace, 0.105 * brace, 0.0 * brace])
     recoil = smoother(t, T["head_turn"] + 0.55, T["freeze_b"]) * (1 - smoother(t, T["pull_a"], T["pull_b"]))
     off += np.column_stack([-0.045 * recoil, -0.02 * recoil, 0.0 * recoil])
@@ -177,7 +182,9 @@ def animate(cam, t, bike):
             + 0.60 * pulse(t, T["mirror3_hold"] - 0.20, T["mirror3_hold"] + 0.10, T["mirror3_out"] - 0.20, T["mirror3_out"] + 0.10))
     push = (9.0 * pulse(t, T["mirror_hold"] - 0.20, T["mirror_hold"] + 0.45, T["mirror_out"] - 0.40, T["mirror_out"])
             + 21.0 * pulse(t, T["mirror2_hold"] - 0.22, T["mirror2_hold"] + 0.10, T["mirror2_out"] - 0.28, T["mirror2_out"] + 0.02)
-            + 6.0 * pulse(t, T["mirror3_hold"] - 0.20, T["mirror3_hold"] + 0.20, T["mirror3_out"] - 0.20, T["mirror3_out"]) + 5.5 * down)
+            + 6.0 * pulse(t, T["mirror3_hold"] - 0.20, T["mirror3_hold"] + 0.20, T["mirror3_out"] - 0.20, T["mirror3_out"]) + 5.5 * down
+            + 3.0 * pulse(t, T["look1"] + 0.20, T["look1"] + 1.05, T["down1"], T["down1"] + 0.22)             # her eyes lock on the lamps
+            + 9.5 * pulse(t, T["look2"] + 0.12, T["look2"] + 0.80, T["down2"], T["down2"] + 0.22))
     rot *= (14.5 / (14.5 + push))[:, None]
     # ------------------------------------------------------------- assemble
     pos, quat = np.zeros((n, 3)), np.zeros((n, 4))
@@ -208,10 +215,10 @@ def animate(cam, t, bike):
     w_in = 1 - smoother(t, T["back"] - 0.45, T["back"])
     w = w_out * w_in
     yb = np.radians(68.0)
-    end_y = sy[int(round((T["ret"] - 0.15) * C.FPS))]
+    end_y = sy[int(round((T["ret"] - 0.15 - C.START) * C.FPS))]
     yb = yb + np.round((end_y - yb) / (2 * np.pi)) * 2 * np.pi
     # the snap home is one eased whip-pan, not a look-at (which would spin as the target passes the lens)
-    ir = int(round((T["ret"] - 0.15) * C.FPS))
+    ir = int(round((T["ret"] - 0.15 - C.START) * C.FPS))
     sy, sp = np.where(t > t[ir], sy[ir], sy), np.where(t > t[ir], sp[ir], sp)
     w_in = 1 - smoother(t, t[ir], T["back"])
     yy = np.where(t < 15, y0 + (sy - y0) * w_out, yb + (sy - yb) * w_in)
@@ -225,7 +232,7 @@ def animate(cam, t, bike):
         quat[i] = R.to_quaternion()
     geo.key_transform(cam, loc=pos, quat=quat)
     lens = (14.5 + 1.5 * smoother(t, 10.2, 12.2) + 4.5 * pulse(t, 8.75, 9.40, 9.62, 10.5) + 5.5 * smoother(t, 9.30, 10.6) * (1 - smoother(t, T["detach"], T["detach"] + 0.9)) + 8.5 * pulse(t, 14.2, 14.95, 15.8, 16.5) + 3.4 * smoother(t, 17.7, 19.3) * (1 - smoother(t, 20.9, 21.7))
-            + 4.5 * smoother(t, T["back"] + 0.1, T["pull_a"]) * (1 - smoother(t, T["pull_a"], T["pull_a"] + 0.35)) + 3.8 * smoother(t, T["look_left"] + 0.8, C.DURATION))
+            + 4.5 * smoother(t, T["back"] + 0.1, T["pull_a"]) * (1 - smoother(t, T["pull_a"], T["pull_a"] + 0.35)) + 3.8 * smoother(t, T["look_left"] + 0.8, C.END))
     lens = lens + 0.55 * beats(t, C.BEATS_HELD, 0.05, 0.22) + 0.9 * beats(t, C.BEATS_BULLET, 0.05, 0.20)         # sight pulses with the heart
     lens = lens + push
     geo.key_array(cam.data, "lens", lens)

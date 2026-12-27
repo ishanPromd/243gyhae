@@ -59,7 +59,7 @@ def loud(x, win=0.4):
     return float(np.sqrt(np.max(c[k:] - c[:-k]) / k)) + 1e-9
 
 
-def put(buf, x, at, g=1.0):
+def lay(buf, x, at, g=1.0):
     i = int(round(at * SR))
     if i < 0:
         x, i = x[..., -i:], 0
@@ -83,7 +83,7 @@ def _synth(name):
         for k in range(6):
             for o, f in ((1.46, 46), (2.01, 58)):
                 z = q(0.5)
-                put(x, np.sin(2 * np.pi * (f * np.exp(-z * 9) + 34) * z) * np.exp(-z * 14), k * 2 + o)
+                lay(x, np.sin(2 * np.pi * (f * np.exp(-z * 9) + 34) * z) * np.exp(-z * 14), k * 2 + o)
         return x
     if name in ("rain", "rain_hood"):
         return filt(noise(n), 700 if name == "rain" else 180, 8000 if name == "rain" else 2400, 1)
@@ -105,7 +105,7 @@ def _synth(name):
     x = np.zeros(n)                                        # everything else is a series of hits
     for k in range(12):
         z = q(0.6)
-        put(x, filt(noise(len(z)), 120, 5200, 1) * np.exp(-z * 22) + np.sin(2 * np.pi * 105 * z) * np.exp(-z * 14), k + 0.12)
+        lay(x, filt(noise(len(z)), 120, 5200, 1) * np.exp(-z * 22) + np.sin(2 * np.pi * 105 * z) * np.exp(-z * 14), k + 0.12)
     return x
 
 
@@ -169,8 +169,8 @@ def heartbeat(gap, lvl, k=0, deep=1.0):
         s = clip("heart_fat", src, src + 0.42, 0.0, fi=0.003, fo=0.20)
         z = np.arange(int(0.55 * SR)) / SR
         sub = np.sin(2 * np.pi * (f * 0.8 * z + 12 * (1 - np.exp(-z * 22)) / 22 * 2.2)) * np.exp(-z * 14.0) * np.clip(z / 0.004, 0, 1)
-        put(x, s / np.abs(s).max(), off, 0.9 * g)
-        put(x, sub, off, 0.75 * g * deep)
+        lay(x, s / np.abs(s).max(), off, 0.9 * g)
+        lay(x, sub, off, 0.75 * g * deep)
     x = np.tanh(1.9 * x) + 0.30 * filt(np.tanh(6 * x), 110, 900, 1)      # chest knock
     return x * db(lvl) / loud(x, 0.12)
 
@@ -257,9 +257,16 @@ def write(path, x):
 def render(cam, motion, path, stems=None):
     m = Mix(cam)
     n, t = m.n, m.t
-    wn = int((W(C.DURATION) + 0.6) * SR)
+    S0 = C.START
+    wn = int((W(C.END) - S0 + 0.6) * SR)
+
+    def put(buf, x, at, g=1.0):                                          # a cue into a screen or world stem, both of which begin at C.START
+        lay(buf, x, at - S0, g)
+
+    def grown(times, levels):                                            # a gain on world time, drawn in decibels
+        return db(np.interp(lowq, times, levels))
     world = lambda: np.zeros(wn)
-    ft = np.arange(C.FRAMES) / C.FPS
+    ft = S0 + np.arange(C.FRAMES) / C.FPS
     by = np.interp(t, ft, motion["y"])
     bx = np.interp(t, ft, motion["x"])
     bike = np.column_stack([bx, by + 0.25, np.full(n, 0.6)])
@@ -268,21 +275,25 @@ def render(cam, motion, path, stems=None):
     kp = np.column_stack([np.interp(t, ft, motion["keeper"][:, k]) for k in range(3)])
     inside = 1 - smoother(t, T["detach"], T["detach"] + 0.6) * (1 - smoother(t, T["back"] - 0.15, T["back"]))      # 1 while we are in her body
     wq, idx = np.unique(motion["w"], return_index=True)
-    vel = np.interp(np.arange(wn) / SR, wq, motion["world_speed"][idx])
+    lowq = S0 + np.arange(wn) / SR                                       # world second of every sample of a world stem
+    vel = np.interp(lowq, wq, motion["world_speed"][idx])
     hit_w = W_FREEZE + C.TRAIN_GAP / C.TRAIN_SPEED                        # world second at which the nose crosses her line
     hit = float(TC.screen("audio", hit_w))
+
+    # just before the train reaches her the world goes silent; sound comes back as the sound of stopped time
+    hush = 1 - smooth(t, *C.HUSH) * (1 - smooth(t, T["freeze_b"] - 0.06, T["freeze_b"] + 0.02))
 
     # ================================================= WORLD (laid out in world time, then read through the clock)
     # the storm stands all around her and over her: eight pieces of it, each from its own direction
     for k, (az, el) in enumerate(((20, 0), (80, 0), (140, 0), (200, 0), (260, 0), (320, 0), (60, 62), (240, 62))):
         q = loop("rain", 2 + 4 * k, 26 + 4 * k, wn, -41.0 if el == 0 else -39.0).mean(0)
-        m.around(m.warp(q) * smooth(t, 0, 0.35), az, el, air=0.05)
+        m.around(m.warp(q) * smooth(t, S0, S0 + 0.35), az, el, air=0.05)
     hood = loop("rain_hood", 1, 55, wn, -31.0, lo=130)
-    m.bed(m.warp(hood) * smooth(t, 0, 0.35) * inside, "body")
+    m.bed(m.warp(hood) * smooth(t, S0, S0 + 0.35) * inside, "body")
     # the bicycle under her: louder and harsher as she flees
     ride = loop("bike_ride", 2, 34, wn, -23.0)
-    k = np.clip(vel / C.FLEE_SPEED, 0, 1) ** 2.2 * (1 + 0.5 * smoother(np.arange(wn) / SR, W("flee"), W("brake")))
-    m.bed(m.warp(ride * k) * smooth(t, 0, 0.35), "world", air=0.03)
+    k = np.clip(vel / C.FLEE_SPEED, 0, 1) ** 2.2 * (1 + 0.5 * smoother(lowq, W("flee"), W("brake")))
+    m.bed(m.warp(ride * k) * smooth(t, S0, S0 + 0.35), "world", air=0.03)
     b = world()
     for at, a in ((W("flee") + 0.5, 1.05), (W("flee") + 1.35, 4.70), (W("flee") + 2.1, 2.05)):
         put(b, clip("bike_rattle", a, a + 0.75, -27, fo=0.3), at)
@@ -292,11 +303,11 @@ def render(cam, motion, path, stems=None):
     put(b, clip("wood", 1.50, 2.6, -8, fo=0.5), W_JAM + 0.02)
     put(b, clip("bike_hit", 0.0, 1.2, -8, fo=0.4), W_JAM + 0.035)
     put(b, clip("boom_dark", 0.05, 1.8, -13, fo=0.9), W_JAM + 0.01)
-    # two yanks at a wheel that will not move
-    for key, a, g in (("tug1", 1.78, -14), ("tug2", 16.30, -12)):
-        put(b, clip("bike_rattle", a - 0.04, a + 0.62, g, fo=0.25), W(key))
-        put(b, clip("wood", 1.56, 2.0, g - 6, rate=0.8, fo=0.2), W(key) + 0.10)
-        put(b, clip("metal_groan", 0.42, 0.95, g - 6, fi=0.04, fo=0.2), W(key) + 0.03)
+    # she wrenches at a wheel that will not move, harder every time
+    for at, a, g, r in zip(C.TUGS, (1.78, 16.30, 1.78, 16.30, 1.78), (-15, -13, -13, -10.5, -12), (1.0, 1.0, 0.90, 0.94, 1.06)):
+        put(b, clip("bike_rattle", a - 0.04, a + 0.62, g, fo=0.25, rate=r), W(at))
+        put(b, clip("wood", 1.56, 2.0, g - 6, rate=0.8 * r, fo=0.2), W(at) + 0.10)
+        put(b, clip("metal_groan", 0.42, 0.95, g - 5, fi=0.04, fo=0.2, rate=r), W(at) + 0.03)
     m.place(m.warp(b), front_wheel, ref=1.6, air=0.10)
     # crows burst off the roof of the hut
     x = world()
@@ -316,7 +327,7 @@ def render(cam, motion, path, stems=None):
     put(tr, head, hit_w - P0)
     tail = src[:, int(13.75 * SR):] * np.minimum(1, np.arange(src.shape[1] - int(13.75 * SR)) / (0.12 * SR))
     put(tr, tail, hit_w + length - 0.20)
-    tr = m.warp(tr) * smooth(t, 1.5, 6.0)
+    tr = m.warp(tr) * smooth(t, 1.5, 6.0) * hush
     # it is forty-four metres long: its nose, the flank next to her and its tail are three sources, so it rushes from right to left
     line = lambda x, z: np.column_stack([x, np.zeros(n), np.full(n, z)])
     near = line(np.clip(m.cam[:, 0], nose, nose + 45.4), 1.0)
@@ -325,66 +336,75 @@ def render(cam, motion, path, stems=None):
     m.place(tr[0], line(nose + 2.0, 1.4), ref=FULL, air=0.12, lfe=0.35)
     m.place(tr[1], near, ref=FULL, air=0.06, lfe=0.35)
     m.place(0.55 * np.roll(tr[0], int(0.023 * SR)), line(nose + 43.0, 1.4), ref=FULL)
-    lowq = np.arange(wn) / SR
     m.at(clip("riser_strings", 0.6, 3.9, -17, fi=2.6, fo=0.05, mono=False), T["jam"] - 3.32, "music", hall=0.05)      # it all tightens toward the bad board
+    q = clip("riser_strings", 0.6, 3.9, -15, fi=2.8, fo=0.03, mono=False, rate=0.70)
+    m.at(q, C.HUSH[1] - q.shape[1] / SR, "music", hall=0.05)              # ... and again, longer, toward the lamps
     # felt in the ground first: the deep part for the chest, its overtones for small loudspeakers
-    grow = lambda a, p: smoother(lowq, a, hit_w - 0.4) ** p * (1 - smoother(lowq, hit_w + length - 0.3, hit_w + length + 1.4))
+    # (first a tremor from far away under the rain, plain to hear the moment her wheels stop; then it never stops growing)
+    going = 1 - smoother(lowq, hit_w + length - 0.3, hit_w + length + 1.4)
+    grow = lambda lift=0.0: grown([2.6, 3.6, 4.3, 5.4, 7.0, 8.2, 9.3, 9.8], [-46, -26, -15 + lift, -13 + lift, -9 + lift / 2, -5, -1, 0]) * going
     low = loop("rumble", 3, 38, wn, -13.0, hi=160)
-    m.bed(m.warp(low * grow(W("crows"), 1.7)), wide=0.8, lfe=0.9)
-    m.bed(m.warp(filt(np.tanh(9 * low), 95, 420, 1) * 0.10 * grow(W("crows"), 1.7)), wide=0.8)
+    m.bed(m.warp(low * grow()) * hush, wide=0.8, lfe=0.9)
+    m.bed(m.warp(filt(np.tanh(9 * low), 95, 420, 1) * 0.10 * grow(4.0)) * hush, wide=0.8)
     # the rails and the boards begin to rattle on both sides of her
     for k, az in enumerate((90, 270)):
         q = loop("rumble", 2 + 17 * k, 20 + 17 * k, wn, -17.0, lo=60).mean(0)
-        m.around(m.warp(q * grow(W("glow"), 1.5)), az, -10.0, air=0.05)
+        m.around(m.warp(q * grow(3.0)) * hush, az, -10.0, air=0.05)
     # the engine: a big diesel under load, unbearable when it is close
     q = clip("train_dark", 56, 88, -11, fi=1.5, fo=2.0)
     x = world()
     put(x, q, W("glow") - 0.5)
-    m.place(m.warp(np.tanh(1.5 * x) / 1.2 * smoother(lowq, W("glow") - 0.4, W("glow") + 1.2)), eng, ref=9.0, air=0.18, dull=0.003, roll=0.85, lfe=0.8)
-    m.place(m.warp(np.roll(x, int(0.4 * SR)) * 0.6), line(nose + 24.0, 1.8), ref=9.0, air=0.10, dull=0.003, roll=0.85)
+    m.place(m.warp(np.tanh(1.5 * x) / 1.2 * smoother(lowq, W("glow") - 0.4, W("glow") + 1.2)) * hush, eng, ref=11.0, air=0.18, dull=0.003, roll=0.85, lfe=0.8)
+    m.place(m.warp(np.roll(x, int(0.4 * SR)) * 0.6) * hush, line(nose + 24.0, 1.8), ref=9.0, air=0.10, dull=0.003, roll=0.85)
     x = world()                                                           # steel on steel, all brakes on, far too late
-    put(x, clip("train_brake", 5.4, 12.4, -12, fi=0.3, fo=1.0, lo=500), W("horn") + 0.12)
-    m.place(m.warp(x), near, ref=6.5, air=0.35, dull=0.004, roll=0.9)
+    put(x, clip("train_brake", 5.4, 12.4, -10, fi=0.35, fo=1.0, lo=500), W("lock") + 0.10)
+    put(x, clip("train_brake", 5.9, 8.7, -13, fi=0.8, fo=0.6, lo=300, rate=0.82), W("horn_full") - 0.55)      # nearer, a second voice joins, lower
+    m.place(m.warp(x) * hush, near, ref=15.0, air=0.40, dull=0.004, roll=0.80)
 
     # ---- the horn: four horns in one, an octave of weight underneath, and it never lets go
     x = world()
     put(x, clip("horn_diesel", 0.08, 1.95, -9, fi=0.05, fo=0.35, hi=1500), W("glow") - 0.05)      # far off in the rain: the first warning, the reason she brakes
-    h0 = W("horn")
+    put(x, clip("horn_diesel", 0.08, 1.30, 0, fi=0.03, fo=0.40, hi=2600), W("horn_far"))          # it has seen something on the line: she looks up
+    # then one long call. It starts far away as a single voice, others join, and nothing stops it before time does
+    put(x, clip("horn_diesel", 3.10, 5.10, -6, fi=0.04, fo=0.60), W("horn"))
+    put(x, clip("horn_long", 0.10, 1.90, -9, fi=0.10, fo=0.40), W("look2") + 0.10)
+    put(x, clip("horn_diesel", 3.10, 4.90, -12, fi=0.15, fo=0.50, rate=0.5, lo=55, hi=700), W("look2"))
+    h0 = W("horn_full")
     put(x, clip("horn_close", 15.66, 16.95, -5, fi=0.012, fo=0.45), h0)
     put(x, clip("horn_diesel", 3.10, 7.55, -5, fi=0.02, fo=0.30), h0 + 0.03)
     put(x, clip("horn_long", 0.10, 3.75, -7, fi=0.02, fo=0.10), h0 + 0.01)
     put(x, clip("horn_freight", 0.02, 1.9, -8, fi=0.03, fo=0.4), h0 + 0.05)
     put(x, clip("horn_diesel", 3.10, 5.5, -9, fi=0.03, fo=0.40, rate=0.5, lo=55, hi=700), h0 + 0.02)
     x = np.tanh(1.9 * x) / 1.35
-    qx = np.arange(wn) / SR
-    nx = C.TRAIN_GAP - C.TRAIN_SPEED * (qx - W_FREEZE)
-    x = np.interp(qx - np.sqrt(nx ** 2 + 5) / 343.0, qx, x, left=0)       # true Doppler shift from the closing speed
-    hw = m.warp(x)
+    nx = C.TRAIN_GAP - C.TRAIN_SPEED * (lowq - W_FREEZE)
+    x = np.interp(lowq - np.sqrt(nx ** 2 + 5) / 343.0, lowq, x, left=0)   # true Doppler shift from the closing speed
+    hw = m.warp(x) * hush
     first = t < T["horn"] - 0.01
-    m.place(hw * first, eng, ref=13.0, air=0.50, hall=0.12, dull=0.002, roll=0.70)
+    m.place(hw * first, eng, ref=16.0, air=0.55, hall=0.14, dull=0.002, roll=0.70)
     # from here the horn owns the mix: it goes to the front bus and everything but her heart steps back
     blast = hw * (~first) * (t < T["ret"]) * 1.55
-    m.place(blast, eng, "front", ref=15.0, air=0.50, hall=0.05, dull=0.002, roll=0.55, lfe=0.35)
+    m.place(blast, eng, "front", ref=15.0, air=0.50, hall=0.05, dull=0.002, roll=1.0, lfe=0.35)          # every metre it comes closer is heard
     m.around(blast * 0.26, 270, 8.0, "front", air=0.35)                   # thrown back by the trees on the other side
     m.place(hw * (t >= hit - 0.01), eng, ref=10.0, air=0.50, dull=0.002, roll=0.70)
-    m.duck(T["horn"] + 0.05, 0.52, attack=0.03, hold=T["freeze_a"] - T["horn"] + 0.2, release=0.3)
+    m.duck(T["horn"] + 0.10, 0.25, attack=0.20, hold=T["horn_full"] - T["horn"], release=0.3)
+    m.duck(T["horn_full"] + 0.05, 0.52, attack=0.10, hold=C.HUSH[0] - T["horn_full"], release=0.1)
     # the storm it pushes in front of itself, over her head
     x = world()
-    put(x, clip("gust", 3.2, 6.4, -17, fi=0.7, fo=1.2), W("horn") + 0.2)
-    m.around(m.warp(x), 75, 35.0, air=0.05)
+    put(x, clip("gust", 3.2, 6.4, -17, fi=1.2, fo=1.2), W("horn") + 0.8)
+    m.around(m.warp(x) * hush, 75, 35.0, air=0.05)
     # her scream: time seizes it in her throat and gives the rest back when the clock restarts
     x = world()
-    put(x, clip("scream", 0.06, 1.25, -12, fo=0.25), W("freeze_a") - 0.34)
-    m.bed(m.warp(x), "body", air=0.35)
+    put(x, clip("scream", 0.06, 1.25, -10, fo=0.25), C.HUSH[0] - 0.52)
+    m.bed(m.warp(x) * hush, "body", air=0.35)
 
     # ================================================= THE MAN IN THE MIRROR
     m.at(clip("boom_dark", 0.05, 3.2, -24, fo=1.6, hi=300), T["mirror_hold"] - 0.05, hall=0.4)
-    m.bed(loop("drone", 4, 30, n, -27.0) * (smoother(t, 0.7, 2.6) * (1 - smoother(t, 3.9, 5.2)))[None], "music", hall=0.2)
+    m.bed(loop("drone", 4, 30, n, -27.0) * (smoother(t, S0 + 0.7, S0 + 2.6) * (1 - smoother(t, S0 + 3.9, S0 + 5.2)))[None], "music", hall=0.2)
     x = np.zeros(n)                                                       # his lamp creaks, his boots run - behind her left shoulder
-    put(x, clip("lantern", 3.38, 4.0, -29), 1.05)
+    put(x, clip("lantern", 3.38, 4.0, -29), S0 + 1.05)
     for a, at in ((0.45, 2.28), (1.14, 2.55), (1.86, 2.80), (3.30, 3.04), (4.94, 3.28), (5.76, 3.50)):
-        put(x, clip("steps", a, a + 0.24, -25 + 5 * (at - 2.3), fo=0.1, rate=0.86), at)
-    put(x, clip("lantern", 5.40, 6.1, -21), 2.72)
+        put(x, clip("steps", a, a + 0.24, -25 + 5 * (at - 2.3), fo=0.1, rate=0.86), S0 + at)
+    put(x, clip("lantern", 5.40, 6.1, -21), S0 + 2.72)
     m.place(x, kp, ref=2.2, air=0.12, hall=0.10)
     s1 = T["mirror2_hold"] + 0.02
     m.at(clip("suck", 2.35, 3.46, -20, mono=False), s1 - 1.11, hall=0.1)
@@ -396,17 +416,22 @@ def render(cam, motion, path, stems=None):
 
     # ================================================= HER BODY
     br = np.zeros(n)
-    put(br, clip("breath_panic", 0.05, 1.35, -37, fo=0.3), 0.35)
-    put(br, clip("breath_panic", 1.35, 2.45, -35, fo=0.3), 1.75)
+    put(br, clip("breath_panic", 0.05, 1.35, -37, fo=0.3), S0 + 0.35)
+    put(br, clip("breath_panic", 1.35, 2.45, -35, fo=0.3), S0 + 1.75)
     put(br, clip("gasp", 0.0, 1.05, -17), s1 + 0.10)
     run = clip("breath_panic", 0.05, 7.9, -17, fi=0.1, fo=0.2)
     put(br, run * np.linspace(0.45, 1.6, len(run)), T["flee"] + 0.15)                  # she is running out of air
     put(br, clip("gasp_air", 1.52, 2.20, -14), T["jam"] + 0.13)
     put(br, clip("sob", 2.50, 3.45, -21, fi=0.05, fo=0.2), T["jam"] + 0.55)
-    put(br, clip("gasp_air", 3.80, 4.35, -16), T["head_turn"] + 0.28)
+    put(br, clip("gasp_air", 3.80, 4.35, -15), T["look1"] + 0.26)                      # she sees it
+    put(br, clip("breath_panic", 1.35, 2.45, -23, fi=0.05, fo=0.3, rate=1.12), T["look1"] + 0.80)
+    put(br, clip("sob", 0.02, 0.95, -17, fo=0.3, rate=1.06), C.TUGS[1] - 0.06)        # the effort is in her voice
+    put(br, clip("gasp_air", 0.62, 1.40, -17), T["look2"] + 0.22)
+    put(br, clip("sob", 2.50, 3.45, -15, fi=0.03, fo=0.25, rate=1.12), C.TUGS[3] - 0.08)
+    put(br, clip("gasp_air", 3.80, 4.35, -14), T["head_turn"] + 0.26)
     put(br, clip("gasp_air", 0.62, 1.40, -11.5), T["back"] - 0.02)                    # slammed back into her lungs
     put(br, clip("sob", 0.02, 0.95, -20, fo=0.4), T["back"] + 0.62)
-    mute = 1 - smooth(t, T["freeze_a"] - 0.1, T["freeze_b"]) * (1 - smooth(t, T["back"] - 0.12, T["back"] - 0.02))
+    mute = 1 - smooth(t, C.HUSH[0], C.HUSH[1]) * (1 - smooth(t, T["back"] - 0.12, T["back"] - 0.02))
     br *= mute * (1 - 0.6 * pulse(t, T["jam"] - 0.02, T["jam"], T["jam"] + 0.05, T["jam"] + 0.12))
     put(br, clip("gasp_air", 1.52, 3.0, -17, fo=0.4), T["restore_b"] + 1.30)
     put(br, clip("sob", 4.35, 6.9, -19, fo=0.3), 26.95)
@@ -417,13 +442,15 @@ def render(cam, motion, path, stems=None):
     # ---- heart: under everything from the moment she sees him, then the loudest thing in the world
     beat, k = [], 0
     s = T["mirror_hold"] + 0.15
-    while s < 2.7:
+    while s < S0 + 2.7:
         beat.append((s, 0.24, -24, 0.0)); s += 0.80
     s = s1 + 0.30
     while s < T["jam"] - 0.25:
         u = (s - s1) / (T["jam"] - s1)
         beat.append((s, 0.17, -20 + 8 * u, 0.12 + 0.2 * u)); s += 0.50 - 0.10 * u
-    beat += [(s, 0.17, -11.5 + 3.5 * i / len(C.BEATS_FEAR), 0.45) for i, s in enumerate(C.BEATS_FEAR)]
+    fear = C.BEATS_FEAR[:-1]
+    beat += [(s, 0.16, -13.5 + 5.5 * i / len(fear), 0.30) for i, s in enumerate(fear)]
+    beat.append((C.BEATS_FEAR[-1], 0.22, -6.0, 0.0))                                     # nothing else in the whole world
     held = C.BEATS_HELD
     beat += [(s, 0.27, -11.5 + 4.0 * i / len(held), 0.55) for i, s in enumerate(held)]
     beat += [(s, 0.21, l, 0.85) for s, l in zip(C.BEATS_BULLET, (-9.5, -8.5, -7.5, -6.5, -5.5))]
@@ -440,9 +467,9 @@ def render(cam, motion, path, stems=None):
 
     # ================================================= TIME STOPS
     fb = T["freeze_b"]
-    m.at(clip("suck", 9.6, 11.62, -14, mono=False), fb - 2.02, "world", hall=0.15)
-    m.at(clip("boom_sub", 0.17, 2.3, -7, fo=1.8), fb - 0.03, hall=0.10, lfe=0.9)
-    m.at(clip("stinger_horn", 0.62, 4.0, -15, fo=2.2, mono=False), fb - 0.12, "front", hall=0.25)
+    m.at(clip("suck", 9.6, 11.62, -14, mono=False), C.HUSH[1] - 2.02, "world", hall=0.15)
+    m.at(clip("boom_sub", 0.17, 2.3, -9, fo=1.8), fb + 0.02, hall=0.10, lfe=0.9)
+    m.at(clip("stinger_horn", 0.72, 4.0, -18, fi=0.06, fo=2.2, mono=False), fb + 0.02, "front", hall=0.25)
     m.duck(fb, 0.9, release=0.5)
     m.at(clip("ringing", 0.05, 9.0, -36, fi=0.02, fo=5.0, mono=False, rate=0.92), fb + 0.05, "music")
     # the held world: pressure, and somewhere inside it the horn, stretched to a groan
@@ -450,7 +477,7 @@ def render(cam, motion, path, stems=None):
     m.bed(loop("drone", 2, 36, n, -35.0) * env, "music", hall=0.25, wide=0.9)
     m.bed(loop("rumble", 14, 34, n, -36.0, rate=0.55, hi=110) * env, "music")
     dead = clip("horn_long", 0.15, 3.2, -31, fi=0.6, fo=1.0, rate=0.24, hi=700)
-    m.place(np.concatenate([np.zeros(int(fb * SR)), dead, np.zeros(n)])[:n] * env, eng, ref=9.0, hall=0.5, roll=0.8)
+    m.place(np.concatenate([np.zeros(int((fb - S0) * SR)), dead, np.zeros(n)])[:n] * env, eng, ref=9.0, hall=0.5, roll=0.8)
     # every beat of her heart, the train lurches one hand closer
     g_src = [(0.40, 1.2), (5.05, 5.9), (11.87, 12.8), (7.3, 8.1), (2.2, 3.0)]
     x = np.zeros(n)
@@ -497,8 +524,9 @@ def render(cam, motion, path, stems=None):
     m.place(x, front_wheel, ref=1.6, hall=0.12)
     # ... everything drops away. Only her heart. Then it hits.
     void = 1 - 0.965 * smooth(t, hit - 0.72, hit - 0.48) * (1 - smooth(t, hit - 0.035, hit - 0.005))
+    void = void * (1 - 0.985 * (1 - hush))
     # the faders: the ride stays under her breath so that the train has somewhere to grow to
-    ride = np.interp(t, [0, 2.9, 3.7, 7.2, 7.6, 21.8, 22.3, hit - 0.05, hit, 27.2, 28.2], [1, 1, 0.66, 0.66, 0.95, 0.95, 0.80, 0.80, 1.05, 1.0, 0.85])
+    ride = np.interp(t, [S0, S0 + 2.9, S0 + 3.7, S0 + 7.2, T["jam"], 21.8, 22.3, hit - 0.05, hit, 27.2, 28.2], [1, 1, 0.66, 0.66, 0.95, 0.95, 0.80, 0.80, 1.05, 1.0, 0.85])
     m.flush()
     for k2 in ("world", "body", "music"):
         m.bus[k2] *= void * ride
@@ -563,7 +591,7 @@ def render(cam, motion, path, stems=None):
         put(x, clip("steps", a, a + 0.36, -22, fo=0.15), T["walk_a"] + (T["walk_b"] - T["walk_a"]) * (0.18 + 0.22 * i))
     m.bed(x, "body", air=0.10)
     m.at(clip("cello", 0.05, 6.5, -23, fi=0.8, fo=2.2, mono=False), T["look_left"] + 0.5, "music", hall=0.35)
-    m.place(np.concatenate([np.zeros(int((T["lantern_out"] - 0.05) * SR)), clip("ghost_breath", 2.0, 3.6, -20, fi=0.05, fo=1.1, lo=300), np.zeros(n)])[:n], C.LANTERN, ref=2.0, hall=0.3)
+    m.place(np.concatenate([np.zeros(int((T["lantern_out"] - 0.05 - S0) * SR)), clip("ghost_breath", 2.0, 3.6, -20, fi=0.05, fo=1.1, lo=300), np.zeros(n)])[:n], C.LANTERN, ref=2.0, hall=0.3)
 
     # ================================================= MASTER
     out_fade = 1 - smooth(t, T["lantern_out"] + 0.10, T["lantern_out"] + 0.60) * 0.93       # with the lamp the world goes too

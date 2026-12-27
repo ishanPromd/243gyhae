@@ -46,27 +46,33 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 | 2.3 – 3.5 | Running boots in water, closer and closer |
 | 3.02 | He is right behind her: string scare, sub impact, his breath, her gasp |
 | 3.75 – 7.5 | Flight: panicked breath, bicycle at full speed, heart 120 → 150 bpm, strings tighten |
-| 6.2 | A horn far off in the rain, to the right. The ground begins to rumble; crows |
-| 6.3 – 8.2 | Rails and boards rattle on both sides, a heavy diesel comes up |
-| 6.75 – 7.6 | Skid, wood cracks, the front wheel slams into the hole |
-| 8.02, 9.02 | Two yanks: frame rattle, metal, wood. The wheel does not move |
-| 8.20 | THE HORN, with true Doppler shift, and all brakes screaming |
-| 9.3 – 10.15 | Her scream is seized half-way by the freeze; sub impact |
-| 10.2 – 21.9 | Ear ringing, near silence, 13 heavy heartbeats; the train groans closer on each one |
-| 11.0 | Breath of air as she leaves her body |
-| 16.65 | A hand on the rack |
-| 17.7 – 20.9 | The keeper: low cello, his lantern |
-| 21.9 | Slammed back into her lungs; stretched train, horn and brakes |
-| 23.05 | The wheel is torn out of the wood |
-| 23.3 – 24.0 | Everything drops away. Only her heart |
-| 24.04 | The train: impact, wall of air, the horn past her face from right to left (its fall in pitch is drawn larger than life) |
-| 24.1 – 27.0 | Full pass, wheels hammering at the real bogie distances |
-| 25.4 – 32 | Gasping, sobbing, the heart slows down |
-| 28.4 | One last call, already far down the line |
-| 29.07 | The barrier slams down, far too late |
-| 30.4 – 31.6 | Four wet steps |
-| 32.75 | The lamp goes out and the world with it |
-| 33.4 | One last heartbeat in the dark |
+| 6.2 | A horn far off in the rain, to the right. The ground begins to rumble under everything |
+| 6.75 – 7.6 | Skid, wood cracks, the front wheel slams into the hole. In the sudden quiet the rumble is plain to hear |
+| 8.02 | First yank: frame rattle, metal, wood. The wheel does not move |
+| 8.20 | The horn again, still far, but it means her. She looks up |
+| 9.05 – 13.1 | All brakes: steel on steel, first a thin scream eighty metres away, later joined by a second, lower voice |
+| 10.0, 10.3 | Two harder yanks; the effort is in her voice. Rails and boards rattle on both sides |
+| 10.35 – 13.1 | THE HORN: one long call with true Doppler shift. It begins as a single far voice, others join, every metre is heard, and it is 7 dB louder at the end than at her first look |
+| 11.72, 12.62 | The last yanks; the strings climb |
+| 12.5 | She screams |
+| 13.04 – 13.40 | Everything stops. 28 dB down in a tenth of a second |
+| 13.40 | One heartbeat, alone |
+| 13.8 | Time stops; sub impact |
+| 13.8 – 25.5 | Ear ringing, near silence, 13 heavy heartbeats; the train groans closer on each one |
+| 14.6 | Breath of air as she leaves her body |
+| 20.25 | A hand on the rack |
+| 21.3 – 24.5 | The keeper: low cello, his lantern |
+| 25.5 | Slammed back into her lungs; stretched train, horn and brakes |
+| 26.65 | The wheel is torn out of the wood |
+| 26.9 – 27.6 | Everything drops away. Only her heart |
+| 27.64 | The train: impact, wall of air, the horn past her face from right to left (its fall in pitch is drawn larger than life) |
+| 27.7 – 30.6 | Full pass, wheels hammering at the real bogie distances |
+| 29.0 – 35.6 | Gasping, sobbing, the heart slows down |
+| 32.0 | One last call, already far down the line |
+| 32.67 | The barrier slams down, far too late |
+| 34.0 – 35.2 | Four wet steps |
+| 36.35 | The lamp goes out and the world with it |
+| 37.0 | One last heartbeat in the dark |
 
 ## Recordings
 

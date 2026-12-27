@@ -95,7 +95,7 @@ for k in range(4):
     Q[:, k] = series(cam, "rotation_quaternion", k)
 roll = series(front, "rotation_euler", 0)
 lens = series(cam.data, "lens")
-tt = np.arange(N) / C.FPS
+tt = C.START + np.arange(N) / C.FPS                            # story seconds
 
 cp = P["CAM_consciousness"]
 v = np.linalg.norm(np.diff(cp, axis=0), axis=1) * C.FPS
@@ -149,14 +149,14 @@ nose = P["TRAIN_root"][:, 0]
 length = C.LOCO_LEN + C.COACHES * (C.COACH_LEN + C.COUPLING)
 over = (nose < C.LANE_X + 0.45) & (nose + length > C.LANE_X - 0.45)
 gap = (-C.TRAIN_HALF_W - 0.10) - (by + fw)
-hit = C.t2f(TC.screen("vehicles", TC.local("vehicles", 0) + (nose[0] - C.LANE_X) / C.TRAIN_SPEED))
+hit = C.t2f(TC.screen("vehicles", TC.local("vehicles", C.START) + (nose[0] - C.LANE_X) / C.TRAIN_SPEED))
 check("train clears the front wheel", gap[over].min() > 0.05, f"closest {gap[over].min() * 100:.0f} cm while the train fills the lane (frames {np.where(over)[0][0] + 1}-{np.where(over)[0][-1] + 1})")
 k0 = np.where(over)[0][0]
-near_miss = [(nose[C.t2f(T[k]) - 1] - C.LANE_X) for k in ("jam", "horn", "freeze_a", "back", "pull_a", "bullet_b", "pull_b")]
+near_miss = [(nose[C.t2f(T[k]) - 1] - C.LANE_X) for k in ("jam", "look1", "down1", "look2", "down2", "head_turn", "freeze_a", "back", "pull_a", "bullet_b", "pull_b")]
 check("the danger only ever grows", all(np.diff(near_miss) < 0) and 0.2 < near_miss[-1] < 0.8, "train to rider: " + " > ".join(f"{q:.1f}" for q in near_miss) + " m")
 hub = []
-for key in ("tug1", "horn", "detach", "keeper_nod", "back"):
-    S.frame_set(C.t2f(T[key]))
+for sec in C.TUGS + [T[k] for k in ("look1", "detach", "keeper_nod", "back")]:
+    S.frame_set(C.t2f(sec))
     hub.append(front.matrix_world.translation.copy())
 low = max(h.z - BK.R for h in hub)
 check("front wheel is trapped in the hole", low < -0.02 and max(abs(h.x - C.HOLE[0]) for h in hub) < 0.12, f"tyre {-low * 1000:.0f} mm or more below the boards from the crash to the rescue")
@@ -187,7 +187,7 @@ for fr in range(C.t2f(T["detach"] + 0.7), C.t2f(T["back"] - 0.35), 12):
 check("camera never touches geometry", worst > 0.10, f"closest {worst:.2f} m ({who}, frame {at})")
 
 # ------------------------------------------------------------------ rain box follows the lens; contacts
-for fr in (120, 500, 930):
+for fr in (120, 608, 1038):
     S.frame_set(fr)
     ctr = [curves(rain)[(next(k for k in curves(rain) if "Socket_3" in k[0])[0], k)].evaluate(fr) for k in range(2)]
     d = math.hypot(ctr[0] - cp[fr - 1, 0], ctr[1] - cp[fr - 1, 1])
@@ -195,13 +195,13 @@ for fr in (120, 500, 930):
         break
 check("rain volume follows the camera", d < 0.01, f"offset {d:.4f} m")
 near = {}
-for fr in (20, 150, 400, 598, 880, 960):
+for fr in (20, 150, 508, 706, 988, 1068):
     S.frame_set(fr)
     dg = bpy.context.evaluated_depsgraph_get()
     c = cam.matrix_world.translation
     near[fr] = min((i.matrix_world.translation - c).length for i in dg.object_instances
                    if i.is_instance and i.parent and i.parent.name == "FX_rain" and i.matrix_world.to_scale()[2] > 1e-4)
-fall, held = min(near[k] for k in (20, 150, 880, 960)), min(near[k] for k in (400, 598))
+fall, held = min(near[k] for k in (20, 150, 988, 1068)), min(near[k] for k in (508, 706))
 check("no drop smears across the lens", fall > 1.0 and held > 0.29, f"nearest falling drop {fall:.2f} m, nearest hanging drop {held:.2f} m")
 S.frame_set(60)
 dg = bpy.context.evaluated_depsgraph_get()
@@ -239,14 +239,15 @@ if os.path.exists(wav):
     x = x.reshape(-1, ch)
     check("sound format and length", sr == 48000 and ch == 2 and abs(n / sr - C.DURATION) < 1 / 60, f"{sr} Hz, {ch} ch, {n / sr:.3f} s")
     check("no clipping", np.abs(x).max() < 1.0, f"peak {20 * np.log10(np.abs(x).max()):.1f} dBFS")
-    rms = lambda a, b: 20 * np.log10(np.sqrt((x[int(a * sr):int(b * sr)] ** 2).mean()) + 1e-9)
+    at = lambda q: int((q - C.START) * sr)                         # story second -> sample
+    rms = lambda a, b: 20 * np.log10(np.sqrt((x[at(a):at(b)] ** 2).mean()) + 1e-9)
     calm = max(rms(b + 0.62, b + 0.85) for b in C.BEATS_HELD[1:4])
-    check("silence sells the freeze", rms(8.7, 9.6) - calm > 10, f"horn {rms(8.7, 9.6):.0f} dB, frozen world between beats {calm:.0f} dB, train passing {rms(24.5, 26):.0f} dB")
+    check("silence sells the freeze", rms(8.7, 9.4) - calm > 10, f"horn {rms(8.7, 9.4):.0f} dB, frozen world between beats {calm:.0f} dB, train passing {rms(24.5, 26):.0f} dB")
     bass = np.abs(AU.filt(x.mean(1), 32, 130, 2))
     env = np.convolve(bass, np.ones(1440) / 1440, "same")
     late, rise = [], []
     for b in C.BEATS_HELD[1:] + C.BEATS_BULLET:
-        i = int((b - 0.12) * sr)
+        i = at(b - 0.12)
         k = env[i:i + int(0.30 * sr)]
         on = np.argmax(k > k[: int(0.08 * sr)].max() + 0.45 * (k.max() - k[: int(0.08 * sr)].max())) / sr - 0.12
         late.append(on)
@@ -254,16 +255,20 @@ if os.path.exists(wav):
     check("heartbeats land with the picture", max(np.abs(late)) < 2.5 / C.FPS and np.median(rise) > 5, f"{len(late)} beats, offset {min(late) * 1000:.0f} to {max(late) * 1000:.0f} ms, median rise {np.median(rise):.0f} dB")
     hit = float(TC.screen("audio", W_FREEZE + C.TRAIN_GAP / C.TRAIN_SPEED))
     full = AU.filt(x.T, 200, 6000).T
-    band = lambda a, b: 20 * np.log10(np.sqrt((full[int(a * sr):int(b * sr)] ** 2).mean()) + 1e-9)
+    band = lambda a, b: 20 * np.log10(np.sqrt((full[at(a):at(b)] ** 2).mean()) + 1e-9)
     check("the train hits like a wall", band(hit, hit + 0.4) - band(hit - 0.45, hit - 0.06) > 10, f"{band(hit - 0.45, hit - 0.06):.0f} dB -> {band(hit, hit + 0.4):.0f} dB at {hit:.2f} s")
-    check("the horn owns the arrival", band(8.35, 9.5) - band(4.2, 7.0) > 8, f"flight {band(4.2, 7.0):.0f} dB, horn {band(8.35, 9.5):.0f} dB")
-    side = lambda a, b: 10 * np.log10((full[int(a * sr):int(b * sr), 1] ** 2).mean() / (full[int(a * sr):int(b * sr), 0] ** 2).mean())
-    check("the train is where the eye finds it", side(8.24, 8.44) > 2 and side(hit - 0.02, hit + 0.12) > side(hit + 0.45, hit + 1.2) + 3 and side(hit + 0.45, hit + 1.2) < 0,
-          f"right minus left ear: {side(8.24, 8.44):+.0f} dB before she looks, {side(hit - 0.02, hit + 0.12):+.0f} dB at the nose, {side(hit + 0.45, hit + 1.2):+.0f} dB after it")
+    check("the horn owns the arrival", band(8.35, 9.4) - band(0.6, 3.2) > 8, f"flight {band(0.6, 3.2):.0f} dB, horn {band(8.35, 9.4):.0f} dB")
+    near3 = [rms(*q) for q in ((5.2, 6.2), (7.2, 8.0), (8.6, 9.4))]
+    check("the arrival grows with the distance", near3[1] - near3[0] > 2 and near3[2] - near3[1] > 1.5, "three looks up: " + " > ".join(f"{q:.0f}" for q in near3) + " dB")
+    hushed, alone = rms(C.HUSH[1] + 0.10, C.BEATS_FEAR[-1] - 0.03), rms(C.BEATS_FEAR[-1], C.BEATS_FEAR[-1] + 0.15)
+    check("silence, then one heartbeat", near3[2] - hushed > 25 and alone - hushed > 20, f"horn {near3[2]:.0f} dB, silence {hushed:.0f} dB, heartbeat {alone:.0f} dB")
+    side = lambda a, b: 10 * np.log10((full[at(a):at(b), 1] ** 2).mean() / (full[at(a):at(b), 0] ** 2).mean())
+    check("the train is where the eye finds it", side(4.64, 4.86) > 0.8 and side(hit - 0.02, hit + 0.12) > side(hit + 0.45, hit + 1.2) + 3 and side(hit + 0.45, hit + 1.2) < 0,
+          f"right minus left ear: {side(4.64, 4.86):+.1f} dB before she looks, {side(hit - 0.02, hit + 0.12):+.0f} dB at the nose, {side(hit + 0.45, hit + 1.2):+.0f} dB after it")
     with wave.open(wav.replace(".wav", "_51.wav")) as a:
         fmt = (a.getnchannels(), a.getframerate(), a.getnframes())
         y = np.frombuffer(a.readframes(a.getnframes()), np.uint8).reshape(-1, 6, 3)[..., 1:].copy().view("<i2")[..., 0] / 32768.0
-    lv = 20 * np.log10(np.sqrt((y[int(hit * sr):int((hit + 2) * sr)] ** 2).mean(0)) + 1e-9)
+    lv = 20 * np.log10(np.sqrt((y[at(hit):at(hit + 2)] ** 2).mean(0)) + 1e-9)
     check("5.1 mix", fmt == (6, 48000, n) and lv.min() > -45, "train pass L R C LFE Ls Rs: " + " ".join(f"{q:.0f}" for q in lv) + " dB")
     check("loudness", -15.5 < AU.lufs(x.T) < -12.5 and np.abs(x).max() < 10 ** (-1 / 20), f"{AU.lufs(x.T):.1f} LUFS")
 else:

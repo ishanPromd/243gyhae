@@ -7,7 +7,8 @@ from . import geo, config as C, bicycle as BK, characters as CH, simulation as S
 from .timeline import TC, W_FREEZE, W_JAM, smooth, smoother, pulse, beats, fbm1, spring
 
 T = C.T
-t = np.arange(C.FRAMES) / C.FPS
+t = C.START + np.arange(C.FRAMES) / C.FPS
+ODOMETER = 52.5424                                  # metres between the point where the wheel counter reads zero and y = 0
 
 
 def node_value(owner_tree, name, values):
@@ -19,7 +20,7 @@ def node_value(owner_tree, name, values):
 def bicycle_motion():
     """The ride on vehicle time: cruise, flight, panic braking, the board that breaks; then the keeper's pull."""
     w = TC.local("vehicles", t)
-    wg = np.linspace(0, float(w[-1]) + 0.1, 24000)
+    wg = np.linspace(C.START, float(w[-1]) + 0.1, 26500)
     lw = lambda k: float(TC.local("vehicles", T[k]))
     v = C.BIKE_SPEED + (C.FLEE_SPEED - C.BIKE_SPEED) * smoother(wg, lw("flee"), lw("flee") + 1.7)
     v = v * (1 + 0.025 * fbm1(wg * 0.8, 3)) - 5.6 * np.maximum(wg - lw("brake"), 0)          # wet rims: 0.57 g at best
@@ -32,7 +33,7 @@ def bicycle_motion():
     pull = smoother(t, a, b)
     settle = np.where(t > b, 0.045 * np.exp(-(t - b) * 5) * np.sin((t - b) * 14), 0)
     y = y + (C.SAFE_Y - C.FREEZE_Y) * pull + settle
-    dist = y - y[0]
+    dist = y + ODOMETER
     vw = np.interp(w, wg, v)
     riding = np.clip(vw / C.BIKE_SPEED, 0, 1)
     fear = smoother(t, T["flee"], T["flee"] + 1.0) * (1 - smooth(t, T["brake"], T["brake"] + 0.2))
@@ -44,7 +45,7 @@ def bicycle_motion():
     lean = spring(np.clip(latv * 0.9, -0.1, 0.1) + 0.016 * fbm1(w * 1.1, 12) * riding, 1 / C.FPS, 2.0)
     lean = lean + 0.045 * fear * np.sin(2 * np.pi * cr)  # out of the saddle: the frame rocks under every stroke
     # trapped: the front wheel sits in the hole; she wrenches at the bars and it falls back
-    tug = pulse(t, T["tug1"], T["tug1"] + 0.10, T["tug1"] + 0.16, T["tug1"] + 0.30) + pulse(t, T["tug2"], T["tug2"] + 0.09, T["tug2"] + 0.13, T["tug2"] + 0.24)
+    tug = sum(pulse(t, b, b + 0.09, b + 0.14, b + 0.27) * g for b, g in zip(C.TUGS, (1.0, 1.25, 1.0, 1.35, 1.0)))
     tug_b = pulse(t, 22.42, 22.56, 22.62, 22.80)
     stuck = smoother(t, T["jam"], T["jam"] + 0.09) * (1 - smoother(t, a + 0.10, a + 0.30))
     th = -C.HOLE[2] / 1.08                              # front contact one hole-depth down, rear tyre on the deck
@@ -100,12 +101,13 @@ def animate_bicycle(bike, m):
 def animate_train(train):
     w = TC.local("vehicles", t)
     x = C.LANE_X + C.TRAIN_GAP - C.TRAIN_SPEED * (w - W_FREEZE)
-    hard = smoother(t, T["head_turn"] - 0.2, T["head_turn"] + 0.3)                       # all brakes on: it rocks, shudders and buries its nose
+    hard = smoother(t, T["lock"], T["lock"] + 0.5)                       # all brakes on: it rocks, shudders and buries its nose
     sway = (0.004 + 0.007 * hard) * np.sin(w * 7.3) + (0.003 + 0.004 * hard) * np.sin(w * 11.9)
     dive = hard * (0.0050 + 0.0022 * np.sin(w * 31) + 0.0016 * np.sin(w * 47))
     geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, -dive, 0.10 * sway]))
     # its light reaches the boards long before she dares to look up: a glow, then a hard rake across the trapped wheel
-    gain = np.interp(t, [0, 7.2, 7.8, 8.3, 8.7, 9.35, 10.6, 13.2, 13.95, 18.0, 19.0, 21.4, 22.2], [0.4, 0.4, 5.0, 22.0, 10.0, 1.4, 0.55, 0.55, 0.20, 0.20, 0.55, 0.55, 0.42])      # close up, less glare in the fog: a dark mass behind two eyes
+    gain = np.interp(t, [3.6, 4.15, 4.60, 4.90, 5.20, 6.0, 6.35, 6.95, 7.2, 7.8, 8.05, 8.3, 8.7, 9.35, 10.6, 13.2, 13.95, 18.0, 19.0, 21.4, 22.2],
+                     [0.4, 20.0, 120.0, 90.0, 5.0, 3.6, 90.0, 90.0, 4.0, 2.8, 10.0, 11.0, 5.0, 1.4, 0.55, 0.55, 0.20, 0.20, 0.55, 0.55, 0.42])      # close up, less glare in the fog: a dark mass behind two eyes
     # while the view is on her face the train is out of frame: one lamp stays the key and the others drop, so the face has a shadow side
     face = smoother(t, 14.05, 14.75) * (1 - smoother(t, 17.3, 18.9))
     for nm, keep in (("LGT_train_L", 0.05), ("LGT_train_R", 0.02), ("LGT_train_top", 0.14), ("LGT_train_spill", 0.10)):
@@ -113,7 +115,7 @@ def animate_train(train):
         g = gain if nm != "LGT_train_spill" else np.ones_like(gain)
         geo.key_array(o.data, "energy", o.data.energy * g * (1 - (1 - keep) * face))
     geo.key_array(bpy.data.objects["LGT_face"].data, "energy", 330 * face)
-    rot = -(x - x[0]) / 0.46
+    rot = C.TRAIN_SPEED * w / 0.46
     for o in train["wheels"]:
         geo.key_array(o, "rotation_euler", -rot, 1)
     return x
@@ -127,7 +129,7 @@ def animate_crossing(x, lights, tt=t):
     bounce = np.where(tt > hit, np.abs(np.sin((tt - hit) * 9.0)) * 0.085 * np.exp(-(tt - hit) * 4.2), 0)
     ang = np.radians(84) * (1 - fall) + bounce
     shiver = np.where(tt < b, 0.004 * np.sin(tt * 23) * smoother(tt, 23.9, 24.5) * (1 - smoother(tt, 26.9, 27.7)), 0)
-    shiver = shiver + 0.0035 * np.sin(TC.local("world", tt) * 27) * smoother(tt, T["crows"], T["freeze_a"]) * (1 - smoother(tt, 23.9, 24.5))      # everything loose starts to tremble before the train is seen
+    shiver = shiver + 0.0035 * np.sin(TC.local("world", tt) * 27) * smoother(tt, T["glow"], T["freeze_a"]) * (1 - smoother(tt, 23.9, 24.5))      # everything loose starts to tremble before the train is seen
     for i, pv in enumerate(x["boom"]):
         d = int(i * 5)
         a = np.concatenate([np.full(d, ang[0]), ang[: len(ang) - d]]) if d else ang
@@ -206,11 +208,13 @@ def animate_keeper(k, cam, m):
     rack = np.column_stack([m["x"] - 0.045, m["y"] - 0.700, np.zeros(n)])
     loc[:, 0] = rack[:, 0] - grip.x
     loc[:, 1] = rack[:, 1] - grip.y
-    ap = t < 4.6
+    gone = T["mirror2_out"] + 0.65                     # after this he is no longer a reflection
+    between = T["mirror_out"] + 0.45
+    ap = t < gone
     # first glance: a man on the road, following. second glance: he has almost got her
-    back = np.where(t < 2.2, -4.1 + 0.25 * smoother(t, 0.6, 1.8), -2.55 + 1.15 * smoother(t, T["mirror2_hold"] - 0.30, T["mirror2_out"] - 0.10))
+    back = np.where(t < between, -4.1 + 0.25 * smoother(t, T["mirror_in"] + 0.25, T["mirror_in"] + 1.45), -2.55 + 1.15 * smoother(t, T["mirror2_hold"] - 0.30, T["mirror2_out"] - 0.10))
     side = -0.292 - 0.688 * (0.465 - back) / 3.465            # stay on the line the mirror looks along
-    drop = np.where(t < 2.2, 0.0, -0.215)
+    drop = np.where(t < between, 0.0, -0.215)
     loc[ap] = np.column_stack([m["x"] + side, m["y"] + back, drop])[ap]
     loc[:, 0] += 0.004 * fbm1(t * 0.5, 91)
     geo.key_transform(root, loc=loc)
@@ -232,26 +236,26 @@ def animate_keeper(k, cam, m):
         nt = bpy.data.materials[nm].node_tree
         node_value(nt, "sup_time", sup)
         # he condenses out of the fog as we come round the bicycle
-        node_value(nt, "visibility", np.where(t < 4.6, 1.45, smoother(t, T["hand_reveal"] - 0.9, T["keeper_reveal"] + 0.1)) * (1 - smoother(t, T["pull_b"] - 0.25, T["pull_b"] + 0.30)))
+        node_value(nt, "visibility", np.where(ap, 1.45, smoother(t, T["hand_reveal"] - 0.9, T["keeper_reveal"] + 0.1)) * (1 - smoother(t, T["pull_b"] - 0.25, T["pull_b"] + 0.30)))
     WX.set_gn(k.specks[0], k.specks[1], "Time", sup)
     geo.key_transform(k.specks[0], loc=loc)
     k.path = loc
-    f = flame(t, 85, 0.0, 99)
-    vis = np.where(t < 4.6, 1.0, smoother(t, T["hand_reveal"] - 1.0, T["hand_reveal"] - 0.1))
+    f = flame(t, 85, C.START - 1, 99)
+    vis = np.where(ap, 1.0, smoother(t, T["hand_reveal"] - 1.0, T["hand_reveal"] - 0.1))
     node_value(k.lamp["mat"].node_tree, "Strength", 85 * f * vis)
-    geo.key_array(k.lamp["light"].data, "energy", (15 * (t > 4.6) + 24 * (t < 4.6)) * f * vis)
+    geo.key_array(k.lamp["light"].data, "energy", np.where(ap, 24, 15) * f * vis)
     geo.key_array(k.lamp["body"], "rotation_euler", 0.05 * np.sin(sup * 2.1) + 0.03 * fbm1(sup, 94), 0)
     geo.key_array(k.lamp["body"], "rotation_euler", 0.06 * np.sin(sup * 1.7 + 1), 1)
 
 
 def animate_rider(h, m, cam):
     """Swap what the lens may see of her own body as consciousness leaves and returns."""
-    SM.key_cache(h.carrier, TC.local("simulation", t))         # the riding sleeves follow it; the held coat needs no playback
+    SM.key_cache(h.carrier, CH.coat_clock(TC.local("simulation", t)))         # the riding sleeves follow it; the held coat needs no playback
     head = np.array(cam["eye"])
     d = np.linalg.norm(cam["pos"] - head, axis=1)
     inside = np.where((t < T["detach"]) | (t >= T["back"]), True, d < 0.50)
     # she stares at the train from the moment she hears it
-    turn = smoother(t, T["head_turn"], T["head_turn"] + 0.35)
+    turn = smoother(t, T["look1"], T["look1"] + 0.35)
     w = TC.local("simulation", t)
     h.key_head(CH.STARE[0] * turn, CH.STARE[1] * turn, np.array([h.stand(a) for a in w]))
     fr = np.where(~inside)[0] + 1
@@ -277,7 +281,7 @@ def animate_weather(scene, rain, splash, cam):
         WX.set_gn(rain[0], rain[1], "Centre", ctr[:, i], i)
         WX.set_gn(rain[0], rain[1], "Eye", cam["pos"][:, i], i)
     # the mirror is the first story beat: keep reflected streaks out of it while she looks
-    geo.key_step(rain[0], "visible_glossy", [(1, C.t2f(5.6))], 0.0, 1.0)
+    geo.key_step(rain[0], "visible_glossy", [(1, C.t2f(T["mirror3_out"] + 0.2))], 0.0, 1.0)
     WX.set_gn(splash[0], splash[1], "Time", w + 20)
     WX.set_gn(splash[0], splash[1], "CentreY", np.clip(cam["pos"][:, 1], -90, 60))
     node_value(scene.world.node_tree, "env_time", w)
@@ -286,7 +290,9 @@ def animate_weather(scene, rain, splash, cam):
 
 def exposure(scene, base):
     """Iris behaviour: eases down for the headlamps, opens again in the dark that follows."""
-    ev = base + 0.75 * (1 - smoother(t, 8.75, 9.35))                            # eyes wide open on the dark road
+    # eyes wide open on the dark road; they close down against the lamps every time she looks up
+    ev = base + camera_rig.track(t, [(C.START, 0.75), (T["look1"], 0.75), (T["look1"] + 0.40, -0.10), (T["down1"], -0.10), (T["down1"] + 0.35, 0.45), (T["look2"], 0.45),
+                                     (T["look2"] + 0.36, -0.12), (T["down2"], -0.12), (T["down2"] + 0.3, 0.12), (T["head_turn"], 0.12), (9.35, 0.0)])
     ev = ev - 0.60 * smoother(t, 9.0, 9.8) * (1 - smoother(t, 11.6, 13.0))
     ev = ev - 0.35 * smoother(t, 14.2, 14.8) * (1 - smoother(t, 17.3, 18.6))
     ev = ev + 0.30 * smoother(t, 17.6, 18.7) * (1 - smoother(t, 20.9, 21.5))

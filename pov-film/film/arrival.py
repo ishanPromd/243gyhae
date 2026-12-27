@@ -114,6 +114,11 @@ def build(col, lights, tw, keep):
     size = lambda r, s: (r.uniform(0.05, 0.26, s), r.uniform(0.0018, 0.0044, s))
     n = 1900
     _cached("arrival_sparks", _throw(rng, n, wa, gone, (0.14, 0.62), src, vel, size, keep), _faces(n), hot, col, wa, tw)
+    # the same wheels from the second the driver sees her: far away, so fewer and larger
+    lock, far = W("lock"), np.random.default_rng(78)
+    n = 900
+    _cached("arrival_sparks_far", _throw(far, n, lock, wa + 0.05, (0.14, 0.62), src, vel, lambda r, s: (r.uniform(0.07, 0.34, s), r.uniform(0.0030, 0.0080, s)), None),
+            _faces(n), hot, col, lock, tw)
 
     # ---- rain thrown off the rails by the wheel flanges and squeezed out of the boards by the air in front
     def wsrc(r, born):
@@ -131,7 +136,7 @@ def build(col, lights, tw, keep):
     # ---- grit on the crossing: it feels the train before she does
     n = 150
     hx, hy, _ = C.HOLE
-    g0 = W("crows")
+    g0, tick = W("glow"), 6.30                                     # first tremor; the world second in which every stone starts its count of hops
     p = np.column_stack([hx + rng.normal(0, 0.55, n), hy + rng.normal(0.05, 0.50, n), np.zeros(n)])
     inhole = (np.abs(p[:, 0] - hx) < 0.10) & (np.abs(p[:, 1] - hy) < 0.40)
     p[inhole, 0] += 0.22 * np.sign(p[inhole, 0] - hx + 1e-6)
@@ -143,18 +148,20 @@ def build(col, lights, tw, keep):
     steps = int((hit_w + 3.6 - g0) * FPS_W)
     H = 80
     hop, dx, spin = rng.uniform(0.25, 1.0, (n, H)), np.cumsum(rng.normal(0, 0.0045, (n, H, 2)), 1), np.cumsum(rng.normal(0, 1.2, (n, H)), 1)
-    frames = []
+    frames, j = [], np.arange(n)
     for i in range(steps):
         w = g0 + i / FPS_W
-        amp = 0.050 * float(smoother(np.array([w]), W_JAM - 0.35, W_FREEZE)[0]) ** 1.6 * (1 - 0.95 * float(smoother(np.array([w]), hit_w + 2.4, hit_w + 3.3)[0]))
-        c = (w - g0) / per + ph
-        k = np.clip(c.astype(int), 0, H - 2)
-        u = c - np.floor(c)
-        j = np.arange(n)
-        z = amp * hop[j, k] * 4 * u * (1 - u)
+        amp = 0.050 * float(smoother(np.array([w]), W_JAM - 0.9, W_FREEZE)[0]) ** 1.2 * (1 - 0.95 * float(smoother(np.array([w]), hit_w + 2.4, hit_w + 3.3)[0]))
+        c = (w - tick) / per + ph
+        hop_n = np.floor(c).astype(int)
+        k = np.clip(hop_n, 0, H - 2)
+        u = c - hop_n
+        lift = hop[j, np.where(hop_n < 0, -hop_n % H, k)]
+        u_move = np.where(hop_n < 0, 0.0, u)                       # it dances on the spot first, then starts to wander
+        z = amp * lift * 4 * u * (1 - u)
         go = min(1.0, amp / 0.01)
-        q = p[:, :2] + go * (dx[j, k] * (1 - u)[:, None] + dx[j, k + 1] * u[:, None])
-        an = go * (spin[j, k] * (1 - u) + spin[j, k + 1] * u)
+        q = p[:, :2] + go * (dx[j, k] * (1 - u_move)[:, None] + dx[j, k + 1] * u_move[:, None])
+        an = go * (spin[j, k] * (1 - u_move) + spin[j, k + 1] * u_move)
         ca, sa = np.cos(an)[:, None], np.sin(an)[:, None]
         s = shape
         X = np.stack([s[..., 0] * ca - s[..., 1] * sa, s[..., 0] * sa + s[..., 1] * ca, s[..., 2]], -1)
@@ -166,7 +173,7 @@ def build(col, lights, tw, keep):
 
     # ---- the glow of the sparks on sleepers, stones and wet steel
     w = tw
-    on = smoother(w, wa, wa + 0.15) * (1 - smoother(w, gone - 0.2, gone + 0.2))
+    on = smoother(w, lock, lock + 0.15) * (1 - smoother(w, gone - 0.2, gone + 0.2))
     flick = 0.70 + 0.30 * np.sin(w * 91) * np.sin(w * 57 + 1)
     for nm, dx_ in (("LGT_sparks_1", 2.6), ("LGT_sparks_2", 10.6)):
         l = bpy.data.lights.new(nm, "POINT")

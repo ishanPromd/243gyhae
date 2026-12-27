@@ -1,6 +1,6 @@
 # Still on Duty
 
-A 34-second first-person supernatural short film, built entirely in Blender by Python. One unbroken camera, 1020 frames,
+A 38-second first-person supernatural short film, built entirely in Blender by Python. One unbroken camera, 1128 frames,
 vertical 1080 × 1920, 30 fps, no dialogue. Story, scene list and frame timeline: [docs/PRODUCTION.md](docs/PRODUCTION.md). Sound: [docs/SOUND.md](docs/SOUND.md).
 
 No AI video generation, no image-to-video, no downloaded footage. Every frame is ray-traced from 3-D geometry by Cycles. All surfaces
