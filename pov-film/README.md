@@ -17,7 +17,7 @@ blender -b -P scripts/bake_cloth.py -- rider       # about 16 min, once
 blender -b -P scripts/bake_cloth.py -- keeper      # about 2 min, once
 blender -b -P scripts/build_scene.py               # about 20 s, the first time 2 min (folds) -> output/still_on_duty.blend
 blender -b -P scripts/make_audio.py                # about 30 s  -> still_on_duty.wav (binaural) and still_on_duty_51.wav
-blender -b -P scripts/validate.py                  # 36 continuity checks
+blender -b -P scripts/validate.py                  # 40 continuity checks
 blender -b -P scripts/render_preview.py            # one still per beat + contact sheet
 blender -b -P scripts/render_final.py              # 1080x1920, 256 samples, PNG sequence
 scripts/export_video.sh output/frames_final        # -> output/still_on_duty.mp4 and still_on_duty_51.mp4
@@ -56,7 +56,7 @@ pov-film/
     director.py       turns clocks into keyframes assemble.py  builds everything
     audio.py          sound score and mastering   geo.py    mesh and F-curve helpers
     surround.py       3-D sound: binaural head model and 5.1 panning
-  scripts/            bake_cloth, build_scene, make_audio, validate, render_preview, render_final, render_frames, export_video, make_face_masks
+  scripts/            bake_cloth, build_scene, make_audio, validate, render_preview, render_final, render_frames, steady, export_video, make_face_masks
   assets/mpfb_cc0/    human base mesh, morph targets, rig, weights, skin map (CC0)
   docs/               PRODUCTION.md: story, scenes, timeline, physics, lighting   SOUND.md: sound
   cache/ output/      generated, not in git
@@ -85,6 +85,7 @@ wrinkle maps for the keeper. Import them into the collections `VEGETATION` and `
 | `draft` | 360 × 640 | 12 | staging |
 | `preview` | 540 × 960 | 32 | stills per beat |
 | `container` | 540 × 960 | 10 – 24, more on story close-ups | whole film on a small CPU machine, enlarged at export |
+| `social` | 1080 × 1920 | 4 – 10, more on story close-ups | whole film at full size on a small CPU machine; run `scripts/steady.py` over the frames before export |
 | `final` | 1080 × 1920 | 256 | delivery |
 | `master` | 1080 × 1920 | 512 | `render_final.py -- --master` |
 

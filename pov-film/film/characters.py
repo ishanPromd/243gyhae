@@ -67,8 +67,8 @@ def dress(h, col, prefix, mats, coat_len=None, loose=1.0, only=None):
     if want("hands"):
         parts["hands"] = h.region(prefix + "_hands", col, lambda c, f: abs(c[0]) > 0.24 and along(c)[0] > 0.70, mats["hands"], 0.0016, subdiv=1)
     parts["head"] = h.region(prefix + "_head", col, lambda c, f: c[2] > neck - 0.06 and abs(c[0]) < 0.12, mats["skin"], 0, subdiv=1)
-    parts["eyes"] = h.region(prefix + "_eye_l", col, lambda c, f: True, mats["eye"], 0, subdiv=1, group="helper-l-eye")
-    parts["eyes2"] = h.region(prefix + "_eye_r", col, lambda c, f: True, mats["eye"], 0, subdiv=1, group="helper-r-eye")
+    parts["eyes"] = h.eyeball(prefix + "_eye_l", col, mats["eye"], "helper-l-eye")
+    parts["eyes2"] = h.eyeball(prefix + "_eye_r", col, mats["eye"], "helper-r-eye")
     return parts
 
 

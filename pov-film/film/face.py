@@ -112,7 +112,7 @@ def eye(name="Eye", iris=(0.044, 0.019, 0.007)):
     white = t.mix(t.mul(vein, t.mul(far, 0.55)), t.mix(far, (0.70, 0.68, 0.655), (0.62, 0.47, 0.43)), (0.50, 0.075, 0.060))
     c = t.mix(k_iris, white, c_i)
     c = t.mix(k_pupil, c, (0.002, 0.002, 0.002))
-    t.out(t.bsdf(color=c, rough=t.fmix(k_iris, 0.22, 0.60), coat=t.fmix(k_iris, 0.45, 0.22), coat_rough=0.02, spec=t.fmix(k_iris, 0.35, 0.08), sss=t.fmix(k_iris, 0.25, 0.0), sss_scale=0.002))
+    t.out(t.bsdf(color=c, rough=t.fmix(k_iris, 0.22, 0.60), coat=1.0, coat_rough=0.03, spec=t.fmix(k_iris, 0.35, 0.08), sss=t.fmix(k_iris, 0.25, 0.0), sss_scale=0.002))
     return m
 
 

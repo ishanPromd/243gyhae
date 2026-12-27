@@ -71,9 +71,11 @@ for f in frames:
         continue
     # nothing but the lens moves while time is stopped: spend blur only where it shows
     frozen = TC.rate("world", C.f2t(f)) < 1e-4
-    S.render.use_motion_blur = mb and not (frozen and a.profile in ("container", "draft"))
-    if a.profile == "container":                # held frames are looked at longer, moving ones are blurred
+    S.render.use_motion_blur = mb and not (frozen and a.profile in ("container", "social", "draft"))
+    if a.profile in ("container", "social"):    # held frames are looked at longer, moving ones are blurred
         S.cycles.samples = round(base * max([1.3 if frozen else 1.0] + [k for lo, hi, k in C.HERO if lo <= f <= hi]))
+    if a.profile == "social":
+        S.cycles.denoising_prefilter = "FAST" if any(lo <= f <= hi for lo, hi in C.FOGGED) else "ACCURATE"
     t1 = time.time()
     S.frame_set(f)
     S.render.filepath = path + ".tmp.png"

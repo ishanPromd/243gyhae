@@ -191,6 +191,30 @@ class Human:
             m.levels = m.render_levels = subdiv
         return o
 
+    def eyeball(self, name, col, mat, group, rings=44, seg=64):
+        """A round eyeball in place of the base mesh's 70-sided one: fine enough for a full-size close-up, with the bulge
+        of the cornea, so that lamps leave a point of light in the eye. The pole looks along +Y."""
+        P = self.P[np.unique(np.concatenate([f for f, g in zip(self.faces, self.groups) if g == group]))]
+        s = np.linalg.lstsq(np.c_[2 * P, np.ones(len(P))], (P ** 2).sum(1), rcond=None)[0]      # sphere through the old one
+        c, r = s[:3], math.sqrt(s[3] + (s[:3] ** 2).sum()) * 0.972
+        u = np.linspace(0, 1, rings + 1)
+        th = math.pi * (0.45 * u + 0.55 * u ** 3)                                 # rings close together over the iris
+        a = np.linspace(0, 2 * math.pi, seg, endpoint=False)
+        rho = r * np.sin(th)
+        y = r * np.cos(th)
+        k = np.clip(1 - rho / 0.0066, 0, 1) * (th < 1.0)
+        y = y + 0.0013 * k * k * (3 - 2 * k)
+        V = np.stack([rho[:, None] * np.cos(a), np.broadcast_to(y[:, None], (rings + 1, seg)), rho[:, None] * np.sin(a)], -1)
+        i = np.arange((rings + 1) * seg).reshape(rings + 1, seg)
+        F = np.stack([i[:-1], np.roll(i, -1, 1)[:-1], np.roll(i, -1, 1)[1:], i[1:]], -1).reshape(-1, 4)
+        me = geo.quads(name, V.reshape(-1, 3) + c, F, mat, True)
+        store_rest(me)
+        o = geo.add(name, me, col)
+        o.vertex_groups.new(name="head").add(range(len(me.vertices)), 1.0, "REPLACE")
+        o.parent = self.arm
+        o.modifiers.new("rig", "ARMATURE").object = self.arm
+        return o
+
     def skin(self, o, idx):
         look = -np.ones(len(self.P), int)
         look[idx] = np.arange(len(idx))

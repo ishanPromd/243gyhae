@@ -82,10 +82,15 @@ PROFILES = {
     "draft":    dict(res=(360, 640), samples=12, adaptive=0.1, volume=True, mb=False),
     "preview":  dict(res=(540, 960), samples=32, adaptive=0.05, volume=True, mb=True),
     "container": dict(res=(540, 960), samples=10, adaptive=0.06, volume=True, mb=True),
+    "social":   dict(res=(1080, 1920), samples=4, adaptive=0.06, volume=True, mb=True),
     "final":    dict(res=(1080, 1920), samples=256, adaptive=0.01, volume=True, mb=True),
     "master":   dict(res=(1080, 1920), samples=512, adaptive=0.005, volume=True, mb=True),
 }
 
-# On the low-sample "container" profile these frames get extra samples (first, last, factor):
+# "social" cleans its noise with the sharper denoiser guide, which keeps pores, wool and wood grain. On the nose of the train,
+# seen through lit fog, that guide draws worms into the paint; there the softer one is used (first, last).
+FOGGED = [(268, 545), (741, 950)]
+
+# On the low-sample "container" and "social" profiles these frames get extra samples (first, last, factor):
 # the figure in the mirror and the keeper's close-up carry the story in small detail.
 HERO = [(28, 52, 2.0), (86, 119, 2.4), (240, 256, 1.6), (264, 292, 1.4), (300, 320, 1.6), (548, 590, 2.0), (644, 740, 1.5), (1033, 1093, 1.6)]
