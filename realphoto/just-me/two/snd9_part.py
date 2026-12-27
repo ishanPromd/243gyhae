@@ -75,7 +75,13 @@ for a_,p,u,g in ((.10,(-.62,.25,.85),1.3,-3),(.17,(.05,.25,.75),2.6,-4),(.30,(-.
 # he throws the steel away: it turns through the air to the left, and a moment later it drops on the road out there: tong ... tang, tang
 W_=L(THROW); obj('hit',put(W_-.16,low(sec('whoosh',0,.45,.01,.08,-19),1500,1)),lambda x:(np.interp(x,[W_-.16,W_+.3],[-.35,-2.4]),1.4,1.55),1.2,.6,wet=.1,muf=.6)
 W_=L(DROP); sl2=lambda x,k:np.interp(np.arange(int(len(x)/k))*k,np.arange(len(x)),x); ROAD=(-3.9,1.7,.05)
-for a_,n_,u,v,k,g in ((0.,'pipesmall',.07,.85,.58,-2.),(0.,'pipedrop',2.985,3.40,.60,-5.),(.42,'pipesmall',.32,.9,.64,-3.),(.42,'pipedrop',3.43,3.86,.60,-5.),(.71,'pipesmall',.07,.6,.68,-4.),(.72,'pipedrop',3.865,4.4,.64,-7.),(.98,'pipedrop',6.38,7.1,.66,-14.)): x=sl2(nm(sec(n_,u,v,.002,.12)),k); x=filt(filt(x,1700,'low',1),3200,'low',2)+.5*low(x,420); obj('pipe',put(W_+a_,nm(x)*db(g+1.5)),ROAD,2.2,.75,wet=.40,muf=.60)
+def tube(am,seed):
+    """the low voice of the thing itself: a steel tube of 1.1 m bends at 225, 620, 1215 and 2010 times a second; the wet road stops it soon"""
+    r=np.random.default_rng(seed); t_=np.arange(int(.9*SR))/SR; y=np.zeros(len(t_))
+    for f,a1,dc in zip((225.,620.,1215.,2010.),am,(.30,.24,.15,.08)): y+=a1*(np.sin(2*np.pi*f*t_+r.uniform(0,6))+.55*np.sin(2*np.pi*f*1.011*t_+r.uniform(0,6)))*np.exp(-t_/dc)
+    return (y*np.clip(t_/.0015,0,1)).astype('f4')
+for a_,am,g,sd_ in ((0.,(1.,1.,.22,.05),-6.,1),(.42,(.45,1.,.45,.12),-8.,2),(.71,(.35,1.,.50,.12),-10.,3),(.98,(.2,.8,.4,.1),-17.,4)): obj('pipe',put(W_+a_,nm(tube(am,sd_))*db(g+1.5)),ROAD,2.2,.75,wet=.45,muf=.30)
+for a_,n_,u,v,k,g in ((0.,'pipesmall',.07,.85,.52,-6.),(0.,'pipedrop',2.985,3.40,.60,-6.),(.42,'pipesmall',.32,.9,.60,-6.),(.42,'pipedrop',3.43,3.86,.60,-5.),(.71,'pipesmall',.07,.6,.64,-7.),(.72,'pipedrop',3.865,4.4,.64,-7.),(.98,'pipedrop',6.38,7.1,.66,-14.)): x=sl2(nm(sec(n_,u,v,.002,.12)),k); x=filt(filt(x,1700,'low',1),3200,'low',2)+.5*low(x,420); obj('pipe',put(W_+a_,nm(x)*db(g+1.5)),ROAD,2.2,.75,wet=.40,muf=.60)
 x=sl2(ACT(sec('steel1',2.80,3.5,.08,.3)),.7); obj('pipe',put(W_+1.75,filt(x,1100,'low',2)*db(-25)),lambda q:(np.interp(q,[W_+1.7,W_+2.7],[-3.9,-4.4]),1.9,.05),2.2,.75,wet=.35,muf=.55)              # it rolls out
 # and he is already in: the first snatch closes on air, the second has the jacket, the other hand follows; then he pulls, again and again
 W_=L(SN1); obj('grab',put(W_-.15,low(sec('whoosh',0,.45,.01,.08,-20),1800,1)),lambda x:(-.22,np.interp(x,[W_-.2,W_],[1.0,.30]),1.10),.5,.6,True,.1); obj('grab',put(W_-.01,kick(sec('leather',.4,.8,.004,.15),-7.)),(-.26,.28,1.06),.35,.5,True,.1)
