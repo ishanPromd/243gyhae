@@ -83,8 +83,14 @@ class Wet:
         r=s.r
         for _ in range(int(170*k)): s.stamp(GW*r.beta(1.,1.4),r.uniform(0,GH),r.choice([r.uniform(2,5),r.uniform(5,10),r.uniform(10,16)],p=[.70,.24,.06]),r.uniform(1.,1.9),r.uniform(0,6))
         if len(s.run)<18: s.run.append([GW*r.beta(1.,1.3),r.uniform(0,GH*.5),r.uniform(5.,8.),160.,r.uniform(0,6),.3])
+    def knock(s,x,y,R,k):
+        """a blow on the wet glass: near it the drops jump off, further away they let go and run down"""
+        r=s.r; u=(x+.75)/1.5*GW; v=(y-WS1[0])/(WS0[0]-WS1[0])*GH; d=np.hypot(s.xx-u,s.yy-v)/GW*1.5; n=cv2.resize(r.random((GH//22+1,GW//22+1)).astype('f4'),(GW,GH),interpolation=cv2.INTER_CUBIC); g=k*1.25*np.exp(-(d/R)**2.4); s.h=(s.h*np.clip((n-g)/.16+.5,0,1)).astype('f4'); s.h[s.h<1.1]=0
+        for _ in range(int(260*k*min(1,R/.3)) if R<.6 else 0): a=r.uniform(0,2*np.pi); q=R*(.35+r.gamma(2.,.42)); s.stamp(u+q*math.cos(a)*GW/1.5,v+q*math.sin(a)*GW/1.5,r.uniform(1.2,3.6),r.uniform(1.,1.8),r.uniform(0,6))
+        s.some(int(620*k*min(1,R/.5)),1.2,2.6); s.some(int(60*k*min(1,R/.5)),2.8,4.6)
+        for _ in range(int(9*k)): s.run.append([float(np.clip(u+r.normal(0,R*GW/1.5),5,GW-5)),float(np.clip(v+r.normal(0,R*.6*GW/1.5),0,GH*.8)),r.uniform(4.,7.5),230.,r.uniform(0,6),.35])
     def step(s):
-        t=(s.i-A.X0F)/FPS; s.i+=1; r=s.r; s.rain(1.); F_=t+A.X0; [s.splash(q_) for a_,b_,q_ in ((59.35,59.75,.35),(59.85,60.25,.8),(60.3,61.3,.10)) if a_<=F_<b_]; s.f+=(.42-s.f)*(1/FPS)/34.
+        t=(s.i-A.X0F)/FPS; s.i+=1; r=s.r; s.rain(1.); F_=t+A.X0; [s.knock(*q_[1:]) for q_ in KNOCK if q_[0]<=F_<q_[0]+1/FPS-1e-6]; [s.splash(q_) for a_,b_,q_ in ((59.35,59.75,.35),(59.85,60.25,.8),(60.3,61.3,.10)) if a_<=F_<b_]; s.f+=(.42-s.f)*(1/FPS)/34.
         for q in s.run:
             q[5]-=1/FPS
             if q[5]<=0: q[3]=r.choice([10.,70.,160.,280.],p=[.38,.30,.24,.08]); q[5]=r.uniform(.12,.7)
@@ -162,7 +168,7 @@ def windscreen(I,t,E,B,f,Z):
     if m.max()<.01: return I
     gx,gy,al,fo_=_W.maps(int(round(t*FPS))+A.X0F); mx=((X+.75)/1.5*GW).astype('f4'); my=((1-v)*GH).astype('f4'); s_=lambda q:cv2.remap(q,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); a=s_(al)*m; gx,gy=s_(gx)*m,s_(gy)*m; x,y=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4')); q=f*.13
     ho=None; I0=I
-    if t>=A.BLOW1-.004: I,ho=broken(I,t,mx,my,m,E,B,f,x,y)
+    if t+A.X0>=A.HIT2-.004: I,ho=broken(I,t,mx,my,m,E,B,f,x,y)
     if t<0:                                                                               # a thin mist on the inside of the glass; the drops are little lenses that catch the lamps
         fg=cv2.remap(fo_,mx/4,my/4,cv2.INTER_LINEAR)*m; sm=cv2.resize(cv2.GaussianBlur(cv2.resize(I.astype('f4'),(W//6,H//6),interpolation=cv2.INTER_AREA),(0,0),4),(W,H)); I=I*(1-.42*fg[...,None])+sm*(.50*fg[...,None])
     J=cv2.remap(np.minimum(I.astype('f4'),6.),(x-70*np.tanh(gx*q/70)).astype('f4'),(y-70*np.tanh(gy*q/70)).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); sh=np.clip(1-.20*np.hypot(gx,gy)*a,.72,1); rim=np.clip(-gy,0,1)*a; sky=cv2.GaussianBlur(cv2.resize(np.minimum(I,2.).astype('f4'),(W//12,H//12),interpolation=cv2.INTER_AREA),(0,0),3); sky=cv2.resize(sky,(W,H)); w_=1.
@@ -180,7 +186,8 @@ def crk():
     return _K
 def bulge(F):
     """how far the pane bends inwards [m]"""
-    if F<A.HIT2: return 0.
+    if F<A.HIT1: return 0.
+    if F<A.HIT2: q=F-A.HIT1; return max(0.,.016*(1-math.exp(-q/.010))*math.exp(-q/.13)*(.6+.4*math.cos(q*40)))              # the first blow: it only shakes
     q=F-A.HIT2; return .052*(1-math.exp(-q/.02))*(1+.55*math.exp(-q/.09)*math.cos(q*34))+.012*ease(F,A.HIT2+.3,2.)
 def holed(F): return float(np.clip((F-A.HIT3)/.045,0,1)) if F>=A.HIT3-.004 else 0.
 def broken(I,t,mx,my,m,E,B,f,x,y):
@@ -195,6 +202,7 @@ def broken(I,t,mx,my,m,E,B,f,x,y):
     if h>0: J=J+(lt*2.6+LED*.012)*rim[...,None]*(.6+.4*tw)[...,None]; J=J*(1-ho[...,None])+I*ho[...,None]
     return J,ho
 GK,LK,LS=1.6,900.,95.
+KNOCK=[(A.LAND,-.20,.66,.85,.90),(A.HIT1,-.27,.80,.20,.95),(A.HIT2,-.23,.765,.40,.9)]                    # when, where on the glass, how wide, how hard
 def glints(t,E,B,f):
     """the lamps that shine at the glass from outside: where they stand in the picture and how bright they are"""
     o=[]; tx,ty,_=A.truck(t); P=[((tx+q*.9,ty-.1,1.0),RED*.16*math.exp(-ty/90.)) for q in (-1,1)] if 3<ty<230 else []
@@ -238,7 +246,7 @@ def weights(t):
     F=t+A.X0; hz=A.hazard(t); k=float(np.interp(F,[94.2,95.2,97,101.5,110],[1.,.50,.55,.75,1.])); return dict(amb=COL(.62,.80,1.22)*.150*k,haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05,head=COL(1,1,1)*A.headl(t)*11.,dome=COL(0,0,0),torch=COL(0,0,0),trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*.36)
 def blind(t):
     """after every flash his eyes see nothing for a moment: whatever comes nearer, comes nearer in the dark"""
-    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.75,.5)); return 1. if w<=0 else 1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t))
+    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.95,.5))+ease(F,116.05,.35)*(1-ease(F,118.62,.12)); return 1. if w<=0 else 1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t))
 def cool(I):
     """dead grass in white lamps: pale, not yellow"""
     r,g,b=I[...,0],I[...,1],I[...,2]; y=np.maximum(np.minimum(r,g)-b,0); k=np.exp(-((np.log((r+1e-4)/(g+1e-4))-.05)/.45)**2)*.62; J=I.copy(); J[...,2]=b+y*k; J[...,0]=r-.10*y*k; J[...,1]=g-.12*y*k; return J
@@ -246,7 +254,7 @@ def expo(t): return float(np.interp(t+A.X0,[57.,61.4,63.4,94.2,94.9,96.4,101.6,1
 _c=lambda l,k,*T_:[(k,A.B[l]+a,A.B[l]+b,x) for a,b,x in T_]
 CAP=[*_c('d1','d',(0,1.02,'Huh.'),(1.10,3.75,'There’s somebody standing on the road.')),*_c('n1','n',(0,1.15,'On the road?')),*_c('d2','d',(0,1.80,'He wasn’t there before.')),*_c('d3','d',(0,1.45,'He’s walking.'),(1.50,3.25,'He’s dragging something.'),(3.32,4.85,'Like a steel pipe.')),*_c('n2','n',(0,.92,'Daniel…'),(1.0,2.50,'this happened before.'),(2.62,3.90,'On that road.')),*_c('d4','d',(0,1.45,'What happened?')),
  *_c('n3','n',(0,.88,'Daniel,'),(.94,2.92,'never get out of the car.'),(3.02,4.40,'Whatever happens.')),*_c('d5','d',(0,1.45,'The lights just died.')),*_c('n4','n',(0,1.45,'Stay where you are.'),(1.52,2.80,'He can’t get in.')),*_c('d6','d',(0,1.45,'He’s coming straight at me.')),*_c('d7','d',(0,.95,'He’s gone.'),(1.0,2.75,'Nina, he’s gone.')),*_c('n5','n',(0,1.40,'Can you still hear him?')),*_c('d8','d',(0,1.75,'He’s going around the car.')),
- *_c('n6','n',(0,.78,'Daniel!'),(.84,1.98,'What was that?')),*_c('d9','d',(0,1.60,'He’s breaking the glass!')),*_c('n7','n',(0,1.32,'Stay in the car!'),(1.36,2.50,'Don’t get out!')),*_c('d10','d',(0,1.05,'He’s coming in!'),(1.12,2.25,'He’s coming in!')),*_c('n8','n',(0,1.05,'Daniel…'),(1.18,3.30,'the second belt just opened.'),(3.62,5.25,'Who’s in there with you?')),*_c('n9','n',(0,1.75,'Daniel, don’t get out!'),(1.85,3.2,'Don’t get out!'))]
+ *_c('n6','n',(0,.78,'Daniel!'),(.84,1.98,'What was that?')),*_c('d9','d',(0,1.60,'He’s breaking the glass!')),*_c('n7','n',(0,1.32,'Stay in the car!'),(1.36,2.50,'Don’t get out!')),*_c('d10','d',(0,1.05,'He’s coming in!'),(1.12,2.25,'He’s coming in!')),*_c('n8','n',(0,.80,'Daniel…')),*_c('n8b','n',(0,2.02,'the second belt just opened.')),*_c('n8c','n',(0,1.50,'Who’s in there with you?')),*_c('n9','n',(0,1.75,'Daniel, don’t get out!'),(1.85,3.2,'Don’t get out!'))]
 FT={}; fo=lambda s:FT.setdefault(s,ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",s)); OV={}
 def overlay(t):
     c=next((c for c in CAP if c[1]<=t<c[2]),None)
@@ -320,6 +328,13 @@ def raw(i):
     if len(_dc)>3: _dc.pop(next(iter(_dc)))
     D=np.load(pth(i)); q=dict(al=D['a'].astype('f4')/255,z=D['z'].astype('f4'),ix=D['ix'],tor=D['tor'].astype('f4') if 'tor' in D.files else np.zeros(6,'f4'),L={g:D[g].astype('f4') for g in GN if g in D.files}); q['z']=pits(q['z'],q['al']); q['z']=np.where(q['al']<.5,6e4,q['z']); h,w=q['al'].shape
     if (w,h)!=BASE and BASE[0]: q['al'],q['z'],q['ix']=[cv2.resize(q[n],BASE,interpolation=cv2.INTER_NEAREST if n!='al' else cv2.INTER_LINEAR) for n in ('al','z','ix')]; q['L']={g:np.maximum(cv2.resize(v,BASE,interpolation=cv2.INTER_CUBIC),0) for g,v in q['L'].items()}
+    # seen through the windscreen, single pixels of a man are measured on the glass before him: fill these pinholes from around them
+    for w_ in (25,26):
+        m=(np.rint(q['ix'])==w_).astype('u1')
+        for _ in range(2):
+            if m.any():
+                o=(cv2.medianBlur(m,5)>0)&(m==0)&(np.rint(q['ix'])==0)
+                if o.any(): mz=(m*np.minimum(q['z'],400)).astype('f4'); zf=cv2.blur(mz,(7,7))/np.maximum(cv2.blur(m.astype('f4'),(7,7)),1e-3); q['z']=np.where(o,zf,q['z']); q['ix']=np.where(o,w_,q['ix']); m=np.where(o,1,m).astype('u1')
     _dc[i]=q; return q
 BASE=(int(os.environ.get('BW','576')),int(os.environ.get('BH','1024'))); DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 tl=lambda t:(t-A.X0F)/FPS
@@ -349,9 +364,11 @@ def frame(i):
                 zz=np.minimum(Z,400); hz_=E[2]+d[...,2]*zz; yy=(E[1]+d[...,1]*zz-C_y)*math.cos(rad(C_w))+(E[0]+d[...,0]*zz-C_x)*math.sin(rad(C_w))-2.4; own=(ix>=9)&(ix<=15); k=np.clip((.95+.012*np.maximum(yy,0)+.05*np.sin(yy*.9)-hz_)/.85,0,1); k=np.where((yy<.4)&(t<13.2),1.,.035+.965*k*k*(3-2*k)); k=np.where(own,.34,cv2.GaussianBlur(k.astype('f4'),(0,0),.8)); L=L*k[...,None]
                 lk=back(t); y_=L.max(-1); y_=np.maximum(y_,1e-6); lim=.27; L=L*(1-lk+lk*.62*np.where(y_>.05,(.05+(lim-.05)*(1-np.exp(-(y_-.05)/(lim-.05)*.42)))/y_,1.))[...,None]        # his eyes close down against the lamps: the road under them never burns out
             if (F_:=t+A.X0)<200 and g in ('head','haz','amb'):                               # the two men stay dark shapes: black wet cloth drinks the light
-                pm=cv2.GaussianBlur((ix==25).astype('f4'),(0,0),.7); q_={'head':.30,'haz':.26 if F_<110 else .20,'amb':.62 if F_>125 else .8}[g]; q_=q_ if F_<125.4 else q_-(q_-.22)*ease(F_,125.4,.8)*np.clip((D_Z-.58)/.14,0,1); L=L*(1-(1-q_)*pm)[...,None]
+                pm=cv2.GaussianBlur((ix==25).astype('f4'),(0,0),.7); q_={'head':.30,'haz':.26 if F_<110 else .014 if F_<A.LAND else .09,'amb':.62 if F_>125 else .8}[g]; q_=q_ if F_<125.4 else q_-(q_-.22)*ease(F_,125.4,.8)*np.clip((D_Z-.58)/.14,0,1); L=L*(1-(1-q_)*pm)[...,None]
                 if g=='head': y_=np.maximum(L.max(-1),1e-6); os.environ.get('DBG') and print('pipe',np.percentile(y_[ix==25],(10,50,90,99)).round(4)); L=L*(1-pm+pm*HC*(1-np.exp(-y_/HC))/y_)[...,None]; pp=cv2.GaussianBlur((ix==24).astype('f4'),(0,0),.8); y_=np.maximum(L.max(-1),1e-6); L=L*(1-pp+pp*HP_*(1-np.exp(-y_/HP_))/y_)[...,None]          # wet dark steel, not a white stick
                                         # behind the glass he is only black; the glove inside the car can be seen
+            if g=='haz' and 115<t+A.X0<A.LAND+.1:                                            # drops on his coat must not glitter like gold: the lamps close under him give one soft low sheen
+                pm=(ix==25).astype('f4'); lim=.030; y_=np.maximum(L.max(-1),1e-6); q_=(L*(np.minimum(y_,lim)/y_*pm)[...,None]).astype('f4'); q_=G(q_,2.2)/(G(pm,2.2)+1e-3)[...,None]; L=L*(1-pm)[...,None]+q_*pm[...,None]
             if g=='haz' and t+A.X0<61.6: L=L*(1-.60*(Z>1.6))[...,None]                       # the blinking lamps only touch the side of the truck, they do not paint it gold
             if g=='amb' and (ix==23).any():                                                 # the mirror: what stands in it is behind him, without help from eyes used to the cabin; the bare sky lamp of the scene becomes the night
                 mm=cv2.GaussianBlur((ix==23).astype('f4'),(0,0),.6)[...,None]; q_=D[g]*wt[g]; sk=np.clip((D[g].max(-1)-.10)/.55,0,1)[...,None]; L=L*(1-mm)+mm*(q_*(1-sk)*1.05+sk*(NIGHT*.95+AMB*.010*A.hazard(t)))
@@ -360,7 +377,7 @@ def frame(i):
     I=I*T_[...,None]; air_=sky*(1-T_)[...,None]; sT,sS=spray(t,E,d,Z); I=I*sT[...,None]; air_=air_*sT[...,None]+sS
     q=2; dq=rays(w//q,h//q,w/W/q,B,f); zq=cv2.resize(Z,(w//q,h//q),interpolation=cv2.INTER_NEAREST); gl=glow(t,E,dq,zq)
     if inn>.01: P=E.astype('f4')+dq*np.minimum(zq,50)[...,None]; ib=(np.abs(P[...,0])<.86)&(P[...,1]>-2.1)&(P[...,1]<np.where(P[...,2]>1.0,1.25-(P[...,2]-1.0)*2.2,1.2))&(P[...,2]<1.47); gl=gl*(1-inn*cv2.GaussianBlur(ib.astype('f4'),(0,0),.8))[...,None]*(1-.50*inn)
-    gl=cv2.resize(gl.astype('f4'),(w,h),interpolation=cv2.INTER_LINEAR); gl=np.where(fm[...,None]>0,G(gl*fm[...,None],1.3)/(G(fm,1.3)+1e-4)[...,None],gl); I=I+G((air_+gl).astype('f4'),.75)          # the air between far leaves has no hard edges
+    gl=cv2.resize(gl.astype('f4'),(w,h),interpolation=cv2.INTER_LINEAR); gl=np.where(fm[...,None]>0,G(gl*fm[...,None],1.3)/(G(fm,1.3)+1e-4)[...,None],gl); gl=gl*(1-(.88 if t+A.X0>115 else 0.)*cv2.GaussianBlur((ix==25).astype('f4'),(0,0),.8))[...,None]; I=I+G((air_+gl).astype('f4'),.75)          # the air between far leaves has no hard edges
     I=np.maximum(cv2.resize(I.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC),0); I=I+.55*(I-G(I,1.6)); I=cool(np.maximum(I,0))*blind(t); I=display(I,t,E,B,f,ix); I=points(I,t,Z,cm); I=windscreen(I,t,E,B,f,Z); I=sidewindow(I,t,E,B,f,Z); I=smear(I,t,Z,ix); I=I+rain(t,cm,Z); I=shards(I,t,Z)
     I=I*expo(t); I=np.minimum(I,60.); b=G(cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA),6); I=I+.085*cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)+.045*cv2.resize(G(cv2.resize(b,(W//16,H//16),interpolation=cv2.INTER_AREA),7),(W,H),interpolation=cv2.INTER_CUBIC); I*=VG; I+=COL(.0008,.0011,.0016)
     n=NB[int(r.integers(5))]; n=np.roll(n,(int(r.integers(1300)),int(r.integers(740))),(0,1)); n=n[::-1] if r.random()<.5 else n; n=cv2.resize(np.ascontiguousarray(n),(W,H),interpolation=cv2.INTER_LINEAR); I=np.maximum(I+n*(.0007+.0062*np.sqrt(np.maximum(I,0)))*COL(1.05,.85,1.2),0); o=1-np.exp(-1.7*I); o=np.clip((o**(1/2.2)-.045)/.955,0,1); o=o+.55*o*(1-o)*(o-.36); ov=overlay(t)

@@ -68,14 +68,16 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 
 | file | what it does |
 | --- | --- |
-| `act9.py` | the clock: truck, steps, jumps between the flashes, three blows, the belt, the grab; his eyes, hands and voices |
+| `act9.py` | the clock: truck, steps, jumps between the flashes, the car on its springs, three blows, the steel thrown away, the belt, both grabs; his eyes, hands and voices |
 | `one9.py`, `bones9.py`, `dress.py`, `people9.py` | how the two ghosts move (walk and blows from motion capture), their raincoats, gloves and the steel pipe |
 | `mov9.py` | finds movements that jump or stand still before anything is rendered |
-| `crack9.py`, `fx9.py` | the glass in three stages: star, web over the whole pane, torn hole; flying pieces; the spray of the truck |
+| `crack9.py`, `fx9.py` | the glass: whole after the first blow, then a web over the whole pane, then a torn hole; flying pieces; the spray of the truck |
 | `rend9.py`, `frames9.py`, `sheet9.sh` | renders the pictures, coarse ones first; small trial pictures |
 | `comp9.py`, `fin9.py`, `look9.sh`, `z9.py` | from light to picture; the short test as a video; trial sheets; close looks |
 | `film9.sh`, `hard9.py` | waits for the pictures, finishes and joins the short test; how hard each blow sounds |
 | `qa9.py`, `st9.py` | checks the finished video for repeated, missing or jumping pictures; strips of a movement |
+| `touch9.py`, `head9.py`, `tst2.py` | measure before rendering: do the gloves really hold the jacket, does he fit through the hole, does the steel stay outside |
+| `opt9.py`, `chk9.py`, `lev9.py`, `drop9.py` | film sounds to choose from as listening videos; how each moment sounds, band by band; what covers the falling steel |
 | `mksnd9.py`, `snd9_part.py`, `mix9.py`, `prof9.py`, `ev9.py` | the sound: every source on its real place in the scene, stereo for headphones and 5.1; loudness second by second; where the hits are in a recording |
 
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.

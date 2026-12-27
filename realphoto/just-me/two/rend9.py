@@ -11,9 +11,12 @@ def active(t):
 class Job9(Job):
     def __init__(s,w,h,spp,th):
         s.s=open_(spp,th,w,h); bpy.data.objects['UI_disp'].pass_index=21; bpy.data.objects['MIRROR'].pass_index=23; bpy.data.objects['UI_clu'].pass_index=22; bpy.data.objects['GLASS SpeedoGlass_Glass_0'].pass_index=22; s.P=people9.People(); s.C=Car(); soften(); s.f=os.path.join(HERE,'r%d.exr'%os.getpid()); exr(s.f); s.s.view_layers[0].use_pass_z=True; s.s.view_layers[0].use_pass_object_index=True; s.spp=spp; s.wh=(w,h); s.rip=next(n for m in bpy.data.materials if m.name=='ground' for n in m.node_tree.nodes if n.name=='RIPPLE'); s.ui=None
-        s.ws=[o for o in bpy.data.objects if o.name.startswith('GLASS Windsheild')]; s.C.set(L_t(80)); s.tr=[o for o,_ in s.C.t]
+        s.ws=[o for o in bpy.data.objects if o.name.startswith('GLASS Windsheild')]; s.C.set(L_t(80)); s.tr=[o for o,_ in s.C.t]; s.w=bpy.data.objects.new('WORLD',None); bpy.context.scene.collection.objects.link(s.w); no={o.name for o in s.tr}|{'TS-1','TS1','TR-1','TR1'}
+        for c in ('world','grass'):                                                      # the car stands still in the numbers: when it dips and rocks, the whole world outside tilts the other way
+            for o in bpy.data.collections[c].objects:
+                if o.name not in no and o.parent is None: o.parent=s.w; o.matrix_parent_inverse.identity()
     def frame(s,t,spp=None):
-        F=t+A.X0; s.P.set(t); on=active(t); s.rip.inputs['W'].default_value=t*7.; far=A.truck(t)[1]>230.
+        F=t+A.X0; s.P.set(t); on=active(t); r_=A.ride(t); s.w.matrix_world=(M4.Translation((0,0,.45+float(r_[2])))@M4.Rotation(rad(float(r_[0])),4,'X')@M4.Rotation(rad(float(r_[1])),4,'Y')@M4.Translation((0,0,-.45))).inverted(); s.rip.inputs['W'].default_value=t*7.; far=A.truck(t)[1]>230.
         tx,ty,_=A.truck(t); Q=M4.Translation((tx+.60,ty-62.,0.))
         for o,m in s.C.t:
             o.hide_render=far

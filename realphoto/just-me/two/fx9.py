@@ -21,14 +21,14 @@ def spray(t,E,d,Z):
 # ---- the pane bursts: plates, splinters and crumbs of glass with their own flight; they bounce on the dashboard and stay in his lap ----
 def _born():
     r=np.random.default_rng(9); P=[];V=[];S=[];K=[]; g=lambda y:1.010+(1.165-y)*.4458
-    for kind,n,T0,sg in ((0,90,A.HIT1,.012),(0,420,A.HIT2,.05),(1,14,A.HIT2,.05),(0,2300,A.HIT3,.17),(1,420,A.HIT3,.16),(2,24,A.HIT3,.13)):
+    for kind,n,T0,sg in ((0,300,A.HIT2,.05),(1,8,A.HIT2,.05),(0,2300,A.HIT3,.17),(1,420,A.HIT3,.16),(2,24,A.HIT3,.13)):
         for _ in range(n):
             c={A.HIT1:(-.27,.80),A.HIT2:(-.23,.765),A.HIT3:(-.25,.66)}[T0]; x=c[0]+r.normal(0,sg*1.25); y=float(np.clip(c[1]+r.normal(0,sg),.36,1.10)); f={A.HIT1:.35,A.HIT2:.55,A.HIT3:1.}[T0]; rr=math.hypot(x-c[0],y-c[1]); sp=f*r.gamma(3.,1.25)*math.exp(-rr/.22); v=np.array([(x-c[0])*7*f+r.normal(0,.7*f),-sp-.3+r.normal(0,.4*f),-.35*sp+r.normal(.35,.75*f)]); P.append((x,y,g(y)-.004)); V.append(v); s={0:r.uniform(.0012,.0034),1:r.uniform(.004,.010),2:r.uniform(.012,.030)}[kind]; S.append((T0,s,kind)); K.append(r.integers(1<<30))
     return np.array(P),np.array(V),np.array([q[0] for q in S]),np.array([q[1] for q in S]),np.array([q[2] for q in S]),np.array(K)
 _B=None
 def _sim():
     """all pieces over time (120 steps a second): place and how far they have tumbled"""
-    P,V,T0,s,k,sd=_born(); r=np.random.default_rng(3); n=len(P); dt=1/120; T=np.arange(A.HIT1,A.CUT+.3,dt); O=np.zeros((len(T),n,3),'f4'); sp=np.zeros((len(T),n),'f4'); p=P.copy(); v=V.copy(); a=np.zeros(n); w=r.uniform(6,34,n)*r.choice([-1,1],n); rest=np.zeros(n,bool)
+    P,V,T0,s,k,sd=_born(); r=np.random.default_rng(3); n=len(P); dt=1/120; T=np.arange(A.HIT2,A.CUT+.3,dt); O=np.zeros((len(T),n,3),'f4'); sp=np.zeros((len(T),n),'f4'); p=P.copy(); v=V.copy(); a=np.zeros(n); w=r.uniform(6,34,n)*r.choice([-1,1],n); rest=np.zeros(n,bool)
     for i,q in enumerate(T):
         on=(q>=T0)&~rest; v[on,2]-=9.81*dt; v[on]*=(1-dt*(.35+.0016/s[on])[:,None]); p[on]+=v[on]*dt; a[on]+=w[on]*dt
         fl=np.where(p[:,1]>.60,.985+.0*p[:,1],np.where((p[:,1]>.02)&(np.abs(p[:,0]+.38)<.24),.735+.05*np.exp(-((np.abs(p[:,0]+.38)-.11)/.07)**2),np.where(p[:,1]<=.02,.80,.62))); hit=on&(p[:,2]<fl)&(v[:,2]<0); hard=hit&(p[:,1]>.60); p[hit,2]=fl[hit]; v[hit]*=np.where(hard[hit],1,.35)[:,None]*np.array([.55,.55,-.32]); w[hit]*=.5; rest|=hit&(np.abs(v[:,2])<.28)
@@ -39,7 +39,7 @@ def _sim():
 def shards(I,t,Z):
     global _B
     F=t+A.X0
-    if F<A.HIT1 or F>A.CUT+.2: return I
+    if F<A.HIT2 or F>A.CUT+.2: return I
     import comp9 as C9
     if _B is None: _B=_sim()
     T,O,sp,T0,s,k,ax,b1,b2,m=_B; sd_=np.arange(len(s))*7.31; E,B,f=C9.cam(t); hz=A.hazard(t); h,w=Z.shape; sh=C9.SHUT*.95; L=I.astype('f4').copy(); no=5; Q=[]

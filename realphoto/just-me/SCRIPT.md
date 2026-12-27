@@ -48,12 +48,12 @@ NINA *(easy, moving on)*: Yeah. Probably a fault. Anyway, nobody's getting in no
 *A huge truck comes from behind. Its lights fill the car, and for one second they show a dark shape on the back seat. Daniel does not notice. It passes at his left ear, shakes the car, throws water over the glass and drives away, straight ahead. Nobody talks.*
 
 **3. He is just there (1:00)**
-*The truck passes one spot on the road. The spray falls, the wipers sweep once, and where there was nothing a man is standing in the middle of the road, black against the red lights of the truck. The lights get smaller. He stays. The sound of the truck is gone, only rain. Then, far in front, one long quiet scrape of steel.*
+*The truck passes one spot on the road. The spray falls, the wipers sweep once, and where there was nothing a man is standing in the middle of the road, black against the red lights of the truck. The film sound for his first appearance hits here. The lights get smaller. He stays. The sound of the truck is gone, only rain. Then, far in front, one long quiet scrape of steel.*
 
 DANIEL: Huh. There's somebody standing on the road.
 NINA: On the road?
 DANIEL: He wasn't there before.
-*He starts to walk. Step, scrape. Step, scrape.*
+*He starts to walk. We see the steps but do not hear them: the car is closed and he is far. Only the steel comes through, dull and low.*
 DANIEL: He's walking. He's dragging something. Like a steel pipe.
 
 **4. The rule (1:20)**
@@ -70,36 +70,36 @@ NINA *(calm but worried, like advice)*: Daniel, never get out of the car. Whatev
 DANIEL *(whispers)*: The lights just died.
 NINA: Stay where you are. He can't get in.
 DANIEL: He's coming straight at me.
-*Flash: an empty road. The scraping has stopped.*
+*The lamps go dark. When they come back the road is empty: he only ever moves while it is dark. The scraping has stopped.*
 DANIEL: He's gone. Nina, he's gone.
 NINA *(whispers)*: Can you still hear him?
 *Steel scratches slowly along the car: front right, the right door, behind, the left door, right beside his ear. Then nothing.*
 DANIEL: He's going around the car.
 
 **6. Three hits (1:56)**
-*Total quiet. WHAM. He lands on the hood, the whole car drops.*
+*Total quiet. Flash: he stands right in front of the car, both fists on the hood. Dark. In the dark a great weight comes onto the car: the front goes down, the springs groan, the drops jump off the glass. One flash is missing. Then light: he kneels on the hood, his glove flat on the windshield, the black hood right in front of us. The appearance sound again, short.*
 
-*Hit one: a small star in the glass.*
+*Hit one: a dull, heavy knock on a car window. The glass bends and holds. Nothing breaks.*
 NINA: Daniel! What was that?
-*Hit two: cracks run over the whole windshield, it bends inwards.*
+*Hit two: harder and deeper. Cracks run over the whole windshield. The steel stays outside.*
 DANIEL: He's breaking the glass!
 NINA *(screaming)*: Stay in the car! Don't get out!
 *Hit three: the glass explodes into the car. Rain and wind roar in.*
 
-**7. He comes in (2:06)**
-*Without stopping he pushes the pipe through the hole. It slams into the headrest beside Daniel's ear. He crawls in over the broken glass, one arm reaching.*
+**7. He comes in (2:07)**
+*He throws the steel away, and in the same moment his hands come through the hole. The first snatch closes on air, the second has the jacket. Out on the road, low and far, the steel drops: tong ... tang, tang.*
 
 DANIEL *(screaming)*: He's coming in! He's coming in!
-*Click. A belt opens, right behind him. Daniel stops moving.*
+*He pulls, again and again, the belt holds Daniel back. Then, behind him: click. A second belt opens, and the display turns red. The one in front does not stop for a moment.*
 NINA *(horrified, slow)*: Daniel... the second belt just opened. Who's in there with you?
 
 **8. Behind the seat (2:13)**
-*In the mirror a dark head comes up in front of the rear window. Two black gloves come over the seat, close on his jacket and pull him back, hard. He fights, kicks the door open and falls out.*
+*In the mirror a dark head comes up in front of the rear window. A black glove slides over Daniel's mouth, another one closes on his collar. One pulls from the front, one from behind, both at the same time. He fights, kicks the door open and falls out.*
 
 NINA *(screaming, her voice cracks)*: Daniel, don't get out! Don't get out!
 
 **9. The run (2:20)**
-*Ghost 1 pulls the pipe out and slides off the hood. We run with Daniel, back down the road, away from the car. The hazards behind us throw his long shadow ahead. Next flash: a second, taller shadow, with the steel beside it. He looks back, slips, falls hard. The scraping behind gets faster and closer. Nina's voice gets smaller.*
+*Ghost 1 slides off the hood and picks the steel up from the road. We run with Daniel, back down the road, away from the car. The hazards behind us throw his long shadow ahead. Next flash: a second, taller shadow, with the steel beside it. He looks back, slips, falls hard. The scraping behind gets faster and closer. Nina's voice gets smaller.*
 
 **10. The end (2:35)**
 *He lies on his back, rain in his eyes, and crawls backwards. His head touches two boots: Ghost 2 is already there. Ghost 1 stands over him.*
@@ -122,8 +122,12 @@ NINA *(tiny, broken, from the car far away)*: Daniel? Tell me you're still in th
 
 - Every sound sits where it happens and turns with his head. Everything that comes closer starts far away.
 - The steel is pulled one jerk per step, in time with the steps you see.
-- Quiet before every loud moment: before the landing, and after the click of the belt.
-- Three hits, each one bigger: hood and a crack / the whole pane / everything at once.
+- Daniel sits in a closed car in the rain, and so do we: no footsteps from far away, only a dull weight in the ground when he is close. The steel comes through the glass without its sharp edge.
+- Quiet before the loud moments: before he gets onto the car, and at the click of the belt.
+- Getting onto the car is weight, not a crash: one deep soft blow, then the springs groan while the car swings out.
+- Three hits, each one bigger: a dull knock, nothing breaks / a deeper blow and cracks / everything at once.
+- The steel falls on the road outside: low, far, wet, two or three touches. For that moment the storm steps back a little.
+- Two film sounds: one for his first appearance (again, short, when he is at the glass), and one that climbs through the whole attack and stops dead with the picture.
 - Heart and breath only from the moment he is really afraid.
 - No bells, no chimes.
 

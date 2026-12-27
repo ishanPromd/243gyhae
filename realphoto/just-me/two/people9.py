@@ -30,7 +30,8 @@ class Ghost:
         D,P=S['D'],S['P']; S6.put(s.c,_put(Ghost.W if S.get('wide') else Ghost.G,s.ci,D,P)); S6.put(s.t,Ghost.L.G.put(D,P)); h=IX['Head']; n=IX['neck_01']; S6.put(s.h,(s.hv-[0,0,1.50])@D[h].T+P[n]+D[h]@np.array([0,.0,.045]))
         for q,(p,y,z,k) in S['H'].items():
             y=nz(y); z=nz(np.array(z)-y*(np.array(z)@y)); M=np.stack([np.cross(y,z),y,z],1); fd=nz(p-P[IX['lowerarm_'+q]]); f=M.T@fd; th=math.acos(max(-1,min(1,f[1]))); ax=np.cross([0,1.,0],f); B=np.eye(3) if np.linalg.norm(ax)<1e-5 else rot(ax,min(th,1.2)*.8); a,b=fing('open'),fing('tight'); c=a*(1-k)+b*k; v=s.hh[q].pose(curl=c[:12].reshape(4,3),thumb=c[12:16],spread=c[16],B=B)*1.08; B6.put(s.g[q],v@M.T+p)
-        if s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()
+        if s.p and S['pipe'] is None: s.p.hide_render=True
+        elif s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()
 def _put(G,i,D,P):
     o=np.zeros((len(i),3))
     for k in range(4): j=G.I[i,k]; o+=G.W[i,k,None]*(np.einsum('nij,nj->ni',D[j],G.L[k][i])+P[j])
@@ -42,6 +43,12 @@ class Dan(Daniel):
         H=OA.H; sh=T['sh']; o=[]; j=lambda a,f,q:a*np.array([A.noise(t,f,q),A.noise(t,f*1.1,q+3),A.noise(t,f*.9,q+6)])
         ex={1:dict(guard=H((-.10,.36,1.12),(-.42,.12,.90),(-.15,.96,-.10),'open',(.7,-.1,-.7)),cover=H((-.215,.235,1.100),(-.62,.02,.78),(-.10,.95,.15),'open',(.8,.0,-.6)),push=H((-.185,.40,1.045),(-.10,.30,.95),(-.05,.95,-.28),'open',(.7,-.2,-.7)),push2=H((-.175,.455,1.085),(-.14,.34,.93),(-.05,.93,-.34),'open',(.7,-.2,-.7)),froz=H((-.150,.300,.985),(-.30,.55,.78),(-.05,.80,-.60),'open',(.75,-.3,-.6)),froz2=H((-.130,.260,.965),(-.45,.40,.80),(-.10,.80,-.60),'open',(.75,-.3,-.6)),claw=dict(H((0,0,0),(-.70,-.52,.49),(-.35,-.62,-.70),'grip',(.7,.3,-.6)),p=sh+np.array([.205,.315,.020]))),
             -1:dict(cover=H((-.515,.225,1.115),(.60,.02,.80),(.10,.95,.12),'open',(-.8,.0,-.6)),push=H((-.545,.40,1.050),(.10,.30,.95),(.05,.95,-.28),'open',(-.7,-.2,-.7)),push2=H((-.52,.455,1.095),(.14,.34,.93),(.05,.93,-.34),'open',(-.7,-.2,-.7)),froz=H((-.590,.300,.985),(.30,.55,.78),(.05,.80,-.60),'open',(-.75,-.3,-.6)),froz2=H((-.61,.260,.965),(.45,.40,.80),(.10,.80,-.60),'open',(-.75,-.3,-.6)),claw=dict(H((0,0,0),(.70,-.52,.49),(.35,-.62,-.70),'grip',(-.7,.3,-.6),side=-1),p=sh+np.array([-.205,.315,.020])))}
+        F=t+A.X0; S=N1.one(F) if A.SN1-.1<F<A.CUT+.5 else None
+        if S:                                                                            # his hands close round the arms that hold him, and push
+            for sd,q,n in ((1,'l','gr'),(-1,'r','gl')):
+                w,el=S['P'][IX['hand_'+q]],S['P'][IX['lowerarm_'+q]]; d=nz(w-el); c=w-d*(.115 if q=='l' else .125); a=nz(c-(sh+np.array([sd*.17,0,0]))); u=np.array([-sd*.30,.30,.90]); y=nz(u-d*(u@d)); z=a-y*(a@y); z=nz(z-d*(z@d)*.6); ex[sd][n]=dict(H((0,0,0),y,z,.5*fing('open')+.5*fing('grip'),(sd*.75,-.1,-.65),side=sd),p=c-y*.075-z*.070)
+            S=N1.two(F)
+            if S: w,el=S['P'][IX['hand_r']],S['P'][IX['lowerarm_r']]; d=nz(w-el); c=w-d*.10; z=np.array([-.15,-.95,-.10]); z=nz(z-d*(z@d)); y=nz(np.cross(z,d)); y=y if y[2]>0 else -y; ex[1]['claw']=dict(H((0,0,0),y,z,.45*fing('open')+.55*fing('grip'),(.8,.2,-.6)),p=c-y*.070-z*.072)
         for side,K in ((-1,A.LKP),(1,A.RKP)):
             g=lambda n:ex[side][n] if n in ex[side] else (OA.RP if side>0 else OA.LP)[n]
             for (a,x),(b,y) in zip(K,K[1:]):
@@ -57,8 +64,8 @@ class Dan(Daniel):
         T=Daniel.set(s,t); R=N1.fists(t+A.X0)
         if R:                                                                            # where the gloves hold it, the cloth is bunched up and pulled
             o=s.d.co; n=len(o.data.vertices); X=np.empty(n*3,'f4'); o.data.vertices.foreach_get('co',X); X=X.reshape(-1,3); Y=X.copy()
-            for c,k,pl in R:
-                d=X-c; r=np.linalg.norm(d*[1,.8,1],axis=1); w=np.exp(-(r/.085)**2); Y+=(k*w)[:,None]*(-.45*d+np.array([0,.022,0]))+(pl*np.exp(-(r/.16)**2))[:,None]*np.array([0,.012,.030]); Y+=(k*.006*np.exp(-(r/.13)**2)*np.sin(np.arctan2(d[:,2],d[:,0])*7.))[:,None]*np.array([0,1.,0])
+            for c,k,pl,dr in R:
+                d=X-c; r=np.linalg.norm(d*[1,.8,1],axis=1); w=np.exp(-(r/.085)**2); Y+=(k*w)[:,None]*(-.45*d+np.array([0,.022,0]))+(pl*np.exp(-(r/.16)**2))[:,None]*np.array(dr); Y+=(k*.006*np.exp(-(r/.13)**2)*np.sin(np.arctan2(d[:,2],d[:,0])*7.))[:,None]*np.array([0,1.,0])
             B6.put(o,Y)
         return T
 class People:
