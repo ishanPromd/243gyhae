@@ -38,7 +38,7 @@ ev=[(S1,.98,1.62),(S2,.10,1.55),(S1,2.80,4.45),(S2,7.43,9.1),(S1,5.74,8.3),(S2,1
 rs=[a_ for a_,s in ST if s not in (1,'r')] or [a_ for a_,s in ST]
 for i,a_ in enumerate(rs[::2]): S_['_e'],u,v=ev[i%6][0],*ev[i%6][1:]; x=cut(S_['_e'],u,min(v,u+1.0),.05,.35); x=x/rms(x); add(d,L(a_)+.08,x,.85)              # now and then an edge catches the road and it cries out
 IN_=lambda x,f1,f2:filt(filt(x,f1,'low',1),f2,'low',2)+.35*filt(x,[180,420],'band',1)              # through closed windows and doors: the edge is gone, the groan stays
-nr=up(np.clip((14.-_R)/9.,0,1)); d=IN_(d,900,2400)*(1-nr)+IN_(d,1500,3600)*nr; obj('steel',d*db(-19.5)*env([(-200,-1.5),(L(75),-1.5),(L(88),0.),(L(94),1.),(60,1.)]),PIPE,8.,.82,wet=.12,muf=.26)
+nr=up(np.clip((14.-_R)/9.,0,1)); d=IN_(d,900,2400)*(1-nr)+IN_(d,1500,3600)*nr; obj('steel',d*db(-19.5)*env([(-200,-1.5),(L(75),-1.5),(L(88),0.),(L(94),1.),(L(110),1.),(L(115),-11.),(60,-11.)]),PIPE,8.,.82,wet=.12,muf=.26)
 x=cut(S2,13.15,16.7,.35,.6); obj('steel',put(L(66.2),IN_(x/rms(x),900,2200)*db(-18.5)),(P.XM-.3,P.SPY,.1),8.,.70,wet=.5,muf=.32)              # the first sign: one long quiet scrape far in front
 # ---------- the lights die ----------
 tick('lights')

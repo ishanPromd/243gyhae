@@ -83,25 +83,26 @@ class Ghost:
         if s.p and S['pipe'] is None: s.p.hide_render=True
         elif s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()
 OA=A.OA
+GZ=.112                                                                                  # the thick sleeve lies between his hand and the arm
 class Dan(Daniel):
     def seat(s,t,T):
         """the first half's postures and some new ones"""
         H=OA.H; sh=T['sh']; o=[]; j=lambda a,f,q:a*np.array([A.noise(t,f,q),A.noise(t,f*1.1,q+3),A.noise(t,f*.9,q+6)])
-        ex={1:dict(guard=H((-.10,.36,1.12),(-.42,.12,.90),(-.15,.96,-.10),'open',(.7,-.1,-.7)),cover=H((-.215,.235,1.100),(-.62,.02,.78),(-.10,.95,.15),'open',(.8,.0,-.6)),push=H((-.185,.40,1.045),(-.10,.30,.95),(-.05,.95,-.28),'open',(.7,-.2,-.7)),push2=H((-.175,.455,1.085),(-.14,.34,.93),(-.05,.93,-.34),'open',(.7,-.2,-.7)),froz=H((-.150,.300,.985),(-.30,.55,.78),(-.05,.80,-.60),'open',(.75,-.3,-.6)),froz2=H((-.130,.260,.965),(-.45,.40,.80),(-.10,.80,-.60),'open',(.75,-.3,-.6)),claw=dict(H((0,0,0),(-.70,-.52,.49),(-.35,-.62,-.70),'grip',(.7,.3,-.6)),p=sh+np.array([.205,.315,.020]))),
-            -1:dict(cover=H((-.515,.225,1.115),(.60,.02,.80),(.10,.95,.12),'open',(-.8,.0,-.6)),push=H((-.545,.40,1.050),(.10,.30,.95),(.05,.95,-.28),'open',(-.7,-.2,-.7)),push2=H((-.52,.455,1.095),(.14,.34,.93),(.05,.93,-.34),'open',(-.7,-.2,-.7)),froz=H((-.600,.195,.865),(.30,.55,.78),(.05,.80,-.60),'open',(-.75,-.3,-.6)),froz2=H((-.615,.165,.855),(.45,.40,.80),(.10,.80,-.60),'open',(-.75,-.3,-.6)),claw=dict(H((0,0,0),(.70,-.52,.49),(.35,-.62,-.70),'grip',(-.7,.3,-.6),side=-1),p=sh+np.array([-.205,.315,.020])))}
+        ex={1:dict(guard=H((-.10,.36,1.12),(-.42,.12,.90),(-.15,.96,-.10),'open',(.7,-.1,-.7)),cover=H((-.215,.235,1.100),(-.62,.02,.78),(-.10,.95,.15),'open',(.8,.0,-.6)),push=H((-.185,.40,1.045),(-.10,.30,.95),(-.05,.95,-.28),'open',(.7,-.2,-.7)),push2=H((-.175,.455,1.085),(-.14,.34,.93),(-.05,.93,-.34),'open',(.7,-.2,-.7)),froz=H((-.150,.300,.985),(-.30,.55,.78),(-.05,.80,-.60),'open',(.75,-.3,-.6)),froz2=H((-.130,.260,.965),(-.45,.40,.80),(-.10,.80,-.60),'open',(.75,-.3,-.6)),duck=H((-.072,.130,.782),(-.25,.35,.90),(-.10,.85,-.50),'open',(.8,-.3,-.6)),claw=dict(H((0,0,0),(-.70,-.52,.49),(-.35,-.62,-.70),'grip',(.7,.3,-.6)),p=sh+np.array([.205,.315,.020]))),
+            -1:dict(cover=H((-.515,.225,1.115),(.60,.02,.80),(.10,.95,.12),'open',(-.8,.0,-.6)),push=H((-.545,.40,1.050),(.10,.30,.95),(.05,.95,-.28),'open',(-.7,-.2,-.7)),push2=H((-.52,.455,1.095),(.14,.34,.93),(.05,.93,-.34),'open',(-.7,-.2,-.7)),froz=H((-.600,.195,.865),(.30,.55,.78),(.05,.80,-.60),'open',(-.75,-.3,-.6)),froz2=H((-.615,.165,.855),(.45,.40,.80),(.10,.80,-.60),'open',(-.75,-.3,-.6)),duck=H((-.668,.112,.772),(.25,.35,.90),(.10,.85,-.50),'open',(-.8,-.3,-.6)),claw=dict(H((0,0,0),(.70,-.52,.49),(.35,-.62,-.70),'grip',(-.7,.3,-.6),side=-1),p=sh+np.array([-.205,.315,.020])))}
         F=t+A.X0; S=People.I.a.bank(F) if A.GLV1<F<A.CUT+.3 else None
         if S:                                                                            # his hands close round the arms that hold him, and push
             for sd,q,n in ((1,'l','gr'),(-1,'r','gl')):
-                w,el=S['P'][IX['hand_'+q]],S['P'][IX['lowerarm_'+q]]; d=nz(w-el); c=w-d*(.115 if q=='l' else .125); a=nz(c-(sh+np.array([sd*.17,0,0]))); u=np.array([-sd*.30,.30,.90]); y=nz(u-d*(u@d)); z=a-y*(a@y); z=nz(z-d*(z@d)*.6); ex[sd][n]=dict(H((0,0,0),y,z,.5*fing('open')+.5*fing('grip'),(sd*.75,-.1,-.65),side=sd),p=c-y*.075-z*.070)
+                w,el=S['P'][IX['hand_'+q]],S['P'][IX['lowerarm_'+q]]; d=nz(w-el); c=w-d*(.115 if q=='l' else .125); a=nz(c-(sh+np.array([sd*.17,0,0]))); u=np.array([-sd*.30,.30,.90]); y=nz(u-d*(u@d)); z=a-y*(a@y); z=nz(z-d*(z@d)*.6); ex[sd][n]=dict(H((0,0,0),y,z,.5*fing('open')+.5*fing('grip'),(sd*.75,-.1,-.65),side=sd),p=c-y*.075-z*GZ); ex[sd]['o'+n]=dict(ex[sd][n],p=ex[sd][n]['p']+np.array([sd*.11,-.03,-.06]),f=fing('open'))
             S=People.I.b.bank(F)
-            if S: w,el=S['P'][IX['hand_r']],S['P'][IX['lowerarm_r']]; d=nz(w-el); c=w-d*.10; z=np.array([-.15,-.95,-.10]); z=nz(z-d*(z@d)); y=nz(np.cross(z,d)); y=y if y[2]>0 else -y; ex[1]['claw']=dict(H((0,0,0),y,z,.45*fing('open')+.55*fing('grip'),(.8,.2,-.6)),p=c-y*.070-z*.072)
+            if S: w,el=S['P'][IX['hand_r']],S['P'][IX['lowerarm_r']]; d=nz(w-el); c=w-d*.10; z=np.array([-.15,-.95,-.10]); z=nz(z-d*(z@d)); y=nz(np.cross(z,d)); y=y if y[2]>0 else -y; ex[1]['claw']=dict(H((0,0,0),y,z,.45*fing('open')+.55*fing('grip'),(.8,.2,-.6)),p=c-y*.070-z*.082)
         for side,K in ((-1,A.LKP),(1,A.RKP)):
             g=lambda n:ex[side][n] if n in ex[side] else (OA.RP if side>0 else OA.LP)[n]
             for (a,x),(b,y) in zip(K,K[1:]):
                 if t<=b: break
             p,q=g(x),g(y); u=float(OA.mj((t-a)/(b-a)))
             if x==y: h=dict(p=p['p'].copy(),y=p['y'],z=p['z'],f=p['f'],e=p['e'])
-            else: G=OA.slerp(OA.frm(p),OA.frm(q),u); d=np.linalg.norm(q['p']-p['p']); fu=float(OA.mj((t-a)/(b-a)*1.25)); h=dict(p=p['p']*(1-u)+q['p']*u+(np.array([-.13,-.02,-.03]) if y=='gl' else np.array([0,-.10*d,.16*d]))*math.sin(pi*u)*(1 if d>.12 else 0),y=G[:,1],z=G[:,2],f=p['f']*(1-fu)+q['f']*fu,e=p['e']*(1-u)+q['e']*u)
+            else: G=OA.slerp(OA.frm(p),OA.frm(q),u); d=np.linalg.norm(q['p']-p['p']); fu=float(OA.mj((t-a)/(b-a)*1.25)); h=dict(p=p['p']*(1-u)+q['p']*u+np.array([0,-.10*d,.16*d])*math.sin(pi*u)*(1 if d>.12 and 'duck' not in (x,y) and y not in ('gl','gr') else 0),y=G[:,1],z=G[:,2],f=p['f']*(1-fu)+q['f']*fu,e=p['e']*(1-u)+q['e']*u)
             f=A.fearp(t); W_=('w','wl','wt','low','wi','lk1'); free=x not in W_ and y not in W_; h['p']=h['p']+(j(.0045,.6,side+2)+j(.0034*f,4.6,side+5) if free else j(.0012*f,5.,side+5)); h['f']=h['f']+.05*np.r_[np.repeat([A.noise(t,.5,i+side) for i in range(4)],3),np.zeros(5)]*(1 if free else .4)
             if free: h['f']=h['f']+.05*max(0,f-.5)*np.r_[np.repeat([A.noise(t,6.,i+side) for i in range(4)],3),np.zeros(5)]
             o.append(h)
