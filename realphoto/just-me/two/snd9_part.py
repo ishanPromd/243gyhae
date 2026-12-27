@@ -1,8 +1,9 @@
 # ---------- where things are ----------
-F=lambda f:f-P.X0; L=P.L_; HIT1,HIT2,HIT3,THROW,DROP,SN1,SN2,GRR,HV,CLICK,RISE,GRABF,PULL1,PULL2,CUT,LAND,GONE,DIE,NEAR=P.HIT1,P.HIT2,P.HIT3,P.THROW,P.DROP,P.SN1,P.SN2,P.GRR,P.HV,P.CLICK,P.RISE,P.GRABF,P.PULL1,P.PULL2,P.CUT,P.LAND,P.GONE,P.DIE,P.NEAR; APP=os.environ.get('APP','A'); CLX=os.environ.get('CLX','3')
-_R=np.array([N1.roady(min(x+P.X0,GONE-.01)) for x in _tc]); my=lambda x:float(np.interp(x,_tc,_R))
+F=lambda f:f-P.X0; L=P.L_; HIT1,HIT2,HIT3,THROW,DROP,GLV1,GLV2,WHL,SN2,GRR,HV,CLICK,RISE,GRABF,PULL1,PULL2,CUT,LAND,GONE,DIE,NEAR=P.HIT1,P.HIT2,P.HIT3,P.THROW,P.DROP,P.GLV1,P.GLV2,P.WHL,P.SN2,P.GRR,P.HV,P.CLICK,P.RISE,P.GRABF,P.PULL1,P.PULL2,P.CUT,P.LAND,P.GONE,P.DIE,P.NEAR; APP=os.environ.get('APP','A'); CLX=os.environ.get('CLX','3')
+FW=lambda f:N1.STILL+f-N1.FA                                                          # his last steps to the car are the same walk
+_R=np.array([N1.roady(min(x+P.X0,GONE-.01)) if x+P.X0<115.2 else N1.roady(min(FW(x+P.X0),N1.STILL+.02))+N1._FD[1] for x in _tc]); my=lambda x:float(np.interp(x,_tc,_R))
 FOOT=lambda s:(lambda x:np.array([P.XM-s*.10,my(x),.05])); PIPE=lambda x:np.array([P.XM-.42,my(x)+1.0,.05]); HOOD=(-.25,1.75,1.0); GLS=(-.25,.78,1.18); HOLE=(-.24,.72,1.20); EARL=(-.52,-.10,1.12); TRK=lambda dy,z=1.:(lambda x:(lambda q:np.array([q[0],q[1]+dy,z]))(P.truck(x)))
-ST=[(a,s) for a,s,y in N1.steps_()]
+ST=[(a,s) for a,s,y in N1.steps_()]; ST2=[(a-N1.STILL+N1.FA,s) for a,s in ST if a>N1.STILL-1.7]+[(N1.FA+.02,'r')]
 # ---------- voices ----------
 tick('voices')
 smooth=lambda x,r=.40,ms=60:x*(lambda e:(np.maximum(e,.06*e.max())/e.max())**(-r))(np.sqrt(np.maximum(uniform_filter1d(x**2,int(ms/1000*SR)|1),0)+1e-12))
@@ -28,18 +29,17 @@ obj('truck',put(L(59.35),lv(sec('rattle',2.2,3.9,.25,.8),-25)),(.15,.75,.95),.8,
 # ---------- the man: heavy steps and an old pipe pulled over wet asphalt, one jerk per step ----------
 tick('man')
 BO=onsets('boots',.42,.10)
-for i,(a_,s) in enumerate(ST):
+for i,(a_,s) in enumerate(ST+ST2):
     y_=my(L(a_)); q=1. if s in (1,'r') else -1.
     if y_>9.2: continue                                                                  # he sits in a closed car in the rain: far away nobody hears a boot
     k=BO[(i*7)%len(BO)]; x=lv(sec('boots',max(0,k-.01),k+.34,.004,.12),-20); g=float(np.interp(y_,[4.,9.2],[-3.,-14.])); obj('steps',put(L(a_)-.012,filt(x,260,'low',2)*db(g+4)),FOOT(q),5.,.9,wet=.05,muf=.30)
-S3=bedcut(load('steel3'),1.5,.8); S3/=rms(S3); S1=load('steel1'); S2=load('steel2'); tp=np.array([N1.tipspeed(x+P.X0) if P.WALK-.3<x+P.X0<GONE else 0. for x in _tc]); tp=np.convolve(tp,np.hanning(9)/np.hanning(9).sum(),'same'); a=up(np.clip(tp/.95,0,1.5)); d=S3*a**1.15+.55*filt(S3,1500,'high',1)*a**2.2
+S3=bedcut(load('steel3'),1.5,.8); S3/=rms(S3); S1=load('steel1'); S2=load('steel2'); tp=np.array([N1.tipspeed(x+P.X0) if P.WALK-.3<x+P.X0<GONE else N1.tipspeed(FW(x+P.X0))*P.ease(x+P.X0,115.45,.5)*(1-P.ease(x+P.X0,N1.BOW-.04,.12)) if 115.4<x+P.X0<N1.BOW+.1 else 0. for x in _tc]); tp=np.convolve(tp,np.hanning(9)/np.hanning(9).sum(),'same'); a=up(np.clip(tp/.95,0,1.5)); d=S3*a**1.15+.55*filt(S3,1500,'high',1)*a**2.2
 ev=[(S1,.98,1.62),(S2,.10,1.55),(S1,2.80,4.45),(S2,7.43,9.1),(S1,5.74,8.3),(S2,19.18,21.6)]
 rs=[a_ for a_,s in ST if s not in (1,'r')] or [a_ for a_,s in ST]
 for i,a_ in enumerate(rs[::2]): S_['_e'],u,v=ev[i%6][0],*ev[i%6][1:]; x=cut(S_['_e'],u,min(v,u+1.0),.05,.35); x=x/rms(x); add(d,L(a_)+.08,x,.85)              # now and then an edge catches the road and it cries out
 IN_=lambda x,f1,f2:filt(filt(x,f1,'low',1),f2,'low',2)+.35*filt(x,[180,420],'band',1)              # through closed windows and doors: the edge is gone, the groan stays
 nr=up(np.clip((14.-_R)/9.,0,1)); d=IN_(d,900,2400)*(1-nr)+IN_(d,1500,3600)*nr; obj('steel',d*db(-19.5)*env([(-200,-1.5),(L(75),-1.5),(L(88),0.),(L(94),1.),(60,1.)]),PIPE,8.,.82,wet=.12,muf=.26)
 x=cut(S2,13.15,16.7,.35,.6); obj('steel',put(L(66.2),IN_(x/rms(x),900,2200)*db(-18.5)),(P.XM-.3,P.SPY,.1),8.,.70,wet=.5,muf=.32)              # the first sign: one long quiet scrape far in front
-for i,(tj,dd) in enumerate(P.JUMP): x=cut(S1 if i%2 else S2,*((5.74,6.55) if i%2 else (7.43,8.25)),.03,.12); x=IN_(x/rms(x),1400,3400); d0=P.JUMP[i-1][1] if i else 19.; obj('steel',put(L(tj)-.42,x*db(-14.+i*1.2)),lambda q,tj=tj,d0=d0,dd=dd:np.array([P.XM-.3,np.interp(q,[L(tj)-.42,L(tj)+.30],[d0,dd]),.1]),6.,.8,wet=.18,muf=.30)              # in the dark he comes nearer all at once
 # ---------- the lights die ----------
 tick('lights')
 for a_,g in ((DIE,-9),(DIE+.22,-14),(DIE+.40,-12),(DIE+.74,-5.5)): obj('car',put(L(a_)-.02,nm(sec('relay',.0,.26,.002,.08))*db(g)),(-.30,.75,.75),.8,.5,True,.3)
@@ -55,13 +55,13 @@ tick('hits')
 kick=lambda x,g,a=1.2:body(nm(x),a)*db(g)
 def bang(t0,x,p,ref=1.2,wet=.5,lfe=.8,cab=True): obj('hit',put(t0,x),p,ref,.5,cab,wet=wet,lfe=lfe)
 low=lambda x,f,o=2:filt(x,f,'low',o)
-W_=L(NEAR+.06); bang(W_,low(nm(sec('hoodmove',2.08,2.62,.01,.15)),900)*db(-13),(-.35,2.2,1.0),1.1,.3,.4)                                        # two hands on the metal
+PO=[.17,1.67,3.39,5.56,7.53]; ring=lambda i:sec('pole',PO[i]-.01,PO[i]+1.3,.002,.8)
+W_=L(N1.BOW+.46); bang(L(N1.BOW+.43),low(nm(cut(ring(2),0,.5,.002,.3)),1200)*db(-19),(-1.05,2.05,1.05),1.1,.35,.1); bang(W_,low(nm(sec('hoodmove',2.08,2.62,.01,.15)),900)*db(-13),(-.35,2.2,1.0),1.1,.3,.4)                                        # two hands on the metal
 # in the dark a great weight comes down on the bonnet: no crash, a deep soft blow, then the springs groan and swing out
 W_=L(LAND); bang(W_-.05,low(kick(sec('bodythud',8.77,10.2,.003,.5),1.),700),HOOD,1.4,.4,1.); bang(W_-.03,low(kick(sec('hooddeep',0,2.6,.002,1.),4.5),1300),HOOD,1.4,.5,1.); bang(W_+.10,low(kick(sec('hoodjump',22.68,24.4,.004,.6),-3.),1500),(-.05,1.6,1.0),1.4,.45,.8)
 for a_,u,v,g,p in ((.02,4.18,5.1,-7.,(-.30,1.2,.55)),(.36,40.52,41.35,-9.,(-.55,1.3,.45)),(.74,39.42,40.3,-13.,(.45,1.3,.45)),(1.10,43.16,43.9,-16.,(-.5,1.2,.45)),(1.50,37.4,38.2,-18.,(.4,1.2,.45))): bang(W_+a_,low(nm(sec('susprattle' if u<10 else 'suspcreak',u,v,.02,.3)),2600,1)*db(g),p,.9,.35,.5)
 bang(W_+.05,lv(sec('rattle',2.2,3.6,.03,.9),-23),(.15,.75,.95),.8); bang(W_+.05,lv(sec('seat',2.45,3.6,.03,.3),-21),(-.37,-.25,.75),.6,.3,0.); bang(L(LAND+.60),low(nm(sec('slap2',.02,.4,.004,.15)),1100)*db(-9.),(.04,.86,1.16),.9,.3,.2)              # his glove on the glass
 for a_,u,v,g,px in ((LAND+1.30,4.38,4.95,-11,-.3),(HIT1+.95,6.62,7.4,-12,-.1),(HIT1+1.55,3.7,4.2,-14,-.4),(HIT2+1.2,8.05,8.7,-11,-.1),(HIT2+2.1,8.78,9.4,-12,-.35),(HIT2+3.1,10.18,10.75,-11,-.1)): bang(L(a_),filt(nm(sec('hoodmove',u,v,.01,.15)),1700,'low',1)*db(g),(px,1.75,1.0),1.1,.35,.4)              # the metal gives under his boots
-PO=[.17,1.67,3.39,5.56,7.53]; ring=lambda i:sec('pole',PO[i]-.01,PO[i]+1.3,.002,.8)
 def swing(t0,g): obj('hit',put(t0-.24,sec('whoosh',0,.45,.01,.08,-20)*db(g)),lambda x:(-.25,1.35,np.interp(x,[t0-.25,t0],[2.0,1.25])),1.4,.5,wet=.1,muf=.5)
 # first blow: a knock on a car window, dull and heavy; nothing breaks, nothing rings
 W_=L(HIT1); swing(W_,0); bang(W_-.012,kick(filt(low(sec('carhit',12.93,13.7,.002,.3),1900),330,'high',2),2.5,1.2),GLS,1.0,.5,.6); bang(W_-.012,kick(filt(low(sec('carhit',7.72,8.5,.002,.3),1700),380,'high',2),-1.,1.2),GLS,1.0,.5,.5); bang(W_-.012,kick(low(sec('carhit',12.93,14.2,.002,.5),2600,1),4.5,1.3),GLS,1.1,.5,1.); bang(W_-.012,kick(low(sec('paneshake',3.98,4.9,.002,.4),1800,1),3.,1.3),GLS,1.1,.45,1.); bang(W_-.010,kick(low(sec('bodythud',2.80,4.0,.002,.5),900),0.),HOOD,1.3,.4,.9); bang(W_+.02,low(nm(ring(0)),700)*db(-15),(-.25,1.0,1.3),1.,.3,0.); bang(W_+.05,lv(sec('rattle',2.2,3.2,.01,.6),-25),(.15,.75,.95),.8)
@@ -83,17 +83,23 @@ def tube(am,seed):
 for a_,am,g,sd_ in ((0.,(1.,1.,.22,.05),-6.,1),(.42,(.45,1.,.45,.12),-8.,2),(.71,(.35,1.,.50,.12),-10.,3),(.98,(.2,.8,.4,.1),-17.,4)): obj('pipe',put(W_+a_,nm(tube(am,sd_))*db(g+1.5)),ROAD,2.2,.75,wet=.45,muf=.30)
 for a_,n_,u,v,k,g in ((0.,'pipesmall',.07,.85,.52,-6.),(0.,'pipedrop',2.985,3.40,.60,-6.),(.42,'pipesmall',.32,.9,.60,-6.),(.42,'pipedrop',3.43,3.86,.60,-5.),(.71,'pipesmall',.07,.6,.64,-7.),(.72,'pipedrop',3.865,4.4,.64,-7.),(.98,'pipedrop',6.38,7.1,.66,-14.)): x=sl2(nm(sec(n_,u,v,.002,.12)),k); x=filt(filt(x,1700,'low',1),3200,'low',2)+.5*low(x,420); obj('pipe',put(W_+a_,nm(x)*db(g+1.5)),ROAD,2.2,.75,wet=.40,muf=.60)
 x=sl2(ACT(sec('steel1',2.80,3.5,.08,.3)),.7); obj('pipe',put(W_+1.75,filt(x,1100,'low',2)*db(-25)),lambda q:(np.interp(q,[W_+1.7,W_+2.7],[-3.9,-4.4]),1.9,.05),2.2,.75,wet=.35,muf=.55)              # it rolls out
-# and he is already in: the first snatch closes on air, the second has the jacket, the other hand follows; then he pulls, again and again
-W_=L(SN1); obj('grab',put(W_-.15,low(sec('whoosh',0,.45,.01,.08,-20),1800,1)),lambda x:(-.22,np.interp(x,[W_-.2,W_],[1.0,.30]),1.10),.5,.6,True,.1); obj('grab',put(W_-.01,kick(sec('leather',.4,.8,.004,.15),-7.)),(-.26,.28,1.06),.35,.5,True,.1)
-for a_,u,v,g,px,py in ((SN1-.30,2.0,3.0,-9,-.40,.95),(SN2-.25,.67,1.05,-11,-.05,.85),(GRR+.75,3.1,4.2,-14,-.45,.80),(HV[1][0]+.35,4.3,5.3,-10,-.10,.70),(HV[3][0]-.45,2.2,3.0,-12,-.30,.75),(HV[5][0]+.30,.85,1.5,-12,-.05,.72)): bang(L(a_),nm(sec('crunch',u,v,.05,.3))*db(g),(px,py,1.10),.9,.35,0.)
-for a_,u,v,g in ((SN1-.22,11.72,12.5,-6),(SN2-.12,14.2,14.55,-11),(HV[0][0]+.75,2.6,3.2,-12),(HV[2][0]+.30,.44,1.0,-10),(HV[4][0]+.35,11.72,12.4,-11)): bang(L(a_),low(nm(sec('hoodmove',u,v,.02,.2)),1700,1)*db(g),(-.2,1.4,1.05),1.1,.35,.6)
+# he does not hurry. Two wet gloves come down on the dashboard, one after the other; he leans in through the hole, the bonnet gives under his knees, crumbs of glass crack under his arms
+for W_,x_,g in ((L(GLV1),.02,0.),(L(GLV2),-.62,1.5)): bang(W_-.012,kick(low(sec('slap2',.02,.5,.003,.2),1500),g+3.,1.2),(x_,.95,1.04),.9,.45,.7); bang(W_-.010,kick(low(sec('bodythud',2.80,3.6,.002,.4),500),g-.5),(x_,.95,1.0),1.,.4,.9); bang(W_+.02,filt(nm(sec('crunch',2.0 if x_>-.3 else 3.1,2.9 if x_>-.3 else 3.9,.004,.35)),700,'high',1)*db(g-9),(x_,.93,1.05),.8,.35,0.); bang(W_+.05,lv(sec('rattle',2.2,3.0,.01,.5),-27),(.15,.75,.95),.8)
+for a_,u,v,g,px,py in ((GLV2+.75,.67,1.5,-13,-.30,.95),(WHL-1.0,4.3,5.3,-14,-.10,.92),(CLICK+2.9,2.2,3.0,-19,-.20,.95),(HV[0][0]+.20,3.1,4.2,-12,-.45,.80),(HV[1][0]+.25,.85,1.5,-12,-.05,.80)): bang(L(a_),nm(sec('crunch',u,v,.05,.3))*db(g),(px,py,1.08),.9,.35,0.)
+for a_,u,v,g in ((GLV1-.35,11.72,12.5,-8),(GLV2+.55,2.6,3.2,-12),(WHL-.9,14.2,14.55,-13),(GRABF-.10,.44,1.0,-8),(HV[1][0]+.10,11.72,12.4,-10)): bang(L(a_),low(nm(sec('hoodmove',u,v,.02,.2)),1700,1)*db(g),(-.2,1.4,1.05),1.1,.35,.6)
+# the right glove comes slowly to his face: a wet sleeve over the edge of the glass, then the leather creaks each time the fingers open, a hand's width in front of his eyes
+_ga=P_A=None
+import pose10 as _Q; _ga=_Q.Bank('A'); GH=lambda x:np.asarray(_ga(float(np.clip(x+P.X0,GLV1,CUT)))['H']['r'][0],float)+np.array([.08,-.10,0.])
+obj('hands',put(L(131.40),filt(lv(sec('jacket',.3,1.3,.2,.4),-20)*db(-3),3800,'low',1)),GH,.45,.5,True,.15); obj('hands',put(L(131.95),filt(lv(sec('cloth',8.75,9.45,.12,.3),-20)*db(-5),5000,'low',1)),GH,.45,.5,True,.15)
+for a_,u,v,g in ((132.62,.4,1.2,-3.),(133.72,1.6,2.4,0.),(134.72,3.2,4.0,-3.),(136.98,4.6,5.4,1.)): obj('grab',put(L(a_),lv(sec('leather',u,v,.06,.25),-23+g)),GH,.35,.5,True,.12)
 GJ=[1.17,2.37,3.11,4.44,6.83,9.88]
-for a_,i,g,x_ in ((SN2,1,3.5,.07),(GRR,4,2.5,-.08)): obj('grab',put(L(a_)-.015,kick(sec('grabj',GJ[i]-.02,GJ[i]+.6,.003,.2),g)),eyeoff(x_,.18,-.20),.25,.5,True,.15); obj('grab',put(L(a_)-.012,kick(low(sec('slap',.68,1.0,.002,.12),900),-1.)),eyeoff(x_,.15,-.22),.25,.4,True,.1)
+for a_,i,g,x_ in ((SN2+.01,1,5.,.07),(GRR+.05,4,4.,-.08)): obj('grab',put(L(a_)-.015,kick(sec('grabj',GJ[i]-.02,GJ[i]+.6,.003,.2),g)),eyeoff(x_,.18,-.20),.25,.5,True,.15); obj('grab',put(L(a_)-.012,kick(low(sec('slap',.68,1.0,.002,.12),900),-1.)),eyeoff(x_,.15,-.22),.25,.4,True,.1)
 for i,(a_,k_) in enumerate(HV):
     u,v=((.2,1.0),(1.6,2.4),(3.2,4.0),(4.6,5.4),(6.2,7.0),(1.8,2.6),(3.4,4.2),(.4,1.2),(7.6,8.4))[i]; obj('grab',put(L(a_)-.03,lv(sec('leather',u,v,.03,.25),-17+3*k_)),eyeoff(.10*(-1)**i,.30,-.12),.30,.5,True,.12); obj('grab',put(L(a_)+.02,lv(sec('jacket',.3,1.0,.02,.25),-19+3*k_)),eyeoff(0.,.12,-.20),.25,.5,True,.1); bang(L(a_)+.05,lv(sec('seat',*((6.6,7.4) if i%2 else (2.45,3.3)),.02,.3),-20+3*k_),(-.37,-.25,.8),.5,.3,.3); bang(L(a_)+.09,kick(low(sec('thuds',0. if i%2 else 2.82,.9 if i%2 else 3.7,.002,.4),600),-8.+3*k_),(-.37,-.15,.75),.5,.3,.7)              # the belt holds him with a jolt
     if i in (1,3,4,6): bang(L(a_)+.10,low(nm(sec('suspcreak',(40.52,39.42,43.16,37.4)[i%4],(41.3,40.2,43.9,38.2)[i%4],.03,.3)),2200,1)*db(-14),(-.5,1.2,.45),.9,.3,.4)
 def hb(t0,a,b,g,p): x=ACT(filt(sec('hisbreath',a,b,.25,.35),[90,5200],'band',1)); obj('behind',put(L(t0),x*db(g)),p,.6,.6,True,.12)
-hb(128.05,10.05,12.6,-19,(-.24,.62,1.20)); hb(130.75,17.25,19.2,-21,(-.24,.58,1.19)); hb(132.9,10.05,12.0,-21,(-.25,.55,1.18)); hb(135.2,24.95,26.6,-20,(-.26,.52,1.17))
+HDP=lambda x:np.asarray(_ga(float(np.clip(x+P.X0,HIT3,CUT)))['P'][_Q.IX['Head']],float)+np.array([0.,-.08,.05])
+hb(127.95,10.05,12.6,-15,HDP); hb(131.35,17.25,19.2,-18,HDP); hb(133.55,10.05,12.0,-19,HDP); hb(136.75,24.95,26.2,-18,HDP)
 # ---------- behind him: a belt opens, leather, a breath, then the hands ----------
 tick('behind')
 obj('belt',put(L(CLICK)-.012,nm(sec('unbuckle',.0,.55,.001,.08))*db(5.)),(-.06,-.72,.66),.8,.5,True,.30); obj('belt',put(L(CLICK)+.17,ACT(sec('unbuckle',1.36,2.0,.02,.15))*db(-17)),(-.40,-.80,.95),.8,.5,True,.2)
@@ -147,7 +153,7 @@ swell(L(GONE),-10.,6.5)              # it grows and stops dead
 l_=bedcut(load('lfe',False),3); l_/=rms(l_); y=filt(l_,70,'low',2)*env([(-200,-90),(L(96.),-60),(L(101.3),-29),(L(GONE)+.03,-90),(L(LAND)-.01,-90),(L(LAND)+.02,-24),(L(HIT1)-.3,-46),(L(HIT3)-.02,-50),(L(HIT3)+.02,-22),(L(CLICK)-.3,-38),(L(CLICK),-90),(L(CLICK)+.8,-40),(L(GRABF)-.01,-34),(L(GRABF)+.02,-25),(L(CUT),-24),(60,-24)])[:,None]; b_('dread')[:]+=y; b6('dread')[:,3]+=y.mean(1)
 bA,bB,rk=[load(k_) for k_ in ('boomA','boomB','rock')]; on_=lambda x:x[max(0,int(np.argmax(np.abs(x)>.25*np.abs(x).max()))-int(.006*SR)):]
 bA,bB,rk=[body(nm(on_(x)),1.) for x in (bA,bB,rk)]
-for a_,x,g in ((DIE+.76,bB,-15),(LAND,bA,-5.),(HIT1,bB,-8),(HIT2,bB,-6.5),(HIT3,bA,-4),(HIT3,rk,-8),(SN2,bB,-13),(GRABF+.01,bA,-4.5),(GRABF+.01,rk,-5),(PULL1+.02,bB,-8),(PULL2+.02,bB,-7),(CUT,bA,-6.5)): x=put(L(a_)-.006,x,g); b_('dread')[:]+=x[:,None]; b6('dread')[:,3]+=x*.9; b6('dread')[:,:2]+=x[:,None]*.4
+for a_,x,g in ((DIE+.76,bB,-15),(LAND,bA,-5.),(HIT1,bB,-8),(HIT2,bB,-6.5),(HIT3,bA,-4),(HIT3,rk,-8),(GLV1,bB,-17),(GLV2,bB,-15),(GRABF+.01,bA,-4.),(GRABF+.01,rk,-5),(PULL1+.02,bB,-8),(PULL2+.02,bB,-7),(CUT,bA,-6.5)): x=put(L(a_)-.006,x,g); b_('dread')[:]+=x[:,None]; b6('dread')[:,3]+=x*.9; b6('dread')[:,:2]+=x[:,None]*.4
 # ---------- the two sounds the director chooses: when the man is seen for the first time, and all through the attack ----------
 tick('chosen')
 loud=lambda x:(lambda y,m:max(rms(y[i:i+m]) for i in range(0,max(1,len(y)-m),m//4)))((lambda X,f:np.fft.irfft(X*np.clip(f/150,0,1)**1.2*np.where(f>1500,1.3,1.),len(x)))(np.fft.rfft(x.mean(1) if x.ndim>1 else x),np.fft.rfftfreq(len(x),1/SR)),SR//2)

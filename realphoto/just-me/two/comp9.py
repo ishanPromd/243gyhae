@@ -155,7 +155,7 @@ def sidewindow(I,t,E,B,f,Z):
     i=int(round(t*FPS))+A.X0F
     while _V.i<=i: _V.step()
     return refract(I,t,f,m,((y+.2)/.95*SW0).astype('f4'),((1.385-z)/.373*SH0).astype('f4'),Wet.maps(_V,-1),.11)
-HC=.012; HP_=.011; _W=None
+HC=.012; HP_=float(os.environ.get("HP","0.14")); _W=None
 MANM=[None]
 def windscreen(I,t,E,B,f,Z):
     """what stands behind the glass is seen through the drops on it"""
@@ -165,7 +165,7 @@ def windscreen(I,t,E,B,f,Z):
     d=rays(W,H,1.,B,f); s=(WS1-WS0); L=np.hypot(*s); s=s/L; n=np.array([-s[1],s[0]]) ; k=((WS0-E[1:])@n)/(d[...,1]*n[0]+d[...,2]*n[1]+1e-9); X=E[0]+d[...,0]*k; Yy=E[1]+d[...,1]*k; Zz=E[2]+d[...,2]*k; v=((Yy-WS0[0])*s[0]+(Zz-WS0[1])*s[1])/L; bu=bulge(t+A.X0)
     if bu>0:                                                                              # the bent pane is nearer to his eyes in the middle
         for _ in range(2): off=-bu*np.exp(-(((X+.24)/.30)**2+((v-.50)/.42)**2)); k=((WS0-E[1:])@n+off)/(d[...,1]*n[0]+d[...,2]*n[1]+1e-9); X=E[0]+d[...,0]*k; Yy=E[1]+d[...,1]*k; Zz=E[2]+d[...,2]*k; v=((Yy-off*n[0]-WS0[0])*s[0]+(Zz-off*n[1]-WS0[1])*s[1])/L
-    hw=.70-.13*v; zf=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST); m=(k>0)&(np.abs(X)<hw)&(v>.0)&(v<1.)&(zf>k*1.06); m=cv2.GaussianBlur(m.astype('f4'),(0,0),1.)
+    hw=.70-.13*v; zf=cv2.resize(Z,(W,H),interpolation=cv2.INTER_NEAREST); m=(k>0)&(np.abs(X)<hw)&(v>.0)&(v<1.)&(zf>k*1.06); m=m&~((MANM[0]>.15)&((zf<k+.34)|((cv2.resize(cv2.erode(Z.astype('f4'),np.ones((21,21),'u1')),(W,H),interpolation=cv2.INTER_NEAREST)<k)&(zf<k+.9)))) if t+A.X0>A.GLV2 and MANM[0] is not None else m; m=cv2.GaussianBlur(m.astype('f4'),(0,0),1.)
     if m.max()<.01: return I
     gx,gy,al,fo_=_W.maps(int(round(t*FPS))+A.X0F); mx=((X+.75)/1.5*GW).astype('f4'); my=((1-v)*GH).astype('f4'); s_=lambda q:cv2.remap(q,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); a=s_(al)*m; gx,gy=s_(gx)*m,s_(gy)*m; x,y=np.meshgrid(np.arange(W,dtype='f4'),np.arange(H,dtype='f4')); q=f*.13
     ho=None; I0=I
@@ -248,7 +248,7 @@ def weights(t):
     F=t+A.X0; hz=A.hazard(t); k=float(np.interp(F,[94.2,95.2,97,101.5,110],[1.,.50,.55,.75,1.])); return dict(amb=COL(.62,.80,1.22)*.150*k,haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05,head=COL(1,1,1)*A.headl(t)*11.,dome=COL(0,0,0),torch=COL(0,0,0),trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*.36)
 def blind(t):
     """after every flash his eyes see nothing for a moment: whatever comes nearer, comes nearer in the dark"""
-    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.95,.5))+ease(F,116.05,.35)*(1-ease(F,118.62,.12)); dk=1-.62*ease(F,117.76,.14)*(1-ease(F,118.64,.05)); return 1. if w<=0 else dk*(1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t)))              # the one missing flash: he gets onto the car, and nobody sees how
+    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.95,.5))+ease(F,116.05,.35)*(1-ease(F,118.62,.12)); dk=1-.62*ease(F,117.76,.14)*(1-ease(F,118.64,.05)); return 1. if w<=0 else dk*(1-w*((.74 if F<105 else .90)*(1-A.hazard(t))-.12*A.hazard(t)))              # the one missing flash: he gets onto the car, and nobody sees how
 def cool(I):
     """dead grass in white lamps: pale, not yellow"""
     r,g,b=I[...,0],I[...,1],I[...,2]; y=np.maximum(np.minimum(r,g)-b,0); k=np.exp(-((np.log((r+1e-4)/(g+1e-4))-.05)/.45)**2)*.62; J=I.copy(); J[...,2]=b+y*k; J[...,0]=r-.10*y*k; J[...,1]=g-.12*y*k; return J
@@ -367,7 +367,7 @@ def frame(i):
                 lk=back(t); y_=L.max(-1); y_=np.maximum(y_,1e-6); lim=.27; L=L*(1-lk+lk*.62*np.where(y_>.05,(.05+(lim-.05)*(1-np.exp(-(y_-.05)/(lim-.05)*.42)))/y_,1.))[...,None]        # his eyes close down against the lamps: the road under them never burns out
             if (F_:=t+A.X0)<200 and g in ('head','haz','amb'):                               # the two men stay dark shapes: black wet cloth drinks the light
                 pm=cv2.GaussianBlur((ix==25).astype('f4'),(0,0),.7); q_={'head':.30,'haz':.26-.20*ease(F_,95.,3.) if F_<110 else .014 if F_<A.LAND else .09,'amb':.62 if F_>125 else .8}[g]; q_=q_ if F_<125.4 else q_-(q_-.22)*ease(F_,125.4,.8)*np.clip((D_Z-.58)/.14,0,1); L=L*(1-(1-q_)*pm)[...,None]
-                if g=='head': y_=np.maximum(L.max(-1),1e-6); os.environ.get('DBG') and print('pipe',np.percentile(y_[ix==25],(10,50,90,99)).round(4)); L=L*(1-pm+pm*HC*(1-np.exp(-y_/HC))/y_)[...,None]; pp=cv2.GaussianBlur((ix==24).astype('f4'),(0,0),.8); y_=np.maximum(L.max(-1),1e-6); L=L*(1-pp+pp*HP_*(1-np.exp(-y_/HP_))/y_)[...,None]          # wet dark steel, not a white stick
+                if g=='head': y_=np.maximum(L.max(-1),1e-6); os.environ.get('DBG') and print('pipe',np.percentile(y_[ix==25],(10,50,90,99)).round(4)); L=L*(1-pm+pm*HC*(1-np.exp(-y_/HC))/y_)[...,None]; pp=np.clip(cv2.GaussianBlur(cv2.dilate((ix==24).astype('f4'),np.ones((3,3),'f4')),(0,0),.6),0,1); y_=np.maximum(L.max(-1),1e-6); L=L*(1-pp+pp*HP_*(1-np.exp(-y_/HP_))/y_)[...,None]          # wet dark steel, not a white stick
                                         # behind the glass he is only black; the glove inside the car can be seen
             if g=='scr' and t<0:                                                             # the displays are drawn live; what they showed while rendering must not stay as a coloured seam along a sleeve
                 md=cv2.dilate(((ix==21)|(ix==22)).astype('u1'),np.ones((5,5),'u1'))[...,None]>0; L=np.where(md,np.minimum(L,.006),L)
@@ -382,7 +382,7 @@ def frame(i):
     q=2; dq=rays(w//q,h//q,w/W/q,B,f); zq=cv2.resize(Z,(w//q,h//q),interpolation=cv2.INTER_NEAREST); gl=glow(t,E,dq,zq)
     if inn>.01: P=E.astype('f4')+dq*np.minimum(zq,50)[...,None]; ib=(np.abs(P[...,0])<.86)&(P[...,1]>-2.1)&(P[...,1]<np.where(P[...,2]>1.0,1.25-(P[...,2]-1.0)*2.2,1.2))&(P[...,2]<1.47); gl=gl*(1-inn*cv2.GaussianBlur(ib.astype('f4'),(0,0),.8))[...,None]*(1-.50*inn)
     gl=cv2.resize(gl.astype('f4'),(w,h),interpolation=cv2.INTER_LINEAR); gl=np.where(fm[...,None]>0,G(gl*fm[...,None],1.3)/(G(fm,1.3)+1e-4)[...,None],gl); gl=gl*(1-(.88 if t+A.X0>115 else .60*ease(t+A.X0,95.,3.))*cv2.GaussianBlur((ix==25).astype('f4'),(0,0),.8))[...,None]; I=I+G((air_+gl).astype('f4'),.75)          # the air between far leaves has no hard edges
-    I=np.maximum(cv2.resize(I.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC),0); I=I+.55*(I-G(I,1.6)); I=cool(np.maximum(I,0))*blind(t); I=display(I,t,E,B,f,ix); I=points(I,t,Z,cm); MANM[0]=cv2.resize(cv2.GaussianBlur((ix==25).astype('f4'),(0,0),1.2),(W,H),interpolation=cv2.INTER_LINEAR) if t+A.X0>70 and (ix==25).any() else None; I=windscreen(I,t,E,B,f,Z); I=sidewindow(I,t,E,B,f,Z); I=smear(I,t,Z,ix); I=I+rain(t,cm,Z); I=shards(I,t,Z)
+    I=np.maximum(cv2.resize(I.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC),0); I=I+.55*(I-G(I,1.6)); I=cool(np.maximum(I,0))*blind(t); I=display(I,t,E,B,f,ix); I=points(I,t,Z,cm); MANM[0]=cv2.resize(cv2.GaussianBlur((ix==25).astype('f4'),(0,0),1.2),(W,H),interpolation=cv2.INTER_LINEAR) if t+A.X0>70 and (ix==25).any() else None; I=windscreen(I,t,E,B,f,Z); I=sidewindow(I,t,E,B,f,Z); I=smear(I,t,Z,ix); I=I+rain(t,cm,Z)*(1. if t+A.X0<A.GLV2 or MANM[0] is None else 1-MANM[0][...,None]); I=shards(I,t,Z)
     I=I*expo(t); I=np.minimum(I,60.); b=G(cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA),6); I=I+.085*cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)+.045*cv2.resize(G(cv2.resize(b,(W//16,H//16),interpolation=cv2.INTER_AREA),7),(W,H),interpolation=cv2.INTER_CUBIC); I*=VG; I+=COL(.0008,.0011,.0016)
     n=NB[int(r.integers(5))]; n=np.roll(n,(int(r.integers(1300)),int(r.integers(740))),(0,1)); n=n[::-1] if r.random()<.5 else n; n=cv2.resize(np.ascontiguousarray(n),(W,H),interpolation=cv2.INTER_LINEAR); I=np.maximum(I+n*(.0007+.0062*np.sqrt(np.maximum(I,0)))*COL(1.05,.85,1.2),0); o=1-np.exp(-1.7*I); o=np.clip((o**(1/2.2)-.045)/.955,0,1); o=o+.55*o*(1-o)*(o-.36); ov=overlay(t)
     if ov: c,a,s,y0=ov; o[y0:y0+140]=o[y0:y0+140]*(1-s)*(1-a)+c*a
