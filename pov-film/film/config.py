@@ -57,8 +57,8 @@ T = dict(
     hut_in=1.85, hut_hold=2.30, hut_out=2.85,
     glow=2.60, brake=3.15, jam=4.00,                            # rails, brakes, the board breaks
     horn_far=5.05, look1=5.35, lock=5.75, down1=6.25,           # a train, fifty metres away; it brakes; she fights the wheel
-    crows=6.30, horn=6.85, look2=7.15, down2=7.90,              # thirty metres; from here the horn never lets go
-    horn_full=8.15, head_turn=8.36,                             # fourteen metres, and nothing left to do but watch
+    crows=6.30, horn=6.85, look2=7.15, down2=7.84,              # thirty metres; from here the horn never lets go
+    horn_full=8.15, head_turn=8.46,                             # fourteen metres, and nothing left to do but watch
     freeze_a=9.75, freeze_b=9.85,                               # time does not slow down: on one heartbeat it stops dead
     detach=11.35, hands_in=11.85, hands_out=14.0,
     face=14.95, hand_reveal=16.75, keeper_reveal=17.80, keeper_turn=18.90, keeper_nod=20.25,
@@ -71,7 +71,7 @@ T = dict(
 # milliseconds and the train jumps closer. (seconds on screen; the last ones fall in bullet time)
 BEATS_HELD = [10.85, 11.95, 13.05, 14.10, 15.10, 16.05, 16.95, 17.80, 18.65, 19.45, 20.20, 20.90, 21.50]
 BEATS_FEAR = [4.15, 4.56, 4.96, 5.35, 5.73, 6.10, 6.46, 6.81, 7.14, 7.46, 7.77, 8.07, 8.36, 8.64, 8.90, 9.14, 9.80]      # the last one stands alone in silence
-TUGS = [4.46, 4.96, 6.66, 6.96, 8.24, 9.02]  # she wrenches at the bars; the wheel does not come out
+TUGS = [4.46, 4.96, 6.66, 6.96, 8.27, 9.02]  # she wrenches at the bars; the wheel does not come out
 HUSH = (9.28, 9.36)                    # just before the train reaches her all sound falls away but that one beat
 BEATS_BULLET = [22.05, 22.62, 23.10, 23.50, 23.80]
 SLIP = 0.0045                          # world seconds per held beat (5 cm of train)

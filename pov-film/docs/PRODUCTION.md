@@ -75,8 +75,8 @@ There are no cuts. The camera is a single animated object from frame 1 to frame 
 | 299 | 9.90 | Crows leave the roof of the hut |
 | 315 | 10.45 | The horn begins and never lets go |
 | 324 – 335 | 10.75 – 11.15 | Second look: 30 m |
-| 346 – 360 | 11.5 – 11.95 | Third struggle; she can no longer take her eyes off the lamps |
-| 360 – 373 | 11.96 – 12.4 | Last look: 15 m. At the very end her eyes open wide (28 → 21 mm): the road falls away, the train alone keeps growing until it no longer fits |
+| 346 – 364 | 11.5 – 12.1 | Third struggle; there is only a glance left for the wheel |
+| 363 – 376 | 12.06 – 12.5 | Last look: 15 m. At the very end her eyes open wide (28 → 21 mm): the road falls away, the train alone keeps growing until it no longer fits |
 | 380 | 12.62 | Last yank |
 | 387 – 390 | 12.88 – 12.96 | All sound falls away while the train keeps coming; at 13.40 a single heartbeat |
 | 402 – 405 | 13.35 – 13.45 | On that heartbeat time stops dead, at full speed, in three frames; train 2.6 m away, rain hanging in its light |
@@ -167,7 +167,7 @@ dispersion → vignette → tunnel vision (edges close in on each heartbeat) →
   CC0 skin map, chilled and mottled in the shader, with pores, forehead lines, subsurface light, cold red nose and ears, wet highlights; real eyeballs with a lens over the iris; teeth and tongue; lashes, brows and combed-back wet hair
   as curves.
 - **Clothes:** old waxed-cotton raincoat, matte, with weave, cracked wax along the creases, soaked shoulders and faded edges; placket, snaps, pocket flaps, taped seams, reflective band and drawcord hood; jeans with seams and
-  wet knees; laced boots; fingerless knitted gloves over bare, cold fingers.
+  wet knees; laced boots; fingerless gloves of undyed grey wool over bare, cold fingers.
 - **Grip:** every finger joint is solved to lie on the handlebar grip; thumb closed underneath. Two authored postures: riding, and standing astride the frame with one foot on the
   ground after the crash.
 - **Bicycle:** tyre tread and reflective stripe, spokes with nipples, side-pull brakes on both rims, chain with real links and sprockets, lugs, head badge, ring

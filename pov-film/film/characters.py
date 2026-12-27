@@ -325,7 +325,7 @@ def boots(h, col, mat):
 
 
 def hands(h, col, flesh):
-    """Bare, cold fingers in fingerless knitted gloves with ribbed openings."""
+    """Bare, cold fingers in fingerless gloves of undyed grey wool, pale enough to read as hands against the wet road."""
     along = h.along
     tips = np.zeros(len(h.P))
     for b, (i, w) in h.W.items():
@@ -347,7 +347,7 @@ def hands(h, col, flesh):
                 c = np.array(h.arm.data.bones[f"{f}_{j}_{s}"].head_local) - np.array(n) * 0.007
                 kn = np.maximum(kn, np.exp(-(np.linalg.norm(rest - c, axis=1) / 0.0085) ** 2))
     o.data.attributes.new("knuckles", "FLOAT", "POINT").data.foreach_set("value", kn.astype(np.float32))
-    gl = h.region("RIDER_gloves", col, lambda c, f: sel(c, f) and tips[f].mean() < 0.30, M.knit(), 0.0026, smooth_iter=1, subdiv=2)
+    gl = h.region("RIDER_gloves", col, lambda c, f: sel(c, f) and tips[f].mean() < 0.30, M.knit(color=(0.165, 0.158, 0.152)), 0.0026, smooth_iter=1, subdiv=2)
     th = gl.modifiers.new("thick", "SOLIDIFY")
     th.thickness, th.offset = 0.0016, 1
     while gl.modifiers.find("thick") > gl.modifiers.find("sub"):
@@ -541,6 +541,18 @@ def pov_sleeves(h, col, part="sleeves", frame=60, tag="ride", region=None):
         raise RuntimeError("riding sleeves did not bind to the cloth")
     if region:
         heal(o, car, frame)
+    if region == "arms":                                     # stretched over the bars the wet cloth clings: give the arms the body of a lined sleeve
+        m = o.modifiers.new("even", "SMOOTH")
+        m.factor, m.iterations = 0.5, 5
+        m = o.modifiers.new("lining", "DISPLACE")
+        m.strength, m.mid_level = 0.009, 0.0
+    if not region:                                           # riding: the smallest folds pinch into pits that read as holes, so ease the sleeves only
+        vg = o.vertex_groups.new(name="arms_even")
+        vg.add([int(i) for i in np.where(arm_cloth(R))[0]], 1.0, "REPLACE")
+        m = o.modifiers.new("even", "SMOOTH")
+        m.factor, m.iterations, m.vertex_group = 0.5, 7, "arms_even"
+        m = o.modifiers.new("lining", "DISPLACE")
+        m.strength, m.mid_level, m.vertex_group = 0.005, 0.0, "arms_even"
     nz = h.J["joint-neck"][2]
     keep = ~((np.abs(R[:, 0]) < 0.12) & (R[:, 2] > nz - 0.035))
     vg = o.vertex_groups.new(name="pov_mask")

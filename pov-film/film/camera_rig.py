@@ -92,21 +92,21 @@ def animate(cam, t, bike):
                     (M_("mirror2_in"), 0), (M_("mirror2_hold"), -21), (M_("mirror2_out") - .22, -22), (M_("mirror2_out") + .20, 2),
                     (M_("mirror3_in"), 0), (M_("mirror3_hold"), -21), (M_("mirror3_out") - .12, -22),
                     (M_("hut_hold"), -30), (M_("hut_out"), -41), (M_("brake") + .07, -2), (M_("jam"), 0),
-                    (M_("jam") + .42, 9), (M_("look1"), 8), (M_("look1") + .42, 88), (M_("down1"), 89), (M_("down1") + .40, 10),
-                    (M_("look2"), 9), (M_("look2") + .38, 88), (M_("down2"), 89), (M_("down2") + .30, 61), (M_("head_turn"), 62), (M_("head_turn") + .42, 87), (M_("freeze_a"), 80), (10.45, 83), (M_("detach"), 74)])
+                    (M_("jam") + .42, 9), (M_("look1") + .05, 8), (M_("look1") + .44, 88), (M_("down1"), 89), (M_("down1") + .38, 10),
+                    (M_("look2") + .04, 9), (M_("look2") + .42, 88), (M_("down2"), 89), (M_("down2") + .36, 20), (M_("head_turn") + .04, 21), (M_("head_turn") + .42, 87), (M_("freeze_a"), 80), (10.45, 83), (M_("detach"), 74)])
     pit = track(t, [(C.START, -21), (M_("mirror_in"), -22), (M_("mirror_hold"), -31), (M_("mirror_out") - .35, -31), (M_("mirror_out") + .30, -20),
                     (M_("mirror2_in"), -21), (M_("mirror2_hold"), -31), (M_("mirror2_out") - .22, -31), (M_("mirror2_out") + .20, -15),
                     (M_("mirror3_in"), -19), (M_("mirror3_hold"), -31), (M_("mirror3_out") - .12, -31),
                     (M_("hut_hold"), -7), (M_("hut_out"), -5), (M_("brake") + .07, -23), (M_("brake") + .60, -27), (M_("jam"), -30),
-                    (M_("jam") + .42, -76), (M_("look1"), -75), (M_("look1") + .42, -3), (M_("down1"), -2), (M_("down1") + .40, -71),
-                    (M_("look2"), -70), (M_("look2") + .38, -3), (M_("down2"), -2), (M_("down2") + .30, -29), (M_("head_turn"), -28), (M_("head_turn") + .42, -2), (M_("freeze_a"), 3), (10.45, 7), (M_("detach"), 4)])
+                    (M_("jam") + .42, -76), (M_("look1"), -75), (M_("look1") + .38, -3), (M_("down1") + .06, -2), (M_("down1") + .44, -71),
+                    (M_("look2"), -70), (M_("look2") + .36, -3), (M_("down2") + .06, -2), (M_("down2") + .42, -65), (M_("head_turn"), -64), (M_("head_turn") + .38, -2), (M_("freeze_a"), 3), (10.45, 7), (M_("detach"), 4)])
     lean_in = (pulse(t, T["mirror_in"], T["mirror_hold"], T["mirror_out"] - .35, T["mirror_out"] + .15)
                + pulse(t, T["mirror2_in"], T["mirror2_hold"], T["mirror2_out"] - .25, T["mirror2_out"] + .10)
                + pulse(t, T["mirror3_in"], T["mirror3_hold"], T["mirror3_out"] - .12, T["mirror3_out"] + .20))
-    # over the bars, looking at the wheel; her eyes snap up before her body does. The third time she cannot take her eyes off the lamps
+    # over the bars, looking at the wheel; her eyes snap up before her body does. The third time there is only a glance left for the wheel
     down = (pulse(t, T["jam"] + 0.05, T["jam"] + 0.45, T["look1"] + 0.10, T["look1"] + 0.66)
             + 0.78 * pulse(t, T["down1"] + 0.02, T["down1"] + 0.44, T["look2"] + 0.06, T["look2"] + 0.56)
-            + 0.20 * pulse(t, T["down2"], T["down2"] + 0.34, T["head_turn"] + 0.06, T["head_turn"] + 0.60))
+            + 0.72 * pulse(t, T["down2"] + 0.02, T["down2"] + 0.42, T["head_turn"] + 0.05, T["head_turn"] + 0.52))
     # after the return: the train fills her eyes, she wrenches at the bars, then she is torn away
     yaw2 = track(t, [(T["back"], 68), (22.35, 66), (22.60, 58), (22.95, 64), (23.30, 56), (23.95, 8), (24.5, -4), (27.1, -8), (27.80, -30), (28.20, -23), (28.75, 0),
                      (T["look_left"], 0), (T["look_left"] + 1.25, -103), (C.END, -101)])
@@ -148,7 +148,7 @@ def animate(cam, t, bike):
     # braking throws her weight over the bars; trapped, she cranes at the train and cannot get away from it
     brace = smoother(t, T["look1"], T["look1"] + 0.4) * (1 - smoother(t, T["walk_a"], T["walk_a"] + 0.6))      # standing astride until she walks
     off += np.column_stack([0.025 * brace, 0.105 * brace, 0.0 * brace])
-    recoil = smoother(t, T["head_turn"] + 0.55, T["freeze_b"]) * (1 - smoother(t, T["pull_a"], T["pull_b"]))
+    recoil = smoother(t, 8.91, T["freeze_b"]) * (1 - smoother(t, T["pull_a"], T["pull_b"]))
     off += np.column_stack([-0.045 * recoil, 0.01 * recoil, 0.0 * recoil])
     off += np.column_stack([-0.21 * down, 0.555 * down, -0.265 * down])
     snap = np.exp(-((t - (T["pull_a"] + 0.26)) / 0.13) ** 2)                 # her head whips forward as she is torn back

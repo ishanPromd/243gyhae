@@ -98,7 +98,7 @@ def materials():
 def build(col, lights, tw, keep):
     rng = np.random.default_rng(77)
     hot, wet = materials()
-    wa, hit_w = W("head_turn") - 0.10, W_FREEZE + C.TRAIN_GAP / C.TRAIN_SPEED
+    wa, hit_w = W(8.26), W_FREEZE + C.TRAIN_GAP / C.TRAIN_SPEED
     gone = hit_w + C.LOCO_LEN / C.TRAIN_SPEED + 0.25
 
     # ---- sparks: every locomotive wheel is locked and grinding
