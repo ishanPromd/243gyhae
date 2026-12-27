@@ -460,7 +460,10 @@ def render(cam, motion, path, stems=None):
         beat.append((s, 0.18 + 0.09 * u, -12.5 - 9.0 * u, 0.35 * (1 - u))); s += d; d = min(1.05, d * 1.075)
     beat.append((T["lantern_out"] + 0.62, 0.29, -17, 0.0))                              # one last beat in the dark
     for s, gap, lvl, dep in beat:
-        m.at(heartbeat(gap, lvl, k), s, "front", hall=0.16 if T["freeze_b"] < s < T["back"] else 0.0)
+        x = heartbeat(gap, lvl, k)
+        if s < C.HUSH[0]:                                                # even her heart is cut off: nothing may ring on into the silence
+            x *= 1 - smooth(s + np.arange(len(x)) / SR, C.HUSH[0], C.HUSH[1])
+        m.at(x, s, "front", hall=0.16 if T["freeze_b"] < s < T["back"] else 0.0)
         if dep:
             m.duck(s, dep, hold=0.10 + gap * 0.5, release=0.16)
         k += 1

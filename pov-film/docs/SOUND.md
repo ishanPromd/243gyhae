@@ -50,12 +50,12 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 | 6.75 – 7.6 | Skid, wood cracks, the front wheel slams into the hole. In the sudden quiet the rumble is plain to hear |
 | 8.02 | First yank: frame rattle, metal, wood. The wheel does not move |
 | 8.20 | The horn again, still far, but it means her. She looks up |
-| 9.05 – 13.1 | All brakes: steel on steel, first a thin scream eighty metres away, later joined by a second, lower voice |
+| 9.05 – 12.9 | All brakes: steel on steel, first a thin scream eighty metres away, later joined by a second, lower voice |
 | 10.0, 10.3 | Two harder yanks; the effort is in her voice. Rails and boards rattle on both sides |
-| 10.35 – 13.1 | THE HORN: one long call with true Doppler shift. It begins as a single far voice, others join, every metre is heard, and it is 7 dB louder at the end than at her first look |
+| 10.35 – 12.9 | THE HORN: one long call with true Doppler shift. It begins as a single far voice, others join, every metre is heard, and it is 7 dB louder at the end than at her first look |
 | 11.72, 12.62 | The last yanks; the strings climb |
 | 12.5 | She screams |
-| 13.04 – 13.40 | Everything stops. 28 dB down in a tenth of a second |
+| 12.88 – 13.40 | Everything stops, 40 dB down in a tenth of a second, her heart too. Four tenths of a second of nothing while the train still comes |
 | 13.40 | One heartbeat, alone |
 | 13.8 | Time stops; sub impact |
 | 13.8 – 25.5 | Ear ringing, near silence, 13 heavy heartbeats; the train groans closer on each one |

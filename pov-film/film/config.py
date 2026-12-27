@@ -72,7 +72,7 @@ T = dict(
 BEATS_HELD = [10.85, 11.95, 13.05, 14.10, 15.10, 16.05, 16.95, 17.80, 18.65, 19.45, 20.20, 20.90, 21.50]
 BEATS_FEAR = [4.15, 4.56, 4.96, 5.35, 5.73, 6.10, 6.46, 6.81, 7.14, 7.46, 7.77, 8.07, 8.36, 8.64, 8.90, 9.14, 9.80]      # the last one stands alone in silence
 TUGS = [4.42, 6.40, 6.70, 8.12, 9.02]  # she wrenches at the bars; the wheel does not come out
-HUSH = (9.44, 9.54)                    # just before the train reaches her all sound falls away but that one beat
+HUSH = (9.28, 9.36)                    # just before the train reaches her all sound falls away but that one beat
 BEATS_BULLET = [22.05, 22.62, 23.10, 23.50, 23.80]
 SLIP = 0.0055                          # world seconds per held beat (9 cm of train)
 

@@ -77,7 +77,7 @@ There are no cuts. The camera is a single animated object from frame 1 to frame 
 | 343 – 361 | 11.4 – 12.0 | Third struggle; she can no longer take her eyes off the lamps |
 | 361 – 374 | 12.02 – 12.44 | Last look: 21 m and coming out of its own light |
 | 380 | 12.62 | Fifth yank |
-| 392 – 397 | 13.04 – 13.22 | All sound falls away; at 13.40 a single heartbeat |
+| 387 – 390 | 12.88 – 12.96 | All sound falls away while the train keeps coming; at 13.40 a single heartbeat |
 | 398 – 414 | 13.22 – 13.75 | World rate 1 → 0; train 4.1 m away |
 | 434 – 754 | 14.45 – 25.1 | 13 heartbeats, each moves the train about 9 cm |
 | 450 | 14.95 | Consciousness leaves the body |

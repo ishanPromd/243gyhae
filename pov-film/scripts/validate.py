@@ -257,8 +257,8 @@ if os.path.exists(wav):
     full = AU.filt(x.T, 200, 6000).T
     band = lambda a, b: 20 * np.log10(np.sqrt((full[at(a):at(b)] ** 2).mean()) + 1e-9)
     check("the train hits like a wall", band(hit, hit + 0.4) - band(hit - 0.45, hit - 0.06) > 10, f"{band(hit - 0.45, hit - 0.06):.0f} dB -> {band(hit, hit + 0.4):.0f} dB at {hit:.2f} s")
-    check("the horn owns the arrival", band(8.35, 9.4) - band(0.6, 3.2) > 8, f"flight {band(0.6, 3.2):.0f} dB, horn {band(8.35, 9.4):.0f} dB")
-    near3 = [rms(*q) for q in ((5.2, 6.2), (7.2, 8.0), (8.6, 9.4))]
+    check("the horn owns the arrival", band(8.35, C.HUSH[0]) - band(0.6, 3.2) > 8, f"flight {band(0.6, 3.2):.0f} dB, horn {band(8.35, C.HUSH[0]):.0f} dB")
+    near3 = [rms(*q) for q in ((5.2, 6.2), (7.2, 8.0), (8.6, C.HUSH[0]))]
     check("the arrival grows with the distance", near3[1] - near3[0] > 2 and near3[2] - near3[1] > 1.5, "three looks up: " + " > ".join(f"{q:.0f}" for q in near3) + " dB")
     hushed, alone = rms(C.HUSH[1] + 0.10, C.BEATS_FEAR[-1] - 0.03), rms(C.BEATS_FEAR[-1], C.BEATS_FEAR[-1] + 0.15)
     check("silence, then one heartbeat", near3[2] - hushed > 25 and alone - hushed > 20, f"horn {near3[2]:.0f} dB, silence {hushed:.0f} dB, heartbeat {alone:.0f} dB")
