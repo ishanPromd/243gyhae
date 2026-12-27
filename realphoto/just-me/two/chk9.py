@@ -1,6 +1,6 @@
 import subprocess,numpy as np,act9 as A
 sr=48000; x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','snd9t.wav','-f','f32le','-ac','2','-ar','48000','-'],stdout=subprocess.PIPE).stdout,'f4').reshape(-1,2); print('length',len(x)/sr,'peak dB',20*np.log10(np.abs(x).max()).round(2))
-P=((59.4,71.5,0.),(88.8,102.,12.55),(115.8,142.25,26.2))
+P=((54.8,71.5,0.),(88.8,101.6,17.15),(115.8,142.25,30.4))
 import re; s=open('mix9.py').read(); m=re.search(r'PARTS=.*',s); print(m.group(0)[:160])
 def vt(F):
     for a,b,o in P:

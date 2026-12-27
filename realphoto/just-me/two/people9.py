@@ -13,7 +13,7 @@ def steel():
 def tube(name,m,L=N1.LP,R=N1.RP_):
     """the pipe along +z from 0 to L: open ends, a thick threaded sleeve on the far end"""
     pr=[(R*.78,.0),(R,.0),(R,L-.075),(R*1.32,L-.072),(R*1.36,L-.066),(R*1.36,L-.006),(R*1.30,L),(R*.92,L),(R*.80,L-.02),(R*.78,L-.10)]; n=28; vs=[(r*math.cos(2*pi*k/n),r*math.sin(2*pi*k/n),z) for r,z in pr for k in range(n)]; fs=[(i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k) for i in range(len(pr)-1) for k in range(n)]; me=bpy.data.meshes.new(name); me.from_pydata(vs,[],fs); me.shade_auto_smooth() if hasattr(me,'shade_auto_smooth') else me.shade_smooth(); me.materials.append(m); return link(bpy.data.objects.new(name,me),'people')
-import man as MN, cloth10 as CL, pose10 as PO
+import man as MN, cloth10 as CL, pose10 as PO; from folds10 import Folds
 _g=lambda *k:MN.W0[:,[i for i,n in enumerate(MN.BN) if n.startswith(k)]].sum(1)
 def restmap(m):
     """patterns stick to the cloth or leather, not to the place in the room"""
@@ -53,6 +53,7 @@ H10=os.path.dirname(os.path.abspath(__file__))
 def void(n):
     """nothing: no light comes back out of the hood"""
     m=bpy.data.materials.new(n); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(0,0,0,1); e.inputs[1].default_value=0.; o=t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(e.outputs[0],o.inputs[0]); return m
+FOLD=.021
 class Ghost:
     """one dark figure: a real body in gloves, trousers and boots, a raincoat that is calculated as cloth (bake10), a head without a face"""
     FL=None
@@ -61,7 +62,9 @@ class Ghost:
         X,F_,k,W_=Ghost.FL; s.sk=MN.Skin(X,W_); m=[restmap(leather(n+'_leather',(.0085,.0083,.0080) if pipe else (.0060,.0060,.0062),.50)),restmap(dark(n+'_tr',(.0045,.0045,.005),.7,0.,300.)),restmap(leather(n+'_boot',(.006,.006,.006),.55)),void(n+'_void')]; s.b=S6.meshobj(n+'_body',F_,len(X),m[0]); rested(s.b,X)
         for x in m[1:]: s.b.data.materials.append(x)
         s.b.data.polygons.foreach_set('material_index',k.astype('i4')); sb=s.b.modifiers.new('s','SUBSURF'); sb.levels=0; sb.render_levels=1
-        c=np.load(os.path.join(H10,'coat.npz' if hood else 'coat_b.npz')); s.cs=CL.CS(c); s.c=S6.meshobj(n+'_coat',c['F'],len(c['V']),restmap(cloth)); rested(s.c,c['V']); q=s.c.modifiers.new('i','SMOOTH'); q.factor=.5; q.iterations=2; q=s.c.modifiers.new('s','SUBSURF'); q.levels=0; q.render_levels=1; p=os.path.join(H10,'coat_A.npz' if pipe else 'coat_BB.npz'); s.sim=None
+        c=np.load(os.path.join(H10,'coat.npz' if hood else 'coat_b.npz')); s.cs=CL.CS(c); s.c=S6.meshobj(n+'_coat',c['F'],len(c['V']),restmap(cloth)); rested(s.c,c['V']); q=s.c.modifiers.new('i','SMOOTH'); q.factor=.5; q.iterations=2; s.fo=Folds(c) if pipe else None; s.vg=s.c.vertex_groups.new(name='fold') if pipe else None; q=s.c.modifiers.new('f','DISPLACE') if pipe else None; s.fm=q
+        if pipe: q.direction='NORMAL'; q.mid_level=0.; q.vertex_group='fold'; q.strength=0.
+        q=s.c.modifiers.new('s','SUBSURF'); q.levels=0; q.render_levels=1; p=os.path.join(H10,'coat_A.npz' if pipe else 'coat_BB.npz'); s.sim=None
         if os.path.exists(p): z=np.load(p); s.sim=dict(i=z['i'],c=z['c'],X=z['X'])
         s.bank=PO.Bank('A' if pipe else 'B')
         for o in (s.c,s.b): o.pass_index=25 if pipe else 26
@@ -80,6 +83,9 @@ class Ghost:
         S=s.bank(F); s.show(S is not None); s.S=S
         if S is None: return
         R,p=MN.solve(S['D'],S['P'],S['H'],IX); S6.put(s.b,s.sk.put(R,p)); X=s.cloth(F,R,p); X=s.cs.put(R,p) if X is None else X; S6.put(s.c,X)
+        if s.fo is not None:
+            s.fm.strength=FOLD*float(np.clip((F-129.6)/.6,0,1))
+            if s.fm.strength>0: [s.vg.add([i],float(w_),'REPLACE') for i,w_ in enumerate(s.fo(S['P'],IX))]
         if s.p and S['pipe'] is None: s.p.hide_render=True
         elif s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()@M4.Scale(float(np.linalg.norm(np.asarray(b)-a))/N1.LP,4,V((0,0,1)))
 OA=A.OA

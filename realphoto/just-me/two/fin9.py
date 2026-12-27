@@ -1,7 +1,7 @@
 """the finished pictures of the short test. python fin9.py k n OUT.mp4 : piece k of n; python fin9.py list : lengths"""
 import sys,os,subprocess,numpy as np; ar=sys.argv; sys.argv=['x']; os.environ.setdefault('FR','fr9'); os.environ.setdefault('BW','432'); os.environ.setdefault('BH','768')
 import act9 as A
-S0=float(os.environ.get('S0','54.8')); PARTS=[(S0,71.50),(88.80,102.0),(115.80,A.CUT+2.35)]; GAP=.45; FI,FO=.35,.40; J=[]; p=0.
+S0=float(os.environ.get('S0','54.8')); PARTS=[(S0,71.50),(88.80,101.6),(115.80,A.CUT+2.35)]; GAP=.45; FI,FO=.35,.40; J=[]; p=0.
 tot=sum(b-a for a,b in PARTS)+GAP*2; N=int(round(tot*30))
 for i in range(N):
     t=i/30.; p=0.; hit=None

@@ -19,7 +19,7 @@ for f,a,c,w in HT: q+=[f-.03,f-.012]; dr+=[dr[-1],a]; ce+=[ce[-1],c]; e=t-f; du=
 D_=np.interp(t,q,dr)[:,None]*G0; C_=np.interp(t,q,ce)[:,None]; duck=(10**(-du/20))[:,None].astype('f4'); print('blows before',{k:round(float(np.abs(hx[int((f-T00)*SR)-900:int((f-T00)*SR)+4800]*G0).max()),2) for k,f in (('land',P.LAND),('h1',P.HIT1),('h2',P.HIT2),('h3',P.HIT3),('grab',P.GRABF))})
 hx=filt(hx,30,'high',2); mix=(mix*duck+(C_*np.tanh(hx*D_/C_)/G0).astype('f4')); m6=m6*duck+(C_*np.tanh(h6*D_/C_)/G0).astype('f4'); del hx,h6
 mix=filt(mix,30,'high',2); np.savez_compressed(OUT_+'_side.npz',**sd,mix=np.stack([S10(mix[:,0]),S10(mix[:,1])]))
-PARTS=[(float(os.environ.get("S0","54.8")),71.50),(88.80,102.0),(115.80,P.CUT+2.35)]; GAP=.45; fi,fo=.35,.40; tot=sum(b-a for a,b in PARTS)+GAP*2; N=int(round(tot*SR)); Y,Y6=np.zeros((N,2)),np.zeros((N,6)); p=0.; at=[]
+PARTS=[(float(os.environ.get("S0","54.8")),71.50),(88.80,101.6),(115.80,P.CUT+2.35)]; GAP=.45; fi,fo=.35,.40; tot=sum(b-a for a,b in PARTS)+GAP*2; N=int(round(tot*SR)); Y,Y6=np.zeros((N,2)),np.zeros((N,6)); p=0.; at=[]
 for a,b in PARTS:
     i0=int((a-T00)*SR); m_=int((b-a)*SR); sg=float(db({0:4.5,1:3.5}.get(len(at),0.))); w=sg*np.interp(np.arange(m_)/SR,[0,fi,b-a-fo,b-a],[0,1,1,0])[:,None]; j=int(p*SR); Y[j:j+m_]+=mix[i0:i0+m_]*w; Y6[j:j+m_]+=m6[i0:i0+m_]*w; at.append((round(p,3),a,b)); p+=b-a+GAP
 LU=float(os.environ.get('LU','-15.5')); g=1.
