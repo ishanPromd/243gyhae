@@ -154,6 +154,20 @@ over = (nose < C.LANE_X + 0.45) & (nose + length > C.LANE_X - 0.45)
 gap = (-C.TRAIN_HALF_W - 0.10) - (by + fw)
 hit = C.t2f(TC.screen("vehicles", TC.local("vehicles", C.START) + (nose[0] - C.LANE_X) / C.TRAIN_SPEED))
 check("train clears the front wheel", gap[over].min() > 0.05, f"closest {gap[over].min() * 100:.0f} cm while the train fills the lane (frames {np.where(over)[0][0] + 1}-{np.where(over)[0][-1] + 1})")
+# the train as she sees it going by: neither its body nor her view may hop from one frame to the next
+root, cars = obj("TRAIN_root"), [obj("LOCO_body")] + [obj(f"COACH_{i + 1}") for i in range(C.COACHES)]
+ends = np.cumsum([C.LOCO_LEN + C.COUPLING / 2] + [C.COACH_LEN + C.COUPLING] * C.COACHES)
+level = []
+for f in range(C.t2f(T["restore_b"]), C.FRAMES + 1):
+    S.frame_set(f)
+    lx = np.clip(cam.matrix_world.translation.x - root.matrix_world.translation.x, 0, length - 0.5)        # the part beside her, later the tail
+    k = min(int(np.searchsorted(ends, lx)), len(cars) - 1)
+    level.append((k, (cars[k].matrix_world @ Vector((lx, 0, 1.2))).z))
+hop = [abs(b[1] - a[1]) for a, b in zip(level[:-1], level[1:]) if a[0] == b[0]]
+i0, i1 = C.t2f(24.6) - 1, C.t2f(27.0)      # from the end of the push of air until she turns her head after it
+view = np.degrees(2 * np.arccos(np.clip(np.abs((Q[i0 + 1:i1] * Q[i0:i1 - 1]).sum(1)), 0, 1)))
+jolt = np.abs(np.diff(view)).max()
+check("the train runs level past her", max(hop) < 0.004 and jolt < 0.25, f"wagons move {max(hop) * 1000:.1f} mm up or down per frame at most, her view changes pace by {jolt:.2f} degrees")
 k0 = np.where(over)[0][0]
 near_miss = [(nose[C.t2f(T[k]) - 1] - C.LANE_X) for k in ("jam", "look1", "down1", "look2", "down2", "head_turn", "freeze_a", "back", "pull_a", "bullet_b", "pull_b")]
 check("the danger only ever grows", all(np.diff(near_miss) < 0) and 0.2 < near_miss[-1] < 0.8, "train to rider: " + " > ".join(f"{q:.1f}" for q in near_miss) + " m")

@@ -4,7 +4,7 @@ import numpy as np
 import bpy
 from mathutils import Matrix, Vector, Euler
 from . import geo, config as C, bicycle as BK, characters as CH, simulation as SM, weather as WX, camera_rig, wildlife
-from .timeline import TC, W_FREEZE, W_JAM, smooth, smoother, pulse, beats, fbm1, spring
+from .timeline import TC, W_FREEZE, W_JAM, PASS_A, smooth, smoother, pulse, beats, fbm1, spring
 
 T = C.T
 t = C.START + np.arange(C.FRAMES) / C.FPS
@@ -104,7 +104,16 @@ def animate_train(train):
     hard = smoother(t, T["lock"], T["lock"] + 0.5)                       # all brakes on: it rocks, shudders and buries its nose
     sway = (0.004 + 0.007 * hard) * np.sin(w * 7.3) + (0.003 + 0.004 * hard) * np.sin(w * 11.9)
     dive = hard * (0.0050 + 0.0022 * np.sin(w * 31) + 0.0016 * np.sin(w * 47))
-    geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, -dive, 0.10 * sway]))
+    # that shudder turns about the nose, which is all one sees until it is past; forty metres behind it the same angle would
+    # throw the coaches up and down by a hand's length. So the train is let go straight as it tears by, and every vehicle
+    # rides its own springs instead: a slow roll and a few millimetres of bounce, each a little later than the one before.
+    loose = 1 - smoother(t, PASS_A, PASS_A + 0.60)
+    geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway * loose, 0.010 + 0.0015 * np.sin(w * 17) * loose]),
+                      rot=np.column_stack([sway, -dive, 0.10 * sway]) * loose[:, None])
+    for i, o in enumerate(train["cars"]):
+        u = w - 0.75 * i
+        roll = 0.0042 * np.sin(2 * np.pi * 0.62 * u + 0.4) + 0.0016 * np.sin(2 * np.pi * 1.05 * u + 1.1 * i)
+        geo.key_transform(o, loc=np.column_stack([0 * x, 0 * x, 0.0045 * np.sin(2 * np.pi * 0.95 * u)]) * (1 - loose)[:, None], rot=np.column_stack([roll, 0 * x, 0 * x]) * (1 - loose)[:, None])
     # its light reaches the boards long before she dares to look up: a glow, then a hard rake across the trapped wheel
     gain = np.interp(t, [3.6, 4.15, 4.60, 5.38, 5.70, 6.30, 6.50, 6.72, 7.14, 7.42, 7.88, 8.06, 8.22, 8.46, 8.70, 9.35, 9.75, 13.2, 13.95, 18.0, 19.0, 21.4, 22.2],
                      [0.4, 20.0, 90.0, 60.0, 2.8, 2.2, 5.0, 45.0, 40.0, 2.0, 1.6, 5.0, 40.0, 36.0, 2.0, 0.8, 0.45, 0.40, 0.15, 0.15, 0.40, 0.40, 0.32])      # close up, less glare in the fog: a dark mass behind two eyes

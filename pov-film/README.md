@@ -88,7 +88,7 @@ wrinkle maps for the keeper. Import them into the collections `VEGETATION` and `
 | `final` | 1080 × 1920 | 256 | delivery |
 | `master` | 1080 × 1920 | 512 | `render_final.py -- --master` |
 
-All of them use Cycles, OpenImageDenoise (or OptiX), a 180° shutter and AgX.
+All of them use Cycles, OpenImageDenoise (or OptiX), a 180° shutter (360° while the train passes) and AgX.
 
 ## Speed
 

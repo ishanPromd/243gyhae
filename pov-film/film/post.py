@@ -2,6 +2,7 @@
 import bpy
 from . import config as C
 from .nodes import Tree
+from .timeline import PASS_A
 
 
 def render_settings(scene, profile="preview"):
@@ -41,6 +42,11 @@ def render_settings(scene, profile="preview"):
     r.use_motion_blur = p["mb"]
     r.motion_blur_shutter = 0.5                     # 180-degree shutter
     r.motion_blur_position = "CENTER"
+    # a wall of windows crosses the picture in four frames. At a half-open shutter they would stand as separate pictures and
+    # seem to hop; fully open, each frame begins where the last one ended and the train flows
+    for f, v in ((C.t2f(PASS_A), 0.5), (C.t2f(PASS_A + 0.35), 1.0), (C.t2f(28.05), 1.0), (C.t2f(28.50), 0.5)):
+        r.motion_blur_shutter = v
+        r.keyframe_insert("motion_blur_shutter", frame=f)
     r.compositor_device = "CPU"                     # the GPU compositor needs EGL, which headless servers lack
     r.compositor_precision = "FULL"
     ng = scene.compositing_node_group

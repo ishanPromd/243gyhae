@@ -62,6 +62,7 @@ class TimeController:
 
 TC = TimeController()
 W_FREEZE = float(TC.local("world", T["back"]))       # world clock when she is back in her body
+PASS_A = 23.80                                        # from here the train tears past her: nothing about it may stutter
 W_JAM = float(TC.local("world", T["jam"]))            # world clock when the board breaks under her wheel
 
 

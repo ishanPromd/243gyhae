@@ -136,8 +136,8 @@ out of her body for ever, the audience sees death coming closer, and the heart i
 | Keeper's greatcoat | Blender cloth, 109 s bake, replayed on `supernatural` time | his own slow wind |
 | Bicycle | integrated speed → distance → wheel angle = distance / 0.345 m | validator: slip under 0.01 mm per frame |
 | Crash and pull | panic brake, front wheel drops 7.6 cm into the hole, five yanks that fail, then hauled out backward | validator: wheel is below the boards from crash to rescue |
-| Blow of air | when the nose passes, her head is knocked aside: damped 2.6 Hz swing, camera shake up to 2.5 times the ride | |
-| Train | 12 m/s constant, all brakes on, 14 m locomotive, two 15 m coaches, wheelsets turn with distance | |
+| Blow of air | when the nose passes, her head is pushed aside: one soft, damped 2.6 Hz swing, then a slow heave of the ground; no quick shake, because with the train filling the picture that would read as the train hopping | |
+| Train | 12 m/s constant, all brakes on, 14 m locomotive, two 15 m coaches, wheelsets turn with distance; as it passes, every vehicle rides its own springs: slow roll, 4.5 mm of bounce | shutter opens to 360 degrees while the windows go by, so they flow instead of flickering |
 | Barrier | gravity-assisted fall with two damped bounces, flex delay along the boom | |
 | Lanterns | damped pendulums, 0.95 Hz | |
 | Camera | spring-damped neck, road noise as a function of distance travelled, breathing at 0.30 Hz | |

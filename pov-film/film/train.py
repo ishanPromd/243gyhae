@@ -285,4 +285,9 @@ def build(col):
         o = ws if i == 0 else geo.add(f"WHEELSET_{i}", ws.data, col)
         o.location, o.parent = (a, 0, WR), root
         wheels.append(o)
-    return dict(root=root, wheels=wheels, length=x - C.COUPLING)
+    body = bpy.data.objects["LOCO_body"]
+    for o in list(root.children):                                               # number, lamps and markers sit on the body, not on the axles
+        if o.name.startswith("LOCO_") and o.name not in ("LOCO_body", "LOCO_bogies"):
+            o.parent = body
+    cars = [body] + [bpy.data.objects[f"COACH_{i + 1}"] for i in range(C.COACHES)]
+    return dict(root=root, cars=cars, wheels=wheels, length=x - C.COUPLING)

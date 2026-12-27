@@ -5,7 +5,7 @@ import numpy as np
 import bpy
 from mathutils import Matrix, Vector, Euler
 from . import geo, config as C
-from .timeline import TC, W_FREEZE, smooth, smoother, pulse, beats, fbm1, spring
+from .timeline import TC, W_FREEZE, PASS_A, smooth, smoother, pulse, beats, fbm1, spring
 
 T = C.T
 HIT = float(TC.screen("vehicles", W_FREEZE + C.TRAIN_GAP / C.TRAIN_SPEED))      # screen second at which the nose crosses her line
@@ -127,8 +127,10 @@ def animate(cam, t, bike):
     world_r = TC.rate("world", t)
     near = smoother(t, T["jam"] + 0.4, T["freeze_a"]) * np.clip(world_r, 0, 1) * (t < T["detach"])      # the ground shakes before she looks up
     shiver = smoother(t, T["back"], T["back"] + 0.2) * (1 - smoother(t, 24.6, 25.4)) + 0.6 * smoother(t, 27.0, 27.6) * (1 - smoother(t, 28.6, 29.8))
+    by = smoother(t, PASS_A, PASS_A + 0.35)      # the train fills the picture: any quick shake of the lens would read as the train hopping on its rails
     thump = beats(t, C.BEATS_FEAR + C.BEATS_BULLET, 0.04, 0.16) + 0.5 * beats(t, C.BEATS_HELD, 0.05, 0.20)
     rumble = np.column_stack([fbm1(t * 13, 60 + i, 2) for i in range(3)])
+    heave = np.column_stack([fbm1(t * 2.4, 80 + i, 1) for i in range(3)])         # what a body makes of the shaking ground: slow, and rounded off
     step = 0.010 * np.sin(2 * np.pi * bike["crank"] * 2) * bike["pedal"]      # pedalling sway
     breath = 0.0035 * np.sin(2 * np.pi * (0.30 * t + 0.05 * np.sin(t))) * (1 + 1.6 * smoother(t, 24, 27))
     off = np.column_stack([
@@ -137,10 +139,12 @@ def animate(cam, t, bike):
         0.0065 * vib(2, 1.6) * k_v + 0.004 * vib(3, 6.0) * k_v + breath + C.LEAN_IN[2] * lean_in + 0.35 * step,
     ])
     slam = np.where(t >= HIT, np.exp(-np.maximum(t - HIT, 0) / 0.75), 0)                       # the blow of air when the nose tears past
-    quake = pass_env * (1 + 1.5 * slam) + 0.95 * near
+    quake = 0.95 * near
     off += rumble * np.array([0.013, 0.008, 0.017]) * quake[:, None]
+    off += heave * np.array([0.012, 0.007, 0.010]) * (pass_env * (1 + 0.8 * slam))[:, None]
     kick = np.where(t >= HIT, np.exp(-np.maximum(t - HIT, 0) / 0.26) * np.sin(2 * np.pi * 2.6 * np.maximum(t - HIT, 0)), 0)
-    off += np.column_stack([-0.045 * kick, -0.075 * kick, 0.035 * kick])
+    kick *= smooth(t, HIT, HIT + 0.13)                                                          # a push, not a jump cut
+    off += np.column_stack([-0.045 * kick, -0.075 * kick, 0.020 * kick])
     # flight: she stands on the pedals and her weight swings from side to side
     fear = np.array(bike["fear"])
     ph = 2 * np.pi * np.array(bike["crank"])
@@ -166,8 +170,10 @@ def animate(cam, t, bike):
         0.9 * fbm1(t * 0.5, 9) + 0.35 * vib(10, 2.0) * k_v,
     ])
     rot += rumble[:, ::-1] * np.array([1.15, 0.6, 1.25]) * quake[:, None]
-    rot += np.column_stack([4.5 * kick, -3.0 * kick, 7.5 * kick])
+    rot += heave[:, ::-1] * np.array([0.55, 0.60, 0.80]) * (pass_env * (1 + 0.8 * slam))[:, None]
+    rot += np.column_stack([2.2 * kick, -3.0 * kick, 5.0 * kick])
     tremble = np.column_stack([fbm1(t * 7.5, 70 + i, 2) for i in range(3)])                      # she cannot stop shaking
+    tremble = tremble * (1 - by)[:, None] + 0.6 * np.column_stack([fbm1(t * 3.0, 90 + i, 1) for i in range(3)]) * by[:, None]
     rot += tremble * np.array([0.42, 0.42, 0.55]) * shiver[:, None]
     rot += np.column_stack([-0.55 * thump, 0 * thump, 0.35 * thump]) * (body_or_back(t))[:, None]
     rot += np.column_stack([0 * fear, 1.1 * np.sin(ph) * fear, 1.7 * np.sin(ph) * fear])
