@@ -239,7 +239,7 @@ def weights(t):
 def blind(t):
     """after every flash his eyes see nothing for a moment: whatever comes nearer, comes nearer in the dark"""
     F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.75,.5)); return 1. if w<=0 else 1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t))
-def expo(t): return float(np.interp(t+A.X0,[57.,94.2,94.9,96.4,140.],[1.12,1.12,1.25,2.05,2.05]))
+def expo(t): return float(np.interp(t+A.X0,[57.,94.2,94.9,96.4,101.6,103.,115.,140.],[1.45,1.45,1.6,2.7,2.7,2.9,3.7,3.9]))
 _c=lambda l,k,*T_:[(k,A.B[l]+a,A.B[l]+b,x) for a,b,x in T_]
 CAP=[*_c('d1','d',(0,1.02,'Huh.'),(1.10,3.75,'There’s somebody standing on the road.')),*_c('n1','n',(0,1.15,'On the road?')),*_c('d2','d',(0,1.80,'He wasn’t there before.')),*_c('d3','d',(0,1.45,'He’s walking.'),(1.50,3.25,'He’s dragging something.'),(3.32,4.85,'Like a steel pipe.')),*_c('n2','n',(0,.92,'Daniel…'),(1.0,2.50,'this happened before.'),(2.62,3.90,'On that road.')),*_c('d4','d',(0,1.45,'What happened?')),
  *_c('n3','n',(0,.88,'Daniel,'),(.94,2.92,'never get out of the car.'),(3.02,4.40,'Whatever happens.')),*_c('d5','d',(0,1.45,'The lights just died.')),*_c('n4','n',(0,1.45,'Stay where you are.'),(1.52,2.80,'He can’t get in.')),*_c('d6','d',(0,1.45,'He’s coming straight at me.')),*_c('d7','d',(0,.95,'He’s gone.'),(1.0,2.75,'Nina, he’s gone.')),*_c('n5','n',(0,1.40,'Can you still hear him?')),*_c('d8','d',(0,1.75,'He’s going around the car.')),
