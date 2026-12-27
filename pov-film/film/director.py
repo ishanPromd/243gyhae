@@ -106,8 +106,8 @@ def animate_train(train):
     dive = hard * (0.0050 + 0.0022 * np.sin(w * 31) + 0.0016 * np.sin(w * 47))
     geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, -dive, 0.10 * sway]))
     # its light reaches the boards long before she dares to look up: a glow, then a hard rake across the trapped wheel
-    gain = np.interp(t, [3.6, 4.15, 4.60, 4.90, 5.20, 6.0, 6.35, 6.95, 7.2, 7.8, 8.05, 8.3, 8.7, 9.35, 10.6, 13.2, 13.95, 18.0, 19.0, 21.4, 22.2],
-                     [0.4, 20.0, 120.0, 90.0, 5.0, 3.6, 90.0, 90.0, 4.0, 2.8, 10.0, 11.0, 5.0, 1.4, 0.55, 0.55, 0.20, 0.20, 0.55, 0.55, 0.42])      # close up, less glare in the fog: a dark mass behind two eyes
+    gain = np.interp(t, [3.6, 4.15, 4.60, 5.38, 5.70, 6.30, 6.50, 6.72, 7.14, 7.42, 7.95, 8.12, 8.32, 8.66, 9.35, 9.75, 13.2, 13.95, 18.0, 19.0, 21.4, 22.2],
+                     [0.4, 20.0, 90.0, 60.0, 2.8, 2.2, 5.0, 45.0, 40.0, 2.0, 1.6, 4.5, 4.5, 1.9, 0.8, 0.45, 0.40, 0.15, 0.15, 0.40, 0.40, 0.32])      # close up, less glare in the fog: a dark mass behind two eyes
     # while the view is on her face the train is out of frame: one lamp stays the key and the others drop, so the face has a shadow side
     face = smoother(t, 14.05, 14.75) * (1 - smoother(t, 17.3, 18.9))
     for nm, keep in (("LGT_train_L", 0.05), ("LGT_train_R", 0.02), ("LGT_train_top", 0.14), ("LGT_train_spill", 0.10)):
@@ -128,7 +128,7 @@ def animate_crossing(x, lights, tt=t):
     hit = b + 0.62
     bounce = np.where(tt > hit, np.abs(np.sin((tt - hit) * 9.0)) * 0.085 * np.exp(-(tt - hit) * 4.2), 0)
     ang = np.radians(84) * (1 - fall) + bounce
-    shiver = np.where(tt < b, 0.004 * np.sin(tt * 23) * smoother(tt, 23.9, 24.5) * (1 - smoother(tt, 26.9, 27.7)), 0)
+    shiver = np.where(tt < b, 0.004 * np.sin(tt * 23) * smoother(tt, 23.9, 24.5) * (1 - smoother(tt, 27.7, 28.5)), 0)
     shiver = shiver + 0.0035 * np.sin(TC.local("world", tt) * 27) * smoother(tt, T["glow"], T["freeze_a"]) * (1 - smoother(tt, 23.9, 24.5))      # everything loose starts to tremble before the train is seen
     for i, pv in enumerate(x["boom"]):
         d = int(i * 5)
@@ -250,7 +250,8 @@ def animate_keeper(k, cam, m):
 
 def animate_rider(h, m, cam):
     """Swap what the lens may see of her own body as consciousness leaves and returns."""
-    SM.key_cache(h.carrier, CH.coat_clock(TC.local("simulation", t)))         # the riding sleeves follow it; the held coat needs no playback
+    for car in h.carriers:
+        SM.key_cache(car, CH.coat_clock(TC.local("simulation", t)))         # the riding sleeves follow it; the held coat needs no playback
     head = np.array(cam["eye"])
     d = np.linalg.norm(cam["pos"] - head, axis=1)
     inside = np.where((t < T["detach"]) | (t >= T["back"]), True, d < 0.50)
@@ -262,7 +263,11 @@ def animate_rider(h, m, cam):
     rng = [(int(fr[0]), int(fr[-1]))]
     for k in CH.POV_HIDDEN:
         geo.key_step(h.parts[k], "visible_camera", rng)
-    geo.key_step(h.parts["sleeves"], "hide_render", rng)
+    # two pairs of sleeves, folded in the two poses her arms take: riding, and standing over the trapped bicycle
+    up = C.t2f(T["look1"] + 0.04)                            # swapped while her head whips up and they are out of sight
+    geo.key_step(h.parts["sleeves"], "hide_render", [(up, C.FRAMES)])
+    for k in ("sleeves_stand", "coat_stand"):
+        geo.key_step(h.parts[k], "hide_render", [(1, up - 1)] + rng)
     for k in ("jacket", "trim"):                             # never two coats at once: one would shade the other black
         geo.key_step(h.parts[k], "hide_render", rng, 0.0, 1.0)
     return rng
@@ -273,7 +278,8 @@ def animate_weather(scene, rain, splash, cam):
     r = TC.rate("world", t)
     WX.set_gn(rain[0], rain[1], "Time", w + 20)
     WX.set_gn(rain[0], rain[1], "Rate", np.clip(r, 0, 1))
-    node_value(bpy.data.materials["RainWater"].node_tree, "sky_catch", 0.04 + 0.16 * np.clip(r, 0, 1) ** 0.7)
+    # hanging drops catch the lamps; away from the train they are only water again
+    node_value(bpy.data.materials["RainWater"].node_tree, "sky_catch", 0.20 + (0.16 - 0.25 * smoother(t, 12.4, 14.2) * (1 - smoother(t, T["ret"], T["back"]))) * (1 - np.clip(r, 0, 1)) ** 2)
     node_value(bpy.data.materials["RainWater"].node_tree, "coverage", 1 - 0.68 * np.clip(r, 0, 1) ** 0.6)
     fwd = np.column_stack([np.sin(cam["yaw"]), np.cos(cam["yaw"])])
     ctr = np.column_stack([cam["pos"][:, 0], cam["pos"][:, 1], np.full(len(t), 3.0)])

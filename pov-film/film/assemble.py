@@ -47,6 +47,8 @@ def build(profile="preview", verbose=True):
     end = float(TC.local("simulation", C.END))
     CH.rider_cloth(rider, chars, end + 0.15)      # replays cache/rider_coat.pc2, bakes it if missing
     CH.pov_sleeves(rider, chars)
+    CH.pov_sleeves(rider, chars, "sleeves_stand", rider.held_frame, "held", "arms")
+    CH.pov_sleeves(rider, chars, "coat_stand", rider.held_frame, "held", "body")
     log("rider + cloth")
     keeper = SN.Keeper(sup, bike)
     keeper.simulate(15.5)

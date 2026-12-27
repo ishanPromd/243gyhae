@@ -177,7 +177,7 @@ FALL = (-0.55, -0.35, -7.6)
 
 def rain(col, count=24000):
     """Drops live in a box that wraps round the camera, but their positions are world-fixed.
-    Geometry is elongated by speed x shutter x time-rate: streaks in motion, spheres when frozen."""
+    Geometry is elongated by speed x shutter x time-rate: streaks in motion, long hanging beads when frozen."""
     rng = np.random.default_rng(99)
     P = rng.uniform(0, 1, (count, 3)) * RAIN_BOX
     size = 0.0030 + 0.0036 * rng.random(count) ** 2.0
@@ -214,8 +214,8 @@ def rain(col, count=24000):
     near = g.rng(dist, g.m("ADD", 0.30, g.m("MULTIPLY", gi.outputs["Rate"], 0.75)), g.m("ADD", 0.50, g.m("MULTIPLY", gi.outputs["Rate"], 1.25)))
     above = g.rng(g.sep(pos)[2], 0.0, 0.03)
     s = g.m("MULTIPLY", g.attr("size", "FLOAT"), g.m("MULTIPLY", g.m("MULTIPLY", edge, near), above))
-    stretch = g.m("ADD", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], 12.0))      # 7.6 m/s x 1/60 s = 13 cm for a mean drop
-    thin = g.rng(gi.outputs["Rate"], 0.0, 1.0, 1.0, 0.42)
+    stretch = g.m("ADD", 2.4, g.m("MULTIPLY", gi.outputs["Rate"], 10.6))      # 7.6 m/s x 1/60 s = 13 cm for a mean drop
+    thin = g.rng(gi.outputs["Rate"], 0.0, 1.0, 0.80, 0.42)
     # a falling drop close to the lens is a blur, not a rod: thin the nearest streaks while time runs
     slim = g.m("SUBTRACT", 1.0, g.m("MULTIPLY", gi.outputs["Rate"], g.rng(dist, 0.5, 3.5, 0.45, 0.0)))
     sxy = g.m("MULTIPLY", s, g.m("MULTIPLY", thin, slim))

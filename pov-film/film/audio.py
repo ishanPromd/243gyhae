@@ -281,7 +281,7 @@ def render(cam, motion, path, stems=None):
     hit = float(TC.screen("audio", hit_w))
 
     # just before the train reaches her the world goes silent; sound comes back as the sound of stopped time
-    hush = 1 - smooth(t, *C.HUSH) * (1 - smooth(t, T["freeze_b"] - 0.06, T["freeze_b"] + 0.02))
+    hush = 1 - smooth(t, *C.HUSH) * (1 - smooth(t, T["freeze_b"] + 0.50, T["freeze_b"] + 0.80))
 
     # ================================================= WORLD (laid out in world time, then read through the clock)
     # the storm stands all around her and over her: eight pieces of it, each from its own direction
@@ -304,7 +304,7 @@ def render(cam, motion, path, stems=None):
     put(b, clip("bike_hit", 0.0, 1.2, -8, fo=0.4), W_JAM + 0.035)
     put(b, clip("boom_dark", 0.05, 1.8, -13, fo=0.9), W_JAM + 0.01)
     # she wrenches at a wheel that will not move, harder every time
-    for at, a, g, r in zip(C.TUGS, (1.78, 16.30, 1.78, 16.30, 1.78), (-15, -13, -13, -10.5, -12), (1.0, 1.0, 0.90, 0.94, 1.06)):
+    for at, a, g, r in zip(C.TUGS, (1.78, 1.78, 16.30, 1.78, 16.30, 1.78), (-15, -14, -13, -13, -10.5, -12), (1.0, 0.95, 1.0, 0.90, 0.94, 1.06)):
         put(b, clip("bike_rattle", a - 0.04, a + 0.62, g, fo=0.25, rate=r), W(at))
         put(b, clip("wood", 1.56, 2.0, g - 6, rate=0.8 * r, fo=0.2), W(at) + 0.10)
         put(b, clip("metal_groan", 0.42, 0.95, g - 5, fi=0.04, fo=0.2, rate=r), W(at) + 0.03)
@@ -425,9 +425,9 @@ def render(cam, motion, path, stems=None):
     put(br, clip("sob", 2.50, 3.45, -21, fi=0.05, fo=0.2), T["jam"] + 0.55)
     put(br, clip("gasp_air", 3.80, 4.35, -15), T["look1"] + 0.26)                      # she sees it
     put(br, clip("breath_panic", 1.35, 2.45, -23, fi=0.05, fo=0.3, rate=1.12), T["look1"] + 0.80)
-    put(br, clip("sob", 0.02, 0.95, -17, fo=0.3, rate=1.06), C.TUGS[1] - 0.06)        # the effort is in her voice
+    put(br, clip("sob", 0.02, 0.95, -17, fo=0.3, rate=1.06), C.TUGS[2] - 0.06)        # the effort is in her voice
     put(br, clip("gasp_air", 0.62, 1.40, -17), T["look2"] + 0.22)
-    put(br, clip("sob", 2.50, 3.45, -15, fi=0.03, fo=0.25, rate=1.12), C.TUGS[3] - 0.08)
+    put(br, clip("sob", 2.50, 3.45, -15, fi=0.03, fo=0.25, rate=1.12), C.TUGS[4] - 0.08)
     put(br, clip("gasp_air", 3.80, 4.35, -14), T["head_turn"] + 0.26)
     put(br, clip("gasp_air", 0.62, 1.40, -11.5), T["back"] - 0.02)                    # slammed back into her lungs
     put(br, clip("sob", 0.02, 0.95, -20, fo=0.4), T["back"] + 0.62)
@@ -463,18 +463,19 @@ def render(cam, motion, path, stems=None):
         x = heartbeat(gap, lvl, k)
         if s < C.HUSH[0]:                                                # even her heart is cut off: nothing may ring on into the silence
             x *= 1 - smooth(s + np.arange(len(x)) / SR, C.HUSH[0], C.HUSH[1])
+        if s == C.BEATS_FEAR[-1]:                                        # the blow that stops the world: her heart and nothing else, felt in the chest
+            lay(x, clip("boom_sub", 0.17, 1.0, lvl - 5, fo=0.6), 0.01)
         m.at(x, s, "front", hall=0.16 if T["freeze_b"] < s < T["back"] else 0.0)
         if dep:
             m.duck(s, dep, hold=0.10 + gap * 0.5, release=0.16)
         k += 1
 
     # ================================================= TIME STOPS
-    fb = T["freeze_b"]
+    fb = T["freeze_b"] + 0.55                                            # after that beat stopped time finds its own voice
     m.at(clip("suck", 9.6, 11.62, -14, mono=False), C.HUSH[1] - 2.02, "world", hall=0.15)
-    m.at(clip("boom_sub", 0.17, 2.3, -9, fo=1.8), fb + 0.02, hall=0.10, lfe=0.9)
-    m.at(clip("stinger_horn", 0.72, 4.0, -18, fi=0.06, fo=2.2, mono=False), fb + 0.02, "front", hall=0.25)
-    m.duck(fb, 0.9, release=0.5)
-    m.at(clip("ringing", 0.05, 9.0, -36, fi=0.02, fo=5.0, mono=False, rate=0.92), fb + 0.05, "music")
+    m.at(clip("boom_sub", 0.17, 2.3, -15, fi=0.25, fo=1.6), fb - 0.10, hall=0.10, lfe=0.9)
+    m.at(clip("stinger_horn", 0.72, 4.0, -19, fi=0.50, fo=2.2, mono=False), fb - 0.10, "front", hall=0.25)
+    m.at(clip("ringing", 0.05, 9.0, -36, fi=0.40, fo=5.0, mono=False, rate=0.92), fb - 0.10, "music")
     # the held world: pressure, and somewhere inside it the horn, stretched to a groan
     env = smoother(t, fb + 0.2, fb + 2.4) * (1 - smoother(t, T["ret"], T["back"]))
     m.bed(loop("drone", 2, 36, n, -35.0) * env, "music", hall=0.25, wide=0.9)

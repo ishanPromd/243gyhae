@@ -459,19 +459,79 @@ def key_head(h, yaw, pitch, k):
 POV_HIDDEN = ("jacket", "trim", "hood", "hood_trim", "head", "eyes", "eyes2", "teeth_u", "teeth_l", "tongue", "lashes", "brows", "hairline")
 
 
-def pov_sleeves(h, col):
+def arm_cloth(R, inset=0.0):
+    """Which points of the coat pattern belong to the sleeves (rest pose, arms held out)."""
+    x = np.abs(R[:, 0])
+    return (x > 0.172 + inset) & (R[:, 2] > np.where(x > 0.225, 0.98, 1.10))
+
+
+def heal(o, car, frame):
+    """A few points of the folds sit on slivers of the cloth, and there the binding throws them out as long threads.
+    Play the cloth at several moments, find every point whose edges stretch, and let those points rest between their neighbours."""
+    from .simulation import SIM_FPS
+    n = len(o.data.vertices)
+    ed = np.empty(len(o.data.edges) * 2, np.int32)
+    o.data.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+
+    def lengths(f):
+        car.modifiers["cloth_cache"].eval_frame = f
+        bpy.context.view_layer.update()
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        co = np.empty(n * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(-1, 3)
+        return np.linalg.norm(co[ed[:, 0]] - co[ed[:, 1]], axis=1)
+    base, many = lengths(frame), np.zeros(n, int)
+    for s in (8.7, 9.1, 9.5, COAT_STOP, COAT_STOP + 0.10, COAT_STOP + 0.25, 11.5, 14.0, 17.0, 19.5):
+        far = lengths(s * SIM_FPS) > np.maximum(2.5 * base, 0.022)
+        many = np.maximum(many, np.bincount(ed[far].ravel(), minlength=n))
+    bad = many >= 2                                          # the thrown point itself; its neighbours have one long edge each
+    g = o.vertex_groups.new(name="thrown")
+    if bad.any():
+        g.add([int(i) for i in np.where(bad)[0]], 1.0, "REPLACE")
+    m = o.modifiers.new("heal", "SMOOTH")
+    m.factor, m.iterations, m.vertex_group = 0.9, 40, "thrown"
+    left = max((lengths(s * SIM_FPS)).max() for s in (8.7, 9.5, COAT_STOP + 0.10, 14.0))
+    car.modifiers["cloth_cache"].eval_frame = frame
+    print(f"{o.name}: {int(bad.sum())} thrown points healed, longest edge {left * 100:.1f} cm")
+
+
+def pov_sleeves(h, col, part="sleeves", frame=60, tag="ride", region=None):
     """The coat while we are inside her: folded cloth riding on the simulated coat, but the lens sees only the outside
     of the torso, and the collar right under the camera is left out. The full coat takes over when consciousness leaves."""
     from . import wrinkles as WR
     j, car = h.parts["jacket"], h.carrier
-    RIDE = 60                                                # a cloth frame from the steady ride
-    R, X, F, n = WR.coat(h, h.fold_src, "rider_coat", RIDE, "ride")
-    o = geo.add("RIDER_sleeves_pov", WR.to_mesh("RIDER_sleeves_pov", X, R, F, list(j.data.materials)), col)
+    R, X, F, n = WR.coat(h, h.fold_src, "rider_coat", frame, tag)          # folded in the pose of this cloth frame
+    name = f"RIDER_{part}_pov"
+    if region:                                               # sleeves and body apart: a cuff that hangs against the coat must not be tied to it
+        car = car.copy()
+        car.name = f"RIDER_coat_carrier_{part}"
+        col.objects.link(car)
+        car.modifiers.remove(car.modifiers["tri"])
+        me = car.data
+        rest = np.empty(len(me.vertices) * 3, np.float32)
+        me.attributes["rest"].data.foreach_get("vector", rest)
+        rest = rest.reshape(-1, 3)
+        on = arm_cloth(rest, -0.012) if region == "arms" else ~arm_cloth(rest, 0.012)
+        g = car.vertex_groups.get(region) or car.vertex_groups.new(name=region)
+        g.add([int(i) for i in np.where(on)[0]], 1.0, "REPLACE")
+        cut = car.modifiers.new("cut", "MASK")
+        cut.vertex_group = region
+        h.carriers.append(car)
+        arm = arm_cloth(R)[F].mean(1) >= 0.5
+        F = F[arm if region == "arms" else ~arm]
+        used = np.unique(F)
+        F, R, X = np.searchsorted(used, F), R[used], X[used]
+    o = geo.add(name, WR.to_mesh(name, X, R, F, list(j.data.materials)), col)
     o.parent = car.parent
     o.matrix_parent_inverse, o.matrix_basis = car.matrix_parent_inverse.copy(), car.matrix_basis.copy()
-    tri = car.modifiers.new("tri", "TRIANGULATE")            # folded quads can be concave, triangles cannot
-    tri.quad_method = "FIXED"
-    car.modifiers["cloth_cache"].eval_frame = RIDE
+    if "tri" not in car.modifiers:
+        tri = car.modifiers.new("tri", "TRIANGULATE")        # folded quads can be concave, triangles cannot
+        tri.quad_method = "FIXED"
+    car.modifiers["cloth_cache"].eval_frame = frame
     sd = o.modifiers.new("ride", "SURFACE_DEFORM")
     sd.target, sd.falloff = car, 4.0
     bpy.context.view_layer.update()
@@ -479,6 +539,8 @@ def pov_sleeves(h, col):
         bpy.ops.object.surfacedeform_bind(modifier="ride")
     if not sd.is_bound:
         raise RuntimeError("riding sleeves did not bind to the cloth")
+    if region:
+        heal(o, car, frame)
     nz = h.J["joint-neck"][2]
     keep = ~((np.abs(R[:, 0]) < 0.12) & (R[:, 2] > nz - 0.035))
     vg = o.vertex_groups.new(name="pov_mask")
@@ -511,7 +573,7 @@ def pov_sleeves(h, col):
         nt.links.new(tr.outputs[0], mx.inputs[2])
         nt.links.new(mx.outputs[0], out.inputs["Surface"])
         o.data.materials[i] = c
-    h.parts["sleeves"] = o
+    h.parts[part] = o
     return o
 
 
@@ -649,22 +711,27 @@ def coat_trim(h, col, core, mat):
 
 
 COAT_JAM = 7.60                # second of the coat simulation in which the board breaks
+COAT_STOP, COAT_HIT = 9.9565, 0.1875      # ... in which she is back in her body, and from there until the train is on her line
 
 
 def coat_clock(w):
     """World second -> second of the coat simulation. Ride and crash play as simulated; while she fights the wheel the
-    standing coat keeps stirring in the wind; from second nine on both clocks agree."""
-    from .timeline import W_JAM
+    standing coat keeps stirring in the wind; from second nine on both clocks run together, and the moments
+    time stops and the train reaches her line are the same moments on both."""
+    from .timeline import W_JAM, W_FREEZE
     w = np.asarray(w, float)
     a, b = W_JAM + 0.60, 9.0
+    e = b + COAT_STOP - W_FREEZE
     u = np.clip((w - a) / (b - a), 0, 1)
-    stir = COAT_JAM + 0.60 + (b - COAT_JAM - 0.60) * u + 0.32 * np.sin(np.pi * u) * np.sin(2 * np.pi * 2.6 * u)
-    return np.where(w < a, w - W_JAM + COAT_JAM, np.where(w < b, stir, w))
+    stir = COAT_JAM + 0.60 + (e - COAT_JAM - 0.60) * u + 0.32 * np.sin(np.pi * u) * np.sin(2 * np.pi * 2.6 * u)
+    v, hit = w - W_FREEZE, C.TRAIN_GAP / C.TRAIN_SPEED
+    late = COAT_STOP + np.where(v < 0, v, np.where(v < hit, v * COAT_HIT / hit, v - hit + COAT_HIT))
+    return np.where(w < a, w - W_JAM + COAT_JAM, np.where(w < b, stir, late))
 
 
 def rider_cloth(h, col, seconds):
     from . import simulation as SM
-    from .timeline import TC, W_FREEZE, W_JAM, smoother
+    from .timeline import W_JAM, smoother
     j = h.parts["jacket"]
     SM.subdivide(j, 2)
     body = h.region("RIDER_collider", col, lambda c, f: c[2] > 0.55 or abs(c[0]) > 0.24, None, 0.004, group="helper-tights")
@@ -703,10 +770,10 @@ def rider_cloth(h, col, seconds):
     def wind(t):
         g = 1 + 0.55 * math.sin(t * 7.1) * math.sin(t * 2.3 + 1)
         ride = (95.0 + 45.0 * float(np.clip((t - 4.0) / 1.5, 0, 1))) * g * (1 - 0.85 * float(np.clip((t - COAT_JAM + 0.5) / 0.6, 0, 1)))
-        if t < W_FREEZE:
-            bow = 60.0 * float(np.clip((t - W_FREEZE + 1.2) / 1.2, 0, 1))      # air the train pushes ahead of itself
+        if t < COAT_STOP:
+            bow = 60.0 * float(np.clip((t - COAT_STOP + 1.2) / 1.2, 0, 1))      # air the train pushes ahead of itself
             return (-bow * g, -ride, 14 * math.sin(t * 9))
-        u = t - W_FREEZE                      # yanked back, then the train's slipstream
+        u = t - COAT_STOP                     # yanked back, then the train's slipstream
         pull = 380 * math.exp(-((u - 0.12) / 0.10) ** 2)
         blast = 300 * float(np.clip((u - 0.22) / 0.12, 0, 1)) * math.exp(-max(0, u - 3.2) * 1.6)
         return (-60.0 * g - blast * g, pull - 0.25 * blast * math.sin(u * 13), 28 * math.sin(u * 17) * (blast > 5))
@@ -735,7 +802,8 @@ def fold_coat(h, col):
     j, core = h.parts["jacket"], h.core
     mats = list(j.data.materials)
     # the held coat: time stands still, so one shape is enough
-    held = float(TC.local("simulation", C.T["face"])) * SIM_FPS
+    held = float(coat_clock(TC.local("simulation", C.T["face"]))) * SIM_FPS
+    h.held_frame = round(held)
     R, X, F, n = WR.coat(h, j.data, "rider_coat", round(held), "held")
     me = WR.to_mesh("RIDER_jacket_folded", X, R, F, mats)
     # carrier of the riding sleeves: the simulated cloth itself, kept for playback
@@ -744,6 +812,7 @@ def fold_coat(h, col):
     car.name = "RIDER_coat_carrier"
     col.objects.link(car)
     car.hide_render = True
+    h.carriers = [car]
     h.carrier = car
     # the sewn-on parts follow the folded surface
     lay = X[:n].copy()

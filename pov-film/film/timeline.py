@@ -9,7 +9,7 @@ import numpy as np
 from . import config as C
 
 T = C.T
-CRAWL = 0.07             # world rate while the train creeps the last two metres
+CRAWL = 0.0552             # world rate while the train creeps the last two metres
 _WORLD = [(C.START - 1, 1), (T["freeze_a"], 1), (T["freeze_b"], 0), (T["restore_a"], 0),
           (T["bullet_a"], CRAWL), (T["bullet_b"], CRAWL), (T["restore_b"], 1), (C.END + 5, 1)]
 SLIP_W = 0.13            # seconds one heartbeat lets the world move

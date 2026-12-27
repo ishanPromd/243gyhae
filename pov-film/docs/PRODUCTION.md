@@ -41,14 +41,14 @@ joke: the only thing at this crossing that was ever on time is the dead man.
 | 3 | Building tension | 2.55 – 3.95 | eyes lock on the mirror, 14.5 → 35 mm | he is right behind her, reaching |
 | 4 | Flight | 3.75 – 6.7 | stands on the pedals, swings side to side | 22 → 30 km/h |
 | 5 | Environmental storytelling | 5.45 – 6.45 | glance at the hut | plate, cold lantern, dead signals, crows |
-| 6 | Dangerous event | 6.75 – 13.2 | lunges over the bars, looks straight down, then up, down, up, down, up: three looks at the train and three fights with the wheel | board breaks, wheel jams; the train is 78, then 45, then 21 m away; five yanks that fail; horn, brakes |
+| 6 | Dangerous event | 6.75 – 13.2 | lunges over the bars, looks straight down, then up, down, up, down, up: three looks at the train and three fights with the wheel | board breaks, wheel jams; the train is 51, then 30, then 15 m away, and 2.6 m when time stops; six yanks that fail; horn, brakes |
 | 7 | Time freeze | 13.22 – 13.75 | iris closes, tunnel vision on each beat | every clock but hers eases to zero |
 | 8 | Spiritual separation | 14.95 – 15.9 | rises out of the hood | train slips closer on each heartbeat |
 | 9 | Discovery of ghost form | 15.45 – 17.6 | looks through her own hands | — |
 | 10 | Exploration of the frozen world | 15.9 – 19.6 | circles her body, then between her and the train: her own face | hanging rain and splinters |
 | 11 | Supernatural entity, emotional reveal | 20.35 – 24.5 | drops to the rack, rises to the keeper | the hand, the lantern, the nod |
 | 12 | Return to the body | 24.55 – 25.5 | one eased whip-pan | |
-| 13 | Time restoration, visual climax | 25.5 – 30.6 | sight pulses and narrows with the heart, then torn backward | 7 % bullet time, then real time; train passes by 20 cm |
+| 13 | Time restoration, visual climax | 25.5 – 30.6 | sight pulses and narrows with the heart, then torn backward | 5.5 % bullet time, then real time; train passes by 20 cm |
 | 14 | Memorable ending | 30.6 – 37.6 | up to the barrier, left to the hut, three steps toward it | late barrier, lit lantern, bow, dark |
 
 There are no cuts. The camera is a single animated object from frame 1 to frame 1128.
@@ -64,33 +64,34 @@ There are no cuts. The camera is a single animated object from frame 1 to frame 
 | 140 – 163 | 4.62 – 5.40 | Third look: the mirror is empty |
 | 165 – 195 | 5.45 – 6.45 | The hut |
 | 204 | 6.75 | Panic brake |
-| 229 | 7.60 | The board breaks; front wheel in the hole; train 98 m away |
+| 229 | 7.60 | The board breaks; front wheel in the hole; train 72 m away |
 | 187 – 393 | 6.2 – 13.1 | Grit begins to dance on the boards, everything loose trembles, light grows in the fog |
 | 241 | 8.02 | First yank at the wheel; it does not move |
-| 247 | 8.20 | A horn, far off to her right |
-| 255 – 268 | 8.45 – 8.87 | First look: two lamps in the rain, 78 m away |
-| 273 | 9.05 | The driver has seen her: all wheels lock and throw sparks |
-| 289 – 319 | 9.6 – 10.6 | Down again: two harder yanks in hard white light |
+| 256 | 8.56 | Second yank |
+| 261 | 8.65 | A horn to her right |
+| 270 – 281 | 8.95 – 9.35 | First look: the train, 51 m away. Her eyes lock on it (48 mm), so it already stands large in the picture |
+| 282 | 9.35 | The driver has seen her: all wheels lock and throw sparks |
+| 297 – 324 | 9.85 – 10.75 | Down again: two harder yanks in hard white light |
 | 299 | 9.90 | Crows leave the roof of the hut |
-| 312 | 10.35 | The horn begins and never lets go |
-| 318 – 330 | 10.58 – 10.96 | Second look: 45 m |
-| 343 – 361 | 11.4 – 12.0 | Third struggle; she can no longer take her eyes off the lamps |
-| 361 – 374 | 12.02 – 12.44 | Last look: 21 m and coming out of its own light |
-| 380 | 12.62 | Fifth yank |
+| 315 | 10.45 | The horn begins and never lets go |
+| 324 – 335 | 10.75 – 11.15 | Second look: 30 m |
+| 346 – 360 | 11.5 – 11.95 | Third struggle; she can no longer take her eyes off the lamps |
+| 360 – 373 | 11.96 – 12.4 | Last look: 15 m. At the very end her eyes open wide (28 → 21 mm): the road falls away, the train alone keeps growing until it no longer fits |
+| 380 | 12.62 | Last yank |
 | 387 – 390 | 12.88 – 12.96 | All sound falls away while the train keeps coming; at 13.40 a single heartbeat |
-| 398 – 414 | 13.22 – 13.75 | World rate 1 → 0; train 4.1 m away |
-| 434 – 754 | 14.45 – 25.1 | 13 heartbeats, each moves the train about 9 cm |
+| 402 – 405 | 13.35 – 13.45 | On that heartbeat time stops dead, at full speed, in three frames; train 2.6 m away, rain hanging in its light |
+| 434 – 754 | 14.45 – 25.1 | 13 heartbeats, each moves the train about 5 cm |
 | 450 | 14.95 | Consciousness leaves the body |
 | 465 – 529 | 15.45 – 17.6 | Her transparent hands |
 | 558 | 18.55 | Face to face with herself |
 | 612 | 20.35 | The hand on the rack |
 | 643 | 21.4 | The keeper |
 | 676 – 717 | 22.5 – 23.85 | He turns; the nod |
-| 738 – 766 | 24.55 – 25.5 | Back into the body; train 3.0 m away |
-| 775 – 821 | 25.8 – 27.35 | World rate 0.07, five hard heartbeats |
+| 738 – 766 | 24.55 – 25.5 | Back into the body; train 1.9 m away |
+| 775 – 821 | 25.8 – 27.35 | World rate 0.055, five hard heartbeats |
 | 801 – 828 | 26.65 – 27.58 | The keeper tears the wheel out and hauls her 2.1 m clear |
 | 830 | 27.64 | Locomotive nose crosses the line where she stood |
-| 830 – 919 | 27.6 – 30.6 | Train fills the frame, 20 cm from the wheel |
+| 830 – 946 | 27.6 – 31.5 | Train fills the frame, 20 cm from the wheel |
 | 911 | 30.35 | The cold lantern is burning |
 | 963 – 981 | 32.05 – 32.67 | Lamps flash, barrier falls and bounces |
 | 996 | 33.15 | Looks left |
@@ -115,10 +116,10 @@ time is its integral, so a system always resumes from exactly where it stopped.
 | `supernatural` | keeper, his cloth, lantern flame, embers, spirit arms | 1 |
 | `audio` | pitch and speed of recorded-world sound | 0 |
 
-Raindrops are real geometry: their length is speed × shutter × world rate, so streaks shorten into hanging spheres as
+Raindrops are real geometry: their length is speed × shutter × world rate, so streaks shorten into hanging beads as
 the clock stops and stretch again when it starts.
 
-**The heart leaks time.** While the world is frozen its rate is zero, except for 0.13 s at each heartbeat: the clock slips 5.5
+**The heart leaks time.** While the world is frozen its rate is zero, except for 0.13 s at each heartbeat: the clock slips 4.5
 milliseconds forward and the train, the rain and the splinters jump with it. Three things follow from one number: she cannot stay
 out of her body for ever, the audience sees death coming closer, and the heart is the most important sound in the film.
 
@@ -135,7 +136,7 @@ out of her body for ever, the audience sees death coming closer, and the heart i
 | Bicycle | integrated speed → distance → wheel angle = distance / 0.345 m | validator: slip under 0.01 mm per frame |
 | Crash and pull | panic brake, front wheel drops 7.6 cm into the hole, five yanks that fail, then hauled out backward | validator: wheel is below the boards from crash to rescue |
 | Blow of air | when the nose passes, her head is knocked aside: damped 2.6 Hz swing, camera shake up to 2.5 times the ride | |
-| Train | 16 m/s constant, 14 m locomotive, two 15 m coaches, wheelsets turn with distance | |
+| Train | 12 m/s constant, all brakes on, 14 m locomotive, two 15 m coaches, wheelsets turn with distance | |
 | Barrier | gravity-assisted fall with two damped bounces, flex delay along the boom | |
 | Lanterns | damped pendulums, 0.95 Hz | |
 | Camera | spring-damped neck, road noise as a function of distance travelled, breathing at 0.30 Hz | |

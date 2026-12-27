@@ -29,7 +29,7 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 - **World** sounds are laid out in story time and read back through the time controller. When time brakes, the horn, her
   scream and the wheels slow down, sink in pitch and stop. When time restarts they go on from the same instant.
 - **Her heart** runs on screen time. It is the only clock left. Every beat is also an animation event: the train jumps
-  about 9 cm closer, metal groans, the edges of sight close in, the lens pulses. The beats are the lists `BEATS_FEAR`,
+  about 5 cm closer, metal groans, the edges of sight close in, the lens pulses. The beats are the lists `BEATS_FEAR`,
   `BEATS_HELD` and `BEATS_BULLET` in `film/config.py`, so picture and sound cannot drift apart.
 - **The horn owns the arrival.** Four horns in one plus an octave of weight underneath. When it sounds, everything except her heart steps back,
   and the flight before it is kept lower, so it has somewhere to come from.
@@ -48,17 +48,16 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 | 3.75 – 7.5 | Flight: panicked breath, bicycle at full speed, heart 120 → 150 bpm, strings tighten |
 | 6.2 | A horn far off in the rain, to the right. The ground begins to rumble under everything |
 | 6.75 – 7.6 | Skid, wood cracks, the front wheel slams into the hole. In the sudden quiet the rumble is plain to hear |
-| 8.02 | First yank: frame rattle, metal, wood. The wheel does not move |
-| 8.20 | The horn again, still far, but it means her. She looks up |
-| 9.05 – 12.9 | All brakes: steel on steel, first a thin scream eighty metres away, later joined by a second, lower voice |
-| 10.0, 10.3 | Two harder yanks; the effort is in her voice. Rails and boards rattle on both sides |
-| 10.35 – 12.9 | THE HORN: one long call with true Doppler shift. It begins as a single far voice, others join, every metre is heard, and it is 7 dB louder at the end than at her first look |
-| 11.72, 12.62 | The last yanks; the strings climb |
-| 12.5 | She screams |
+| 8.06, 8.56 | First yanks: frame rattle, metal, wood. The wheel does not move |
+| 8.65 | The horn again, and it means her. She looks up |
+| 9.35 – 12.9 | All brakes: steel on steel, first a thin scream fifty metres away, later joined by a second, lower voice |
+| 10.26, 10.56 | Two harder yanks; the effort is in her voice. Rails and boards rattle on both sides |
+| 10.45 – 12.9 | THE HORN: one long call with true Doppler shift. It begins as a single far voice, others join, every metre is heard, and it is 5 dB louder at the end than at her first look |
+| 11.84, 12.62 | The last yanks; the strings climb |
+| 12.35 | She screams |
 | 12.88 – 13.40 | Everything stops, 40 dB down in a tenth of a second, her heart too. Four tenths of a second of nothing while the train still comes |
-| 13.40 | One heartbeat, alone |
-| 13.8 | Time stops; sub impact |
-| 13.8 – 25.5 | Ear ringing, near silence, 13 heavy heartbeats; the train groans closer on each one |
+| 13.40 | One heartbeat, alone, felt in the chest. On it time stops |
+| 13.9 – 25.5 | Stopped time finds its own voice: ear ringing, near silence, 13 heavy heartbeats; the train groans closer on each one |
 | 14.6 | Breath of air as she leaves her body |
 | 20.25 | A hand on the rack |
 | 21.3 – 24.5 | The keeper: low cello, his lantern |
@@ -66,10 +65,10 @@ We hear the world through the body of a girl who is about to die. Rain on her ho
 | 26.65 | The wheel is torn out of the wood |
 | 26.9 – 27.6 | Everything drops away. Only her heart |
 | 27.64 | The train: impact, wall of air, the horn past her face from right to left (its fall in pitch is drawn larger than life) |
-| 27.7 – 30.6 | Full pass, wheels hammering at the real bogie distances |
+| 27.7 – 31.5 | Full pass, wheels hammering at the real bogie distances |
 | 29.0 – 35.6 | Gasping, sobbing, the heart slows down |
-| 32.0 | One last call, already far down the line |
 | 32.67 | The barrier slams down, far too late |
+| 33.0 | One last call, already far down the line |
 | 34.0 – 35.2 | Four wet steps |
 | 36.35 | The lamp goes out and the world with it |
 | 37.0 | One last heartbeat in the dark |

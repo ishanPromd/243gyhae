@@ -42,8 +42,8 @@ WALK = (-1.62, -0.55)                 # she steps off the bicycle toward the lan
 BARRIER = (-4.30, -1.95)              # barrier post (boom covers the left lane)
 
 # ------------------------------------------------------------------- vehicles
-TRAIN_SPEED = 16.0                    # m/s (58 km/h, rural branch line)
-TRAIN_GAP = 3.0                       # metres from her to the nose when she is back in her body
+TRAIN_SPEED = 12.0                    # m/s (43 km/h: a rural branch line, and every brake is on)
+TRAIN_GAP = 1.9                       # metres from her to the nose when she is back in her body
 LOCO_LEN, COACH_LEN, COACHES, COUPLING = 14.0, 15.0, 2, 0.7
 BIKE_SPEED = 6.2                      # m/s (22 km/h)
 FLEE_SPEED = 8.4                      # m/s (30 km/h): what fear does to her legs
@@ -56,10 +56,10 @@ T = dict(
     flee=0.15, mirror3_in=1.02, mirror3_hold=1.35, mirror3_out=1.80,   # she flees; the mirror is empty
     hut_in=1.85, hut_hold=2.30, hut_out=2.85,
     glow=2.60, brake=3.15, jam=4.00,                            # rails, brakes, the board breaks
-    horn_far=4.60, look1=4.85, lock=5.45, down1=6.00,           # two lamps, eighty metres away; it brakes; she fights the wheel
-    crows=6.30, horn=6.75, look2=6.98, down2=7.80,              # forty metres; from here the horn never lets go
-    horn_full=8.20, head_turn=8.42,                             # twenty metres, and nothing left to do but watch
-    freeze_a=9.62, freeze_b=10.15,
+    horn_far=5.05, look1=5.35, lock=5.75, down1=6.25,           # a train, fifty metres away; it brakes; she fights the wheel
+    crows=6.30, horn=6.85, look2=7.15, down2=7.90,              # thirty metres; from here the horn never lets go
+    horn_full=8.15, head_turn=8.36,                             # fourteen metres, and nothing left to do but watch
+    freeze_a=9.75, freeze_b=9.85,                               # time does not slow down: on one heartbeat it stops dead
     detach=11.35, hands_in=11.85, hands_out=14.0,
     face=14.95, hand_reveal=16.75, keeper_reveal=17.80, keeper_turn=18.90, keeper_nod=20.25,
     ret=20.95, back=21.90,
@@ -71,10 +71,10 @@ T = dict(
 # milliseconds and the train jumps closer. (seconds on screen; the last ones fall in bullet time)
 BEATS_HELD = [10.85, 11.95, 13.05, 14.10, 15.10, 16.05, 16.95, 17.80, 18.65, 19.45, 20.20, 20.90, 21.50]
 BEATS_FEAR = [4.15, 4.56, 4.96, 5.35, 5.73, 6.10, 6.46, 6.81, 7.14, 7.46, 7.77, 8.07, 8.36, 8.64, 8.90, 9.14, 9.80]      # the last one stands alone in silence
-TUGS = [4.42, 6.40, 6.70, 8.12, 9.02]  # she wrenches at the bars; the wheel does not come out
+TUGS = [4.46, 4.96, 6.66, 6.96, 8.24, 9.02]  # she wrenches at the bars; the wheel does not come out
 HUSH = (9.28, 9.36)                    # just before the train reaches her all sound falls away but that one beat
 BEATS_BULLET = [22.05, 22.62, 23.10, 23.50, 23.80]
-SLIP = 0.0055                          # world seconds per held beat (9 cm of train)
+SLIP = 0.0045                          # world seconds per held beat (5 cm of train)
 
 # ------------------------------------------------------------ render profiles
 PROFILES = {

@@ -107,7 +107,7 @@ for nm in ("detach", "back"):
     seam = np.linalg.norm(cp[k + 1] - 2 * cp[k] + cp[k - 1]) * 1000
     check(f"no seam at '{nm}'", seam < 12, f"second difference {seam:.1f} mm")
 check("camera height", cp[:, 2].min() > 0.85, f"{cp[:, 2].min():.2f} m to {cp[:, 2].max():.2f} m")
-check("lens 14-37 mm equivalent", lens.min() >= 14 and lens.max() <= 37 and np.abs(np.diff(lens)).max() < 6, f"{lens.min():.1f}-{lens.max():.1f} mm")
+check("lens 14-50 mm equivalent", lens.min() >= 14 and lens.max() <= 50 and np.abs(np.diff(lens)).max() < 6, f"{lens.min():.1f}-{lens.max():.1f} mm")
 
 fz = (tt >= T["freeze_b"] + 0.05) & (tt <= T["restore_a"] - 0.05)
 quiet = fz.copy()                                              # frozen frames between two heartbeats
@@ -127,11 +127,14 @@ w = max(drift.values())
 check("frozen world is still between beats", w < 1e-4, f"largest movement {w * 1000:.3f} mm in {quiet.sum()} frames, {len(drift)} objects")
 tx = P["TRAIN_root"][:, 0]
 step = [tx[C.t2f(b - 0.05) - 1] - tx[C.t2f(b + 0.25) - 1] for b in C.BEATS_HELD]
-check("each heartbeat brings the train closer", min(step) > 0.05 and max(step) < 0.15, f"{len(step)} beats, {min(step) * 100:.0f}-{max(step) * 100:.0f} cm each, {sum(step):.2f} m in all")
+check("each heartbeat brings the train closer", min(step) > 0.04 and max(step) < 0.15, f"{len(step)} beats, {min(step) * 100:.0f}-{max(step) * 100:.0f} cm each, {sum(step):.2f} m in all")
 rain = obj("FX_rain")
 rt = series(rain, next(k for k in curves(rain) if "Socket_1" in k[0])[0])
 check("rain hangs in the freeze", rest(rt[:, None]) < 1e-4 and np.ptp(rt[:200]) > 5, f"clock range {rest(rt[:, None]):.5f} s between beats")
-check("time rate is continuous", np.abs(np.diff(TC.rate("world", tt))).max() < 0.12, f"max change per frame {np.abs(np.diff(TC.rate('world', tt))).max():.3f}")
+turn = np.abs(np.diff(TC.rate("world", tt)))
+stop = (tt[1:] > T["freeze_a"] - 0.04) & (tt[1:] < T["freeze_b"] + 0.04)
+check("time stops dead and starts gently", (turn[stop] > 0.01).sum() <= 4 and turn[~stop].max() < 0.12, f"from full speed to nothing in {(turn[stop] > 0.01).sum()} frames; elsewhere at most {turn[~stop].max():.3f} per frame")
+check("the stop falls on her heartbeat", abs(C.BEATS_FEAR[-1] - (T["freeze_a"] + T["freeze_b"]) / 2) < 1 / C.FPS, f"beat {C.BEATS_FEAR[-1]:.2f} s, stop {T['freeze_a']:.2f}-{T['freeze_b']:.2f} s")
 
 by = P["BIKE_root"][:, 1]
 slip = np.abs(np.diff(-roll) * BK.R - np.diff(by)).max()
@@ -167,7 +170,7 @@ check("without the pull she is hit", C.FREEZE_Y + fw > -C.TRAIN_HALF_W, f"at the
 
 # ------------------------------------------------------------------ camera clearance in the spirit flight
 test = [o for o in bpy.data.objects if o.type == "MESH" and o.name.split("_")[0] in ("BIKE", "RIDER", "KEEPER", "XING", "HUT", "LOCO", "COACH", "CROW", "FX")
-        and o.name not in ("FX_fog", "FX_rain", "FX_splashes", "KEEPER_specks", "KEEPER_collider", "RIDER_sleeves_pov") and "collider" not in o.name]
+        and o.name not in ("FX_fog", "FX_rain", "FX_splashes", "KEEPER_specks", "KEEPER_collider", "RIDER_sleeves_pov", "RIDER_sleeves_stand_pov", "RIDER_coat_stand_pov") and "collider" not in o.name]
 worst, who, at = 9.0, "", 0
 for fr in range(C.t2f(T["detach"] + 0.7), C.t2f(T["back"] - 0.35), 12):
     S.frame_set(fr)
@@ -258,13 +261,13 @@ if os.path.exists(wav):
     band = lambda a, b: 20 * np.log10(np.sqrt((full[at(a):at(b)] ** 2).mean()) + 1e-9)
     check("the train hits like a wall", band(hit, hit + 0.4) - band(hit - 0.45, hit - 0.06) > 10, f"{band(hit - 0.45, hit - 0.06):.0f} dB -> {band(hit, hit + 0.4):.0f} dB at {hit:.2f} s")
     check("the horn owns the arrival", band(8.35, C.HUSH[0]) - band(0.6, 3.2) > 8, f"flight {band(0.6, 3.2):.0f} dB, horn {band(8.35, C.HUSH[0]):.0f} dB")
-    near3 = [rms(*q) for q in ((5.2, 6.2), (7.2, 8.0), (8.6, C.HUSH[0]))]
+    near3 = [rms(*q) for q in ((T["look1"] + 0.2, T["down1"]), (T["look2"] + 0.2, T["down2"]), (T["head_turn"] + 0.2, C.HUSH[0]))]
     check("the arrival grows with the distance", near3[1] - near3[0] > 2 and near3[2] - near3[1] > 1.5, "three looks up: " + " > ".join(f"{q:.0f}" for q in near3) + " dB")
     hushed, alone = rms(C.HUSH[1] + 0.10, C.BEATS_FEAR[-1] - 0.03), rms(C.BEATS_FEAR[-1], C.BEATS_FEAR[-1] + 0.15)
     check("silence, then one heartbeat", near3[2] - hushed > 25 and alone - hushed > 20, f"horn {near3[2]:.0f} dB, silence {hushed:.0f} dB, heartbeat {alone:.0f} dB")
     side = lambda a, b: 10 * np.log10((full[at(a):at(b), 1] ** 2).mean() / (full[at(a):at(b), 0] ** 2).mean())
-    check("the train is where the eye finds it", side(4.64, 4.86) > 0.8 and side(hit - 0.02, hit + 0.12) > side(hit + 0.45, hit + 1.2) + 3 and side(hit + 0.45, hit + 1.2) < 0,
-          f"right minus left ear: {side(4.64, 4.86):+.1f} dB before she looks, {side(hit - 0.02, hit + 0.12):+.0f} dB at the nose, {side(hit + 0.45, hit + 1.2):+.0f} dB after it")
+    check("the train is where the eye finds it", side(T["horn_far"] + 0.04, T["horn_far"] + 0.26) > 0.8 and side(hit - 0.02, hit + 0.12) > side(hit + 0.45, hit + 1.2) + 3 and side(hit + 0.45, hit + 1.2) < 0,
+          f"right minus left ear: {side(T["horn_far"] + 0.04, T["horn_far"] + 0.26):+.1f} dB before she looks, {side(hit - 0.02, hit + 0.12):+.0f} dB at the nose, {side(hit + 0.45, hit + 1.2):+.0f} dB after it")
     with wave.open(wav.replace(".wav", "_51.wav")) as a:
         fmt = (a.getnchannels(), a.getframerate(), a.getnframes())
         y = np.frombuffer(a.readframes(a.getnframes()), np.uint8).reshape(-1, 6, 3)[..., 1:].copy().view("<i2")[..., 0] / 32768.0

@@ -92,23 +92,23 @@ def animate(cam, t, bike):
                     (M_("mirror2_in"), 0), (M_("mirror2_hold"), -21), (M_("mirror2_out") - .22, -22), (M_("mirror2_out") + .20, 2),
                     (M_("mirror3_in"), 0), (M_("mirror3_hold"), -21), (M_("mirror3_out") - .12, -22),
                     (M_("hut_hold"), -30), (M_("hut_out"), -41), (M_("brake") + .07, -2), (M_("jam"), 0),
-                    (M_("jam") + .42, 9), (M_("look1"), 8), (M_("look1") + .42, 85), (M_("down1"), 87), (M_("down1") + .40, 10),
-                    (M_("look2"), 9), (M_("look2") + .38, 84), (M_("down2"), 86), (M_("down2") + .32, 70), (M_("head_turn"), 69), (M_("head_turn") + .42, 78), (M_("freeze_a") + .5, 82), (10.7, 76), (M_("detach"), 74)])
+                    (M_("jam") + .42, 9), (M_("look1"), 8), (M_("look1") + .42, 88), (M_("down1"), 89), (M_("down1") + .40, 10),
+                    (M_("look2"), 9), (M_("look2") + .38, 88), (M_("down2"), 89), (M_("down2") + .30, 61), (M_("head_turn"), 62), (M_("head_turn") + .42, 87), (M_("freeze_a"), 80), (10.45, 83), (M_("detach"), 74)])
     pit = track(t, [(C.START, -21), (M_("mirror_in"), -22), (M_("mirror_hold"), -31), (M_("mirror_out") - .35, -31), (M_("mirror_out") + .30, -20),
                     (M_("mirror2_in"), -21), (M_("mirror2_hold"), -31), (M_("mirror2_out") - .22, -31), (M_("mirror2_out") + .20, -15),
                     (M_("mirror3_in"), -19), (M_("mirror3_hold"), -31), (M_("mirror3_out") - .12, -31),
                     (M_("hut_hold"), -7), (M_("hut_out"), -5), (M_("brake") + .07, -23), (M_("brake") + .60, -27), (M_("jam"), -30),
-                    (M_("jam") + .42, -76), (M_("look1"), -75), (M_("look1") + .42, -5), (M_("down1"), -3), (M_("down1") + .40, -71),
-                    (M_("look2"), -70), (M_("look2") + .38, -5), (M_("down2"), -2), (M_("down2") + .32, -30), (M_("head_turn"), -28), (M_("head_turn") + .42, -4), (10.0, 3), (M_("detach"), 4)])
+                    (M_("jam") + .42, -76), (M_("look1"), -75), (M_("look1") + .42, -3), (M_("down1"), -2), (M_("down1") + .40, -71),
+                    (M_("look2"), -70), (M_("look2") + .38, -3), (M_("down2"), -2), (M_("down2") + .30, -29), (M_("head_turn"), -28), (M_("head_turn") + .42, -2), (M_("freeze_a"), 3), (10.45, 7), (M_("detach"), 4)])
     lean_in = (pulse(t, T["mirror_in"], T["mirror_hold"], T["mirror_out"] - .35, T["mirror_out"] + .15)
                + pulse(t, T["mirror2_in"], T["mirror2_hold"], T["mirror2_out"] - .25, T["mirror2_out"] + .10)
                + pulse(t, T["mirror3_in"], T["mirror3_hold"], T["mirror3_out"] - .12, T["mirror3_out"] + .20))
     # over the bars, looking at the wheel; her eyes snap up before her body does. The third time she cannot take her eyes off the lamps
     down = (pulse(t, T["jam"] + 0.05, T["jam"] + 0.45, T["look1"] + 0.10, T["look1"] + 0.66)
             + 0.78 * pulse(t, T["down1"] + 0.02, T["down1"] + 0.44, T["look2"] + 0.06, T["look2"] + 0.56)
-            + 0.45 * pulse(t, T["down2"], T["down2"] + 0.34, T["head_turn"] + 0.06, T["head_turn"] + 0.60))
+            + 0.20 * pulse(t, T["down2"], T["down2"] + 0.34, T["head_turn"] + 0.06, T["head_turn"] + 0.60))
     # after the return: the train fills her eyes, she wrenches at the bars, then she is torn away
-    yaw2 = track(t, [(T["back"], 68), (22.35, 66), (22.60, 58), (22.95, 64), (23.30, 56), (23.95, 8), (24.5, -4), (26.4, -7), (27.10, -30), (27.65, -22), (28.45, 0),
+    yaw2 = track(t, [(T["back"], 68), (22.35, 66), (22.60, 58), (22.95, 64), (23.30, 56), (23.95, 8), (24.5, -4), (27.1, -8), (27.80, -30), (28.20, -23), (28.75, 0),
                      (T["look_left"], 0), (T["look_left"] + 1.25, -103), (C.END, -101)])
     pit2 = track(t, [(T["back"], -2), (22.35, 0), (22.60, -14), (22.95, 2), (23.3, 4), (23.9, 7), (25.0, 0), (27.0, -2), (28.1, -10), (28.95, -17), (T["look_left"], -13),
                      (T["look_left"] + 1.25, 2), (T["walk_b"], 5), (C.END, 5)])
@@ -123,7 +123,7 @@ def animate(cam, t, bike):
     ds = np.cumsum(np.abs(speed)) * dt                         # road texture is a function of distance
     k_v = np.clip(np.abs(speed) / 6.2, 0, 1)
     vib = lambda seed, f: fbm1(ds * f, seed, 3)
-    pass_env = smoother(t, 23.8, 24.2) * (1 - smoother(t, 26.8, 27.5))     # the train beside you
+    pass_env = smoother(t, 23.8, 24.2) * (1 - smoother(t, 27.6, 28.3))     # the train beside you
     world_r = TC.rate("world", t)
     near = smoother(t, T["jam"] + 0.4, T["freeze_a"]) * np.clip(world_r, 0, 1) * (t < T["detach"])      # the ground shakes before she looks up
     shiver = smoother(t, T["back"], T["back"] + 0.2) * (1 - smoother(t, 24.6, 25.4)) + 0.6 * smoother(t, 27.0, 27.6) * (1 - smoother(t, 28.6, 29.8))
@@ -149,7 +149,7 @@ def animate(cam, t, bike):
     brace = smoother(t, T["look1"], T["look1"] + 0.4) * (1 - smoother(t, T["walk_a"], T["walk_a"] + 0.6))      # standing astride until she walks
     off += np.column_stack([0.025 * brace, 0.105 * brace, 0.0 * brace])
     recoil = smoother(t, T["head_turn"] + 0.55, T["freeze_b"]) * (1 - smoother(t, T["pull_a"], T["pull_b"]))
-    off += np.column_stack([-0.045 * recoil, -0.02 * recoil, 0.0 * recoil])
+    off += np.column_stack([-0.045 * recoil, 0.01 * recoil, 0.0 * recoil])
     off += np.column_stack([-0.21 * down, 0.555 * down, -0.265 * down])
     snap = np.exp(-((t - (T["pull_a"] + 0.26)) / 0.13) ** 2)                 # her head whips forward as she is torn back
     off += np.column_stack([0 * snap, 0.09 * snap, -0.03 * snap])
@@ -183,8 +183,13 @@ def animate(cam, t, bike):
     push = (9.0 * pulse(t, T["mirror_hold"] - 0.20, T["mirror_hold"] + 0.45, T["mirror_out"] - 0.40, T["mirror_out"])
             + 21.0 * pulse(t, T["mirror2_hold"] - 0.22, T["mirror2_hold"] + 0.10, T["mirror2_out"] - 0.28, T["mirror2_out"] + 0.02)
             + 6.0 * pulse(t, T["mirror3_hold"] - 0.20, T["mirror3_hold"] + 0.20, T["mirror3_out"] - 0.20, T["mirror3_out"]) + 5.5 * down
-            + 3.0 * pulse(t, T["look1"] + 0.20, T["look1"] + 1.05, T["down1"], T["down1"] + 0.22)             # her eyes lock on the lamps
-            + 9.5 * pulse(t, T["look2"] + 0.12, T["look2"] + 0.80, T["down2"], T["down2"] + 0.22))
+            # her eyes lock on the train: nothing else exists, so it stands large in the picture long before it is near
+            + 33.0 * pulse(t, T["look1"] + 0.02, T["look1"] + 0.50, T["down1"], T["down1"] + 0.34)
+            + 31.0 * pulse(t, T["look2"] + 0.02, T["look2"] + 0.48, T["down2"], T["down2"] + 0.32)
+            # the last look: at the very end the eyes open wide, the road falls away and the train alone keeps growing
+            # until it no longer fits into the picture; only when time has stopped can she take it in
+            + 8.5 * pulse(t, T["head_turn"] + 0.05, T["head_turn"] + 0.48, 9.36, T["freeze_a"] + 0.10)
+            + 5.0 * pulse(t, T["head_turn"] + 0.05, T["head_turn"] + 0.48, T["freeze_b"] + 0.15, T["detach"] + 0.2))
     rot *= (14.5 / (14.5 + push))[:, None]
     # ------------------------------------------------------------- assemble
     pos, quat = np.zeros((n, 3)), np.zeros((n, 4))
@@ -231,7 +236,7 @@ def animate(cam, t, bike):
         R = Euler((math.pi / 2 + Pt[i], 0, -Y[i])).to_matrix() @ Matrix.Rotation(-Rl[i], 3, "Z")
         quat[i] = R.to_quaternion()
     geo.key_transform(cam, loc=pos, quat=quat)
-    lens = (14.5 + 1.5 * smoother(t, 10.2, 12.2) + 4.5 * pulse(t, 8.75, 9.40, 9.62, 10.5) + 5.5 * smoother(t, 9.30, 10.6) * (1 - smoother(t, T["detach"], T["detach"] + 0.9)) + 8.5 * pulse(t, 14.2, 14.95, 15.8, 16.5) + 3.4 * smoother(t, 17.7, 19.3) * (1 - smoother(t, 20.9, 21.7))
+    lens = (14.5 + 1.5 * smoother(t, 10.2, 12.2) + 2.6 * smoother(t, 9.2, 9.7) * (1 - smoother(t, T["detach"], T["detach"] + 0.9)) + 1.6 * smoother(t, 10.1, 11.2) * (1 - smoother(t, T["detach"], T["detach"] + 0.9)) + 8.5 * pulse(t, 14.2, 14.95, 15.8, 16.5) + 3.4 * smoother(t, 17.7, 19.3) * (1 - smoother(t, 20.9, 21.7))
             + 4.5 * smoother(t, T["back"] + 0.1, T["pull_a"]) * (1 - smoother(t, T["pull_a"], T["pull_a"] + 0.35)) + 3.8 * smoother(t, T["look_left"] + 0.8, C.END))
     lens = lens + 0.55 * beats(t, C.BEATS_HELD, 0.05, 0.22) + 0.9 * beats(t, C.BEATS_BULLET, 0.05, 0.20)         # sight pulses with the heart
     lens = lens + push
