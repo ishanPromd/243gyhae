@@ -149,7 +149,7 @@ def sidewindow(I,t,E,B,f,Z):
     i=int(round(t*FPS))+A.X0F
     while _V.i<=i: _V.step()
     return refract(I,t,f,m,((y+.2)/.95*SW0).astype('f4'),((1.385-z)/.373*SH0).astype('f4'),Wet.maps(_V,-1),.11)
-HC=.012; HP_=.030; _W=None
+HC=.012; HP_=.011; _W=None
 def windscreen(I,t,E,B,f,Z):
     """what stands behind the glass is seen through the drops on it"""
     global _W
@@ -171,7 +171,7 @@ def windscreen(I,t,E,B,f,Z):
         for p,c_ in glints(t,E,B,f): S_=S_+np.exp(-(((x+LK*gx-p[0])/LS)**2+((y+LK*gy-p[1])/LS)**2))[...,None]*c_
         J=J+w_*S_*np.clip(a*1.6-.25,0,1)[...,None]
     R_=I*(1-a[...,None])+a[...,None]*(J*sh[...,None]+sky*.22*rim[...,None]+.0012); fo=float(np.clip((f-930)/260,0,1))*(t+A.X0<A.LAND)
-    if fo>.02: R_=I0+cv2.GaussianBlur((R_-I0).astype('f4'),(0,0),max(.3,8.5*fo))*(1-.15*fo)                         # he looks at the man far away: the drops right in front of him lose their edges
+    if fo>.02: sg=max(.3,8.5*fo); g_=lambda q:cv2.GaussianBlur(q.astype('f4'),(0,0),sg); R_=I*(1-g_(a))[...,None]+g_(a[...,None]*np.minimum(J*sh[...,None]+sky*.22*rim[...,None]+.0012,3.))                         # he looks at the man far away: the drops right in front of him lose their edges
     return R_ if ho is None or ho.max()<.01 else R_*(1-ho[...,None])+I0*ho[...,None]
 _K=None
 def crk():
@@ -236,6 +236,9 @@ def fillin(t,Z,al):
     k=float(np.interp(t+A.X0,[57,61,94,95.5,116,126,140],[5.6,5.2,4.8,3.3,3.0,2.4,2.2])); m=np.clip((1.75-Z)/.25,0,1)*(al>.5); return (1+(k-1)*m[...,None]*COL(1.16,1.0,.84)).astype('f4')
 def weights(t):
     F=t+A.X0; hz=A.hazard(t); k=float(np.interp(F,[94.2,95.2,97,101.5,110],[1.,.50,.55,.75,1.])); return dict(amb=COL(.62,.80,1.22)*.150*k,haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05,head=COL(1,1,1)*A.headl(t)*11.,dome=COL(0,0,0),torch=COL(0,0,0),trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*.36)
+def blind(t):
+    """after every flash his eyes see nothing for a moment: whatever comes nearer, comes nearer in the dark"""
+    F=t+A.X0; w=ease(F,95.1,.4)*(1-ease(F,101.75,.5)); return 1. if w<=0 else 1-w*(.90*(1-A.hazard(t))-.12*A.hazard(t))
 def expo(t): return float(np.interp(t+A.X0,[57.,94.2,94.9,96.4,140.],[1.12,1.12,1.25,2.05,2.05]))
 _c=lambda l,k,*T_:[(k,A.B[l]+a,A.B[l]+b,x) for a,b,x in T_]
 CAP=[*_c('d1','d',(0,1.02,'Huh.'),(1.10,3.75,'There’s somebody standing on the road.')),*_c('n1','n',(0,1.15,'On the road?')),*_c('d2','d',(0,1.80,'He wasn’t there before.')),*_c('d3','d',(0,1.45,'He’s walking.'),(1.50,3.25,'He’s dragging something.'),(3.32,4.85,'Like a steel pipe.')),*_c('n2','n',(0,.92,'Daniel…'),(1.0,2.50,'this happened before.'),(2.62,3.90,'On that road.')),*_c('d4','d',(0,1.45,'What happened?')),
@@ -354,7 +357,7 @@ def frame(i):
     q=2; dq=rays(w//q,h//q,w/W/q,B,f); zq=cv2.resize(Z,(w//q,h//q),interpolation=cv2.INTER_NEAREST); gl=glow(t,E,dq,zq)
     if inn>.01: P=E.astype('f4')+dq*np.minimum(zq,50)[...,None]; ib=(np.abs(P[...,0])<.86)&(P[...,1]>-2.1)&(P[...,1]<np.where(P[...,2]>1.0,1.25-(P[...,2]-1.0)*2.2,1.2))&(P[...,2]<1.47); gl=gl*(1-inn*cv2.GaussianBlur(ib.astype('f4'),(0,0),.8))[...,None]*(1-.50*inn)
     gl=cv2.resize(gl.astype('f4'),(w,h),interpolation=cv2.INTER_LINEAR); gl=np.where(fm[...,None]>0,G(gl*fm[...,None],1.3)/(G(fm,1.3)+1e-4)[...,None],gl); I=I+G((air_+gl).astype('f4'),.75)          # the air between far leaves has no hard edges
-    I=np.maximum(cv2.resize(I.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC),0); I=I+.55*(I-G(I,1.6)); I=np.maximum(I,0); I=display(I,t,E,B,f,ix); I=points(I,t,Z,cm); I=windscreen(I,t,E,B,f,Z); I=sidewindow(I,t,E,B,f,Z); I=smear(I,t,Z,ix); I=I+rain(t,cm,Z); I=shards(I,t,Z)
+    I=np.maximum(cv2.resize(I.astype('f4'),(W,H),interpolation=cv2.INTER_CUBIC),0); I=I+.55*(I-G(I,1.6)); I=np.maximum(I,0)*blind(t); I=display(I,t,E,B,f,ix); I=points(I,t,Z,cm); I=windscreen(I,t,E,B,f,Z); I=sidewindow(I,t,E,B,f,Z); I=smear(I,t,Z,ix); I=I+rain(t,cm,Z); I=shards(I,t,Z)
     I=I*expo(t); I=np.minimum(I,60.); b=G(cv2.resize(I,(W//4,H//4),interpolation=cv2.INTER_AREA),6); I=I+.085*cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)+.045*cv2.resize(G(cv2.resize(b,(W//16,H//16),interpolation=cv2.INTER_AREA),7),(W,H),interpolation=cv2.INTER_CUBIC); I*=VG; I+=COL(.0008,.0011,.0016)
     n=NB[int(r.integers(5))]; n=np.roll(n,(int(r.integers(1300)),int(r.integers(740))),(0,1)); n=n[::-1] if r.random()<.5 else n; n=cv2.resize(np.ascontiguousarray(n),(W,H),interpolation=cv2.INTER_LINEAR); I=np.maximum(I+n*(.0007+.0062*np.sqrt(np.maximum(I,0)))*COL(1.05,.85,1.2),0); o=1-np.exp(-1.7*I); o=np.clip((o**(1/2.2)-.045)/.955,0,1); o=o+.55*o*(1-o)*(o-.36); ov=overlay(t)
     if ov: c,a,s,y0=ov; o[y0:y0+140]=o[y0:y0+140]*(1-s)*(1-a)+c*a
