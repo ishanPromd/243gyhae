@@ -360,7 +360,9 @@ def clean(z):
 def raw(i):
     if i in _dc: return _dc[i]
     if len(_dc)>3: _dc.pop(next(iter(_dc)))
-    D=np.load(pth(i)); q=dict(al=D['a'].astype('f4')/255,z=D['z'].astype('f4'),ix=D['ix'],tor=D['tor'].astype('f4') if 'tor' in D.files else np.zeros(6,'f4'),L={g:D[g].astype('f4') for g in GN if g in D.files}); q['z']=pits(q['z'],q['al']); q['z']=np.where(q['al']<.5,6e4,q['z']); h,w=q['al'].shape
+    q=prep(np.load(pth(i)),BASE); _dc[i]=q; return q
+def prep(D,BASE):
+    q=dict(al=D['a'].astype('f4')/255,z=D['z'].astype('f4'),ix=D['ix'],tor=D['tor'].astype('f4') if 'tor' in D.files else np.zeros(6,'f4'),L={g:D[g].astype('f4') for g in GN if g in D.files}); q['z']=pits(q['z'],q['al']); q['z']=np.where(q['al']<.5,6e4,q['z']); h,w=q['al'].shape
     if (w,h)!=BASE and BASE[0]: q['al'],q['z'],q['ix']=[cv2.resize(q[n],BASE,interpolation=cv2.INTER_NEAREST if n!='al' else cv2.INTER_LINEAR) for n in ('al','z','ix')]; q['L']={g:np.maximum(cv2.resize(v,BASE,interpolation=cv2.INTER_CUBIC),0) for g,v in q['L'].items()}
     # seen through the windscreen, single pixels of a man are measured on the glass before him: fill these pinholes from around them
     for w_ in (25,26):
@@ -369,7 +371,7 @@ def raw(i):
             if m.any():
                 o=(cv2.medianBlur(m,5)>0)&(m==0)&(np.rint(q['ix'])==0)
                 if o.any(): mz=(m*np.minimum(q['z'],400)).astype('f4'); zf=cv2.blur(mz,(7,7))/np.maximum(cv2.blur(m.astype('f4'),(7,7)),1e-3); q['z']=np.where(o,zf,q['z']); q['ix']=np.where(o,w_,q['ix']); m=np.where(o,1,m).astype('u1')
-    _dc[i]=q; return q
+    return q
 BASE=(int(os.environ.get('BW','576')),int(os.environ.get('BH','1024'))); DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 tl=lambda t:(t-A.X0F)/FPS
 def carry(q,ta,tb):
@@ -378,9 +380,22 @@ def carry(q,ta,tb):
     zt=np.where(hole,cv2.erode(zt,np.ones((3,3),'u1')),zt); zt=np.where(zt>5e4,cv2.erode(zt,np.ones((5,5),'u1')),zt); bad=zt>5e4; zt=np.where(bad,300.,zt).astype('f4'); db=rays(w,h,k,Bb,fb); Q=Eb.astype('f4')+db*zt[...,None]; u,v,za=proj(Q,Ea,Ba,fa); u=(u*k-.5).astype('f4'); v=(v*k-.5).astype('f4'); s=lambda a,n=cv2.INTER_LINEAR:cv2.remap(a,u,v,n,borderMode=cv2.BORDER_REPLICATE); ok=((u>-.5)&(u<w-.5)&(v>-.5)&(v<h-.5)&~bad).astype('f4'); zs=s(z,cv2.INTER_NEAREST); ok*=np.clip(1-(np.abs(zs-za)/np.maximum(za,.1)-.04)/.12,.05,1)
     return dict(al=s(q['al']),z=np.where(zt>=299.,6e4,zt),ix=s(q['ix'],cv2.INTER_NEAREST),tor=q['tor'],L={g:s(a) for g,a in q['L'].items()},ok=cv2.erode(ok.astype('f4'),np.ones((3,3),'u1')))
 def layers(i):
-    if have(i): return raw(i)
+    if have(i): return paste(i,raw(i))
     a=next((j for j in range(i-1,i-9,-1) if have(j)),None); b=next((j for j in range(i+1,i+9) if have(j)),None)
     if a is None or b is None: return raw(a if b is None else b)
+    return paste(i,between(i,a,b))
+FB=os.path.join(HERE,os.environ.get('FB','fb9'))
+def paste(i,q):
+    """the walking man himself is never calculated: his part of the picture was rendered"""
+    p=f'{FB}/{i:05d}.npz'
+    if not os.path.exists(p): return q
+    D=np.load(p); x0,y0,x1,y1,w,h=[int(v) for v in D['box']]; k=BASE[0]/w; X0,Y0,X1,Y1=[int(round(v*k)) for v in (x0,y0,x1,y1)]; n=prep(D,(X1-X0,Y1-Y0)); r=7.; H_,W_=n['al'].shape; one=lambda N,lo,hi:np.minimum((np.arange(N)+.5)/r if lo else np.full(N,9.),(N-np.arange(N)-.5)/r if hi else np.full(N,9.))
+    m=np.clip(np.minimum(one(W_,x0>0,x1<w)[None],one(H_,y0>0,y1<h)[:,None]),0,1).astype('f4'); m=m*m*(3-2*m); S=np.s_[Y0:Y1,X0:X1]; q=dict(q,L=dict(q['L'])); a=q['al'].copy(); a[S]=a[S]*(1-m)+n['al']*m; q['al']=a
+    for g in ('z','ix'): a=np.array(q[g]); a[S]=np.where(m>.5,n[g],a[S]); q[g]=a
+    for g in q['L']:
+        if g in n['L']: a=q['L'][g].copy(); a[S]=a[S]*(1-m[...,None])+n['L'][g]*m[...,None]; q['L'][g]=a
+    return q
+def between(i,a,b):
     u=(i-a)/(b-a); X,Y=carry(raw(a),tl(a),tl(i)),carry(raw(b),tl(b),tl(i)); lum=lambda q:(np.clip(1-np.exp(-6*sum(q['L'][g].mean(-1)*v for g,v in (('amb',.25),('torch',1.),('scr',.6),('trk',.8)) if g in q['L'])),0,1)**.5*255).astype('u1'); A_,B_=lum(X),lum(Y); F=DIS.calc(A_,B_,None); F2=DIS.calc(B_,A_,None); F=np.clip(cv2.GaussianBlur(F,(0,0),1.2),-40,40); F2=np.clip(cv2.GaussianBlur(F2,(0,0),1.2),-40,40); h,w=A_.shape; xx,yy=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); wa=lambda q,G_,k,n=cv2.INTER_LINEAR:cv2.remap(q,xx+k*G_[...,0],yy+k*G_[...,1],n,borderMode=cv2.BORDER_REPLICATE); FA=wa(F2,F,.0); 
     sa=lambda q,n=cv2.INTER_LINEAR:wa(q,F2,u,n); sb=lambda q,n=cv2.INTER_LINEAR:wa(q,F,1-u,n); oa,ob=sa(X['ok'])*(1-u)+1e-4,sb(Y['ok'])*u+1e-4; k=(ob/(oa+ob)); K=k[...,None]; L={}
     for g in set(X['L'])|set(Y['L']):

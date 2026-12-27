@@ -42,24 +42,20 @@ def _ride():
     return T,O
 _RT,_RO=_ride(); _RL=_RO-np.array([np.convolve(np.pad(_RO[:,i],(96,95),'edge'),np.ones(192)/192,'valid')[:len(_RO)] for i in range(3)]).T
 TRL=19.                                                                                  # the truck is this long
-def _sway():
-    """a heavy truck goes past one step away: its bow wave shoves the car to the right, beside the trailer the air sucks it over, behind it the car rocks itself quiet.
-    pitch, roll (right side down +) [deg], height, sideways (right +) [m], turn (nose to the right +) [deg]"""
-    dt=1/480; T=np.arange(55.,66.,dt); yb=17.*(T-PASS); yf=yb+TRL; g=lambda y,m,w:np.exp(-((y-m)/w)**2); n=lambda k,f:np.array([noise(q-X0,f,k) for q in T[::16]]).repeat(16)[:len(T)]; wk=np.clip((yb+1)/4,0,1)*np.exp(-np.maximum(yb,0)/16.)
-    sb=1/(1+np.exp(-(yf-5.)/1.2))*1/(1+np.exp((yb+1.)/1.2)); s=np.stack([-.55*g(yf,.5,3.)+.45*g(yb,.5,3.)+.30*wk*n(31,1.9),2.05*g(yf,-.5,3.2)-.62*sb-1.55*g(yb,1.,3.2)+.70*wk*n(32,1.6),-.010*g(yf,0,3.)+.012*g(yb,0,3.)+.003*wk*n(33,2.2),.040*g(yf,-.5,3.2)-.011*sb-.032*g(yb,1.,3.2)+.008*wk*n(34,1.4),.75*g(yf,1.6,2.2)-.60*g(yf,-2.6,2.2)-.60*g(yb,2.6,2.2)+.50*g(yb,-1.6,2.2)+.20*wk*n(35,1.5)],1)
-    w=2*pi*np.array([1.45,1.10,1.35,1.30,1.05]); z=np.array([.22,.13,.24,.20,.17]); x=np.zeros(5); v=np.zeros(5); O=np.zeros((len(T),5))
-    for i in range(len(T)): v+=(-(w*w)*(x-s[i])-2*z*w*v)*dt; x=x+v*dt; O[i]=x
-    return T,O*(1-ss((T-62.4)/1.8))[:,None]
-_ST,_SO=_sway(); _SL=_SO-np.array([np.convolve(np.pad(_SO[:,i],(192,191),'edge'),np.ones(384)/384,'valid')[:len(_SO)] for i in range(5)]).T
-def sway(t): F=t+X0; return np.array([np.interp(F,_ST,_SO[:,i],left=0.,right=0.) for i in range(5)])
-def ride(t): F=t+X0; r=np.zeros(5); r[:3]=[np.interp(F,_RT,_RO[:,i],left=0.) for i in range(3)]; return r+sway(t)      # how the car stands
+TRP=58.88                                                                                # its nose is beside him
+def trk(t):
+    """the shaking of the finished "Just Me", kept as it was: hum, push of the air, rattle -> (strength of the rattle, the one soft push). Only as long as this longer, slower truck needs to pass"""
+    q=t-L_(TRP)
+    if not -4<q<4.6: return 0.,0.
+    g=.35*math.exp(-((q+.9)/1.1)**2)+1.*math.exp(-((q-.56)/.66)**2)+.22*math.exp(-max(0,q-1.1)/.8)*float(ss((q-.8)/.4)); return g*1.45,(math.exp(-max(0,q)/.55)*math.sin(2*pi*1.55*(q+.05)) if q>-.05 else 0.)
+def sway(t): return np.array([0.,.7*trk(t)[1],0.,0.,0.])
+def ride(t): F=t+X0; r=np.zeros(5); r[:3]=[np.interp(F,_RT,_RO[:,i],left=0.) for i in range(3)]; return r      # how the car stands
 def world(t):
     """a point of the road -> where it is as seen from inside the moving car (4x4)"""
     p,r,h,x,y=ride(t); a,b,c=math.radians(p),math.radians(r),-math.radians(y); T_=lambda *q:np.block([[np.eye(3),np.array(q,float)[:,None]],[np.zeros((1,3)),np.ones((1,1))]]); m=np.eye(4)
     Rx=np.array([[1,0,0,0],[0,math.cos(a),-math.sin(a),0],[0,math.sin(a),math.cos(a),0],[0,0,0,1.]]); Ry=np.array([[math.cos(b),0,math.sin(b),0],[0,1,0,0],[-math.sin(b),0,math.cos(b),0],[0,0,0,1.]]); Rz=np.array([[math.cos(c),-math.sin(c),0,0],[math.sin(c),math.cos(c),0,0],[0,0,1,0],[0,0,0,1.]])
     return np.linalg.inv(T_(x,0,.45+h)@Rz@Rx@Ry@T_(0,0,-.45))
 def lag(t): F=t+X0-.03; return np.array([np.interp(F,_RT,_RL[:,i],left=0.,right=0.) for i in range(3)])      # what his head does not follow at once
-def slag(t): F=t+X0-.045; return np.array([np.interp(F,_ST,_SL[:,i],left=0.,right=0.) for i in range(5)])
 def heave(t):
     """how far the one in front has him pulled forward just now (0..1.3)"""
     F=t+X0; return max(k*float(ease(F,a,.13)*(1-ease(F,a+.24,.46))) for a,k in HV)
@@ -68,9 +64,9 @@ def shakep(t):
     for a,ya,p,r,x,y,z,hz,td in EVP:
         q=t-a
         if 0<=q<td*6: v+=np.array([ya,p,r,x,y,z])*math.exp(-q/td)*math.sin(2*pi*hz*q)
-    if -4.6+L_(PASS)<t<L_(PASS)+4.4:                                                      # the truck: the whole car trembles
-        k=trk_near(t+X0); n=noise; v+=k*np.array([.05*n(t,7.,1),.12*n(t,9.,2),.08*n(t,6.5,3),.0008*n(t,8.,4),.0008*n(t,9.,5),.0016*n(t,10.,6)])
-    q=slag(t); v+=np.array([-.6*q[4]-.9*q[1],-1.1*q[0]+.5*abs(q[1]),-1.05*q[1],-.0165*q[1]-.70*q[3],.004*q[4],-.8*q[2]-.0012*q[1]**2])                      # the car is pushed, his head stays behind and swings after it
+    g,sw=trk(t)
+    if g:                                                      # the truck: the whole car trembles
+        v+=np.array([g*(.16*math.sin(t*83)+.10*math.sin(t*131+1))+.9*sw,g*(.24*math.sin(t*97+.4)+.13*math.sin(t*151)),.7*sw,.020*sw,0,0])
     r=lag(t); h=heave(t); i=sum(t+X0>a for a,_ in HV)%2*2-1; v+=np.array([1.4*h*i,-.75*r[0]-4.2*h,.7*r[1]+2.6*h*i,.012*h*i,.096*h,-.85*r[2]-.018*h]); return v
 def trk_near(F): return float(np.interp(F,[55.6,57.4,58.5,58.9,59.3,59.9,60.5,61.6,63.],[0,.12,.45,1.,1.,1.,.7,.25,0]))
 def fearp(t): return float(np.interp(t+X0,[66,72,82,90,95,100.6,102,107,114,116.5,117.2,LAND,LAND+.1,HIT1,HIT1+.1,HIT3,HIT3+.1,CLICK,CLICK+.6,GRABF,GRABF+.1,140],[0,.10,.18,.35,.45,.75,.5,.5,.75,.55,.8,.8,1.35,1.,1.4,1.1,1.6,1.6,1.45,1.5,1.75,1.75]))

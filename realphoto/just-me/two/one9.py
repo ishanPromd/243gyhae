@@ -28,45 +28,45 @@ def spine_(D,ax,an,share=(0,.25,.35,.4,.15,.15)):
 def turnhead(D,yaw=0.,pitch=0.,roll=0.):
     R=rot((0,0,1),yaw)@rot((1,0,0),pitch)@rot((0,1,0),roll); D[IX['Head']]=R@D[IX['Head']]; D[IX['neck_01']]=mix(D[None,IX['neck_01']],(R@D[IX['neck_01']])[None],.5)[0]; return D
 # ================= on the road =================
-_w=np.load(os.path.join(HERE,'walk.npz')); WD_,WX_,WW_=_w['D'].astype(float),_w['X'].astype(float),_w['w']; WX_[:,0]-=np.linspace(WX_[0,0],WX_[-1,0],len(WX_)); NW=len(WD_)
-RATE=1.36
-_gap=np.linalg.norm(fk(WD_,WX_)[:,IX['foot_l']]-fk(WD_,WX_)[:,IX['foot_r']],axis=1); _i0=int(np.argmin(_gap[30:300]))+30     # he starts from where his feet stand together
+_w=np.load(os.path.join(HERE,'walk_n.npz')); WK_=_w['lk'].astype(float); WD_,WX_,WW_=_w['D'].astype(float),_w['X'].astype(float),_w['w']; WX_[:,0]-=np.linspace(WX_[0,0],WX_[-1,0],len(WX_)); NW=len(WD_)
+RATE=1.0
+_i0=40                                                                                  # he stands; the recording sets off by itself
 def clock(F): u=np.maximum(np.asarray(F,float)-A.WALK,0); return np.minimum(_i0+60*RATE*np.where(u<.8,u*u/1.6,u-.4),NW-2)
 def wi(F): i=clock(F); a=int(i); k=float(i-a); return a,k
 def roady(F):
     """how far away he is"""
-    a,k=wi(F); y=A.SPY+(WX_[a,1]*(1-k)+WX_[a+1,1]*k)-WX_[_i0,1]
+    a,k=wi(F); y=A.SPY-.20+(WX_[a,1]*(1-k)+WX_[a+1,1]*k)-WX_[_i0,1]
     return y
-STILL=A.GONE-.35                                                                       # he never changes place: one long slow walk
+STILL=A.GONE+.05                                                                        # he never changes place and never stops: one long slow walk
 LPW=1.45; NEARE=.10; TIPW=LPW-NEARE                                                      # on the road the pole is held at its very end; so long it is
 def lean_(D,F,go,surge=0.):
-    """a man who pulls something heavy: the chest far in front of the hips, the pulling shoulder drawn back and down, the head low between the shoulders"""
-    spine_(D,(0,1,0),-.07-.06*go,(.10,.25,.30,.35,.05,.0)); spine_(D,(0,0,1),-.10-.20*go-.07*surge,(.12,.25,.32,.31,0,-.6)); spine_(D,(1,0,0),.05+.27*go+.07*surge,(.22,.25,.28,.25,-.05,-.15)); return D
+    """he pulls something heavy with one hand and does not hurry: nearly upright, that shoulder a little lower and behind, a small bow at every tug"""
+    spine_(D,(0,1,0),-.045*go,(.10,.25,.30,.35,.0,.0)); spine_(D,(0,0,1),-.075*go-.03*surge,(.12,.25,.32,.31,0,-.8)); spine_(D,(1,0,0),.045*go+.025*surge,(.22,.25,.28,.25,-.4,-.4)); return D
 def road_i(F):
     """which picture of the recorded walk, and how far he is walking (0..1)"""
-    Fw=min(F,STILL+.02); a,k=wi(Fw); return a,k,float(ease(F,A.WALK-.25,1.0)*(1-.55*ease(F,STILL-.25,.7)))
+    Fw=min(F,STILL); a,k=wi(Fw); return a,k,float(ease(F,A.WALK+.3,1.4))
 def body_road(F,sg=None):
-    a,k,go=road_i(F); D=mix(WD_[a],WD_[a+1],k); y=roady(min(F,STILL+.02)); x=A.XM+.50*float(ss_(np.array(A.SPY-y),0,30.))+WX_[a,0]*(1-k)+WX_[a+1,0]*k; z=WX_[a,2]*(1-k)+WX_[a+1,2]*k; st=1-go; root=np.array([x,y,z]); P0=fk(D,root); an={s:P0[IX['foot_'+s]].copy() for s in SD}; Rf={s:D[IX['foot_'+s]].copy() for s in SD}
-    lean_(D,F,go,surge(F) if sg is None else sg); spine_(D,(0,1,0),.020*math.sin(F*1.3)*st); spine_(D,(1,0,0),.025*math.sin(F*1.9)*st)
-    if F>STILL-.55: k=ease(F,STILL-.55,.75); turnhead(D,0.,-.30*k,.22*k)                                                 # right in front of the car: his head comes up, to one side
-    root[2]-=.040*go; P=fk(D,root)
-    for s in SD: legik(D,P,s,an[s],D[IX['thigh_'+s]]@np.array([0,-1.,0]),Rf[s])          # the feet stay where the recording has them, the knees bend under the load
+    a,k,go=road_i(F); D=mix(WD_[a],WD_[a+1],k); y=roady(min(F,STILL)); x=A.XM+.50*float(ss_(np.array(A.SPY-y),0,30.))+WX_[a,0]*(1-k)+WX_[a+1,0]*k; z=WX_[a,2]*(1-k)+WX_[a+1,2]*k; st=1-go; root=np.array([x,y,z]); P0=fk(D,root); an={s:P0[IX['foot_'+s]].copy() for s in SD}; Rf={s:D[IX['foot_'+s]].copy() for s in SD}; lk=WK_[a]*(1-k)+WK_[a+1]*k
+    for j_,s in enumerate(SD): an[s]+=np.array([lk[j_,0]+g_(s)*.032*go,lk[j_,1],0])                                       # a carrying foot stays where it stands; the feet a hand apart
+    lean_(D,F,go,surge(F) if sg is None else sg); spine_(D,(0,1,0),.012*math.sin(F*1.3)*st); spine_(D,(1,0,0),.014*math.sin(F*1.9)*st)
+    k=ease(F,A.GONE-1.0,.9)*(F<A.GONE+.2)
+    if k>0: turnhead(D,0.,-.26*k,.05*k)                                                                                  # right in front of the car, still walking: his head comes up
+    root[2]-=.006*go; P=fk(D,root)
+    for s in SD: legik(D,P,s,an[s],D[IX['thigh_'+s]]@np.array([0,-1.,0]),Rf[s])          # the legs are the recorded ones
     return D,P
 def _pre():
-    """the pole is heavy. It sticks on the road while the body goes on and the arm gets long, then it comes after with a jerk -> fist, end of the pole, how far the arm is pulled back, its speed over the road"""
-    T=np.arange(A.SPAWN-1,A.GONE+.3,1/60); go=np.array([road_i(F)[2] for F in T]); Y=-np.array([roady(min(F,STILL+.02)) for F in T]); v=np.gradient(smooth(Y[:,None],9)[:,0],1/60); m=np.convolve(np.pad(v,(75,75),'edge'),np.ones(151)/151,'valid'); A0=.10+.10*go; a=A0[0]; AA=[]; U=[]
-    for i in range(len(T)):
-        g=v[i]*1.0+.45*(v[i]-m[i])+2.6*(a-A0[i]); u=m[i]*1.55*float(np.log1p(np.exp((g/max(m[i],.05)-.35)*4))/4/1.05) if m[i]>.05 else 0.; a+=(v[i]-u)/60 if m[i]>.05 else (A0[i]-a)*.03; a=float(np.clip(a,.03,.36)); AA.append(a); U.append(u)
-    AA=smooth(np.array(AA)[:,None],5)[:,0]; sg=np.clip((AA-.12)/.20,0,1)*go; o=[]
+    """the pole is heavy: it slides behind him nearly evenly, the arm that pulls it gets a little longer and shorter with every step -> fist, end of the pole, how far the arm is pulled back, its speed over the road"""
+    T=np.arange(A.SPAWN-1,A.GONE+.3,1/60); go=np.array([road_i(F)[2] for F in T]); Y=-np.array([roady(min(F,STILL)) for F in T]); v=np.gradient(smooth(Y[:,None],9)[:,0],1/60); g=np.hanning(97); g/=g.sum(); m=np.convolve(np.pad(v,(48,48),'edge'),g,'valid'); u=np.clip(m+.25*(v-m),0,None)
+    w=np.cumsum(v-u)/60; w-=np.convolve(np.pad(w,(120,120),'edge'),np.ones(241)/241,'valid'); AA=.09+.10*go+np.clip(1.6*w,-.05,.05)*go; AA=smooth(AA[:,None],7)[:,0]; sg=np.clip((AA-.14)/.10,0,1)*go; o=[]
     for i,F in enumerate(T):
-        D,P=body_road(F,float(sg[i])); sh=P[IX['upperarm_r']]; b=AA[i]; ph=math.radians(37+5*noise(F,.35,7)+4*math.sin(F*.9)); h=np.array([-math.sin(ph),math.cos(ph)]); La=.655+.030*np.clip((b-.10)/.18,0,1); sd=.085; c=np.array([sh[0]-sd+h[0]*b*.45,sh[1]+b,0]); q=c[:2]-sh[:2]; c[2]=max(.52,sh[2]-math.sqrt(La**2-float(q@q))); l=math.sqrt(TIPW**2-(c[2]-.022)**2); o.append([*c,*(c[:2]+h*l),b,sg[i]])
-    o=np.array(o); g=go>0
+        D,P=body_road(F,float(sg[i])); sh=P[IX['upperarm_r']]; b=AA[i]; ph=math.radians(23+2.5*noise(F,.11,7)); h=np.array([-math.sin(ph),math.cos(ph)]); La=.700+.012*np.clip((b-.12)/.12,0,1); sd=.075; c=np.array([sh[0]-sd,sh[1]+b,0]); q=c[:2]-sh[:2]; c[2]=max(.52,sh[2]-math.sqrt(La**2-float(q@q))); l=math.sqrt(TIPW**2-(c[2]-.022)**2); o.append([*c,*(c[:2]+h*l),b,sg[i]])
+    o=np.array(o); o[:,3]=smooth(o[:,3:4],31)[:,0]; o[:,0]=smooth(o[:,0:1],9)[:,0]
     return T,o
 def surge(F): return float(np.interp(F,_PT,_PO[:,6]))
 _PT,_PO=_pre(); _PV=np.linalg.norm(np.gradient(_PO[:,3:5],1/60,axis=0),axis=1)
 def pole_road(F,off=np.zeros(3),Fs=None):
     """the pole while it is dragged: fist, direction to its far end"""
-    q=np.array([np.interp(F,_PT,_PO[:,i]) for i in range(5)]); v=tipspeed(F); Fs=F if Fs is None else Fs; r=min(1,v/.5); hop=.008*abs(noise(Fs,9.,3))*r; tip=np.array([q[3]+.007*noise(Fs,6.,1)*r,q[4],.022+hop])+off; c=q[:3]+off; return c,nz(tip-c)
+    q=np.array([np.interp(F,_PT,_PO[:,i]) for i in range(5)]); v=tipspeed(F); Fs=F if Fs is None else Fs; r=min(1,v/.5); hop=.004*abs(noise(Fs,5.,3))*r; tip=np.array([q[3]+.003*noise(Fs,3.,1)*r,q[4],.022+hop])+off; c=q[:3]+off; return c,nz(tip-c)
 def road(F):
     D,P=body_road(F); c,d=pole_road(F); H={}; H['r']=(*hold(D,P,'r',c,d,-1,(-.35,.9,.1)),'rod'); w=P[IX['hand_l']]; f=nz(w-P[IX['lowerarm_l']]); n=nz(np.cross(f,[0,1.,0])); H['l']=(w.copy(),f,nz(-n+f*(n@f)),'rest')
     return dict(D=D,P=P,H=H,wide=1,pipe=(c-d*NEARE,c+d*TIPW),rod={'r':(c,d,-1,1.)})
@@ -199,7 +199,7 @@ FRONT=[(115.0,0,0)]
 _KD,_KH,_=clip('c81_15'); _KD=Zt(math.pi/2)[None,None]@_KD
 TO=116.40; HND=116.88; BMP=117.03; UP=A.LAND+.55                                        # his right boot leaves the road for the last time; hands on the metal; boot on the bumper
 def _toeoff():
-    T=np.arange(97.,100.6,1/60); w=np.array([np.interp(clock(F),np.arange(NW),WW_[:,1].sum(1)) for F in T]); q=[T[i] for i in range(1,len(T)) if w[i]<.15<=w[i-1]]; return min(q,key=lambda x:abs(x-99.7))
+    T=np.arange(97.,100.6,1/60); w=np.array([np.interp(clock(F),np.arange(NW),WW_[:,1].sum(1)) for F in T]); q=[T[i] for i in range(1,len(T)-20) if w[i]<.15<=w[i-1] and w[i:i+20].max()<.3]; return min(q,key=lambda x:abs(x-98.7))
 FW0=_toeoff(); FW=lambda F:FW0+F-TO; _sl=body_road(FW0)[1]; _FD=np.array([-.20-_sl[IX['foot_l']][0],3.14-_sl[IX['foot_l']][1],0]); LF0=_sl[IX['foot_l']]+_FD
 _KR=PC([TO,116.62,HND,117.10,117.30,117.48,117.64,117.80,A.LAND,A.LAND+.40],[15.60,15.10,14.62,14.20,13.92,13.50,13.20,12.98,12.80,12.66])
 _RY=PC([TO-.1,TO+.12,116.70,HND,117.10,117.28,117.44,117.60,117.78,A.LAND,A.LAND+.12,A.LAND+.36,UP+.1],[3.40,3.28,3.17,3.02,2.94,2.92,2.80,2.59,2.36,2.22,2.17,2.10,2.06])      # his hips: how far away ...
@@ -215,7 +215,7 @@ def tilt_(D,P,k,to):
 _TD=_T([(TO,(-.04,-.30,.95)),(116.70,(-.05,-.50,.86)),(HND,(-.04,-.76,.65)),(117.10,(-.03,-.86,.50)),(117.28,(-.02,-.88,.46)),(117.46,(.0,-.80,.60)),(117.64,(.01,-.76,.65)),(117.82,(.0,-.86,.51)),(A.LAND,(-.03,-.93,.36)),(A.LAND+.12,(-.04,-.96,.27)),(A.LAND+.40,(-.03,-.95,.30)),(UP+.1,(-.03,-.94,.32))])
 def onto(F):
     kw=ease(F,TO+.02,.34); H={}
-    if F<HND+.05: Dw,Pw=body_road(min(FW(F),STILL-.6)); Pw=Pw+_FD
+    if F<HND+.05: Dw,Pw=body_road(min(FW(F),STILL-1.0)); Pw=Pw+_FD
     if F>TO:
         D=krec(F); an=float(np.degrees(math.atan2(*(fk(D,np.zeros(3))[IX['thigh_l']]-fk(D,np.zeros(3))[IX['thigh_r']])[[1,0]]))); D=Zt(-math.radians(an)*.75)[None]@D; hip=np.array([-.20-.05*float(ease(F,117.3,.6)),float(_RY(F)),float(_RZ(F))]); D=tilt_(D,fk(D,hip),.92,_TD(F))
     else: D=Dw; hip=Pw[0]
@@ -227,9 +227,9 @@ def onto(F):
     l0=LF0+np.array([0,-.10,.10])*ease(F,117.02,.28); kl=ease(F,117.30,A.LAND-117.30-.01); L=(aw['l'] if F<TO+.05 else l0)*(1-kl)+kn['l']*kl+np.array([.06,.05,.16])*math.sin(A.pi*kl)
     r0=LF0*0+_sl[IX['foot_r']]+_FD; bm=np.array([-.42,2.50,.575]); kr=ease(F,TO,BMP-TO); ku=ease(F,117.66,A.LAND-117.66-.01); R_=(aw['r'] if F<=TO else r0)*(1-kr)+bm*kr+np.array([-.03,.03,.16])*math.sin(A.pi*kr); R_=R_*(1-ku)+kn['r']*ku+np.array([-.03,.09,.06])*math.sin(A.pi*ku)
     for s,a_,k_ in (('l',L,kl),('r',R_,ku)):
-        g=g_(s); f0=np.eye(3) if F>TO else Dw[IX['foot_'+s]]; f1=rot((1,0,0),-.45) if s=='l' else np.eye(3); kf=ease(F,117.02,.28) if s=='l' else 1.; Rf=mix(mix((Dw if kw<1 else D)[IX['foot_'+s]][None] if F<=TO else np.eye(3)[None],f1[None],kf),rot((1,0,0),1.15)[None],k_)[0]; legik(D,P,s,a_,(g*(.10+.25*math.sin(A.pi*k_)),-1.,-.10-.15*k_),Rf)
+        g=g_(s); f0=Dw[IX['foot_'+s]] if F<=TO else mix(Dw[IX['foot_'+s]][None],np.eye(3)[None],kw)[0] if kw<1 else np.eye(3); f1=rot((1,0,0),-.45) if s=='l' else np.eye(3); kf=ease(F,117.02,.28) if s=='l' else 1.; Rf=mix(mix(f0[None],f1[None],kf),rot((1,0,0),1.15)[None],k_)[0]; legik(D,P,s,a_,(g*(.10+.25*math.sin(A.pi*k_)),-1.,-.10-.15*k_),Rf)
     # ---- the pole: comes along the road, stands in the wet while his fist lies on the metal, flies with him, falls across the bonnet
-    c0,d0=pole_road(min(FW(F),STILL-.6),_FD); k=ease(F,TO+.10,HND+.04-TO-.10); b1=np.array([-.560,2.235,bonnet(2.235)+.058]); b2=np.array([-.560,1.700,bonnet(1.70)+.056]); c=c0*(1-k)+b1*k+np.array([-.04,.0,.13])*math.sin(A.pi*k); u=ease(F,117.58,A.LAND+.01-117.58); c=c*(1-u)+b2*u+np.array([-.10,0,.24])*math.sin(A.pi*u)
+    c0,d0=pole_road(min(FW(F),STILL-1.0),_FD); k=ease(F,TO+.10,HND+.04-TO-.10); b1=np.array([-.560,2.235,bonnet(2.235)+.058]); b2=np.array([-.560,1.700,bonnet(1.70)+.056]); c=c0*(1-k)+b1*k+np.array([-.04,.0,.13])*math.sin(A.pi*k); u=ease(F,117.58,A.LAND+.01-117.58); c=c*(1-u)+b2*u+np.array([-.10,0,.24])*math.sin(A.pi*u)
     dg_=nz(np.array([-.52,.60,-.70])); d=nz(d0*(1-k)+dg_*k); 
     if True: s_=c+d*TIPW; d=nz(np.array([*(s_-c)[:2],0])*1.+np.array([0,0,-(c[2]-.022)/max(.2,math.sqrt(max(.05,TIPW**2-(c[2]-.022)**2)))*np.linalg.norm((s_-c)[:2])]))
     d2=nz(np.array([-.88,.44,-.045])); u2=ease(F,117.52,A.LAND+.03-117.52); d=nz(d*(1-u2)+d2*u2+np.array([-.2,0,.30])*math.sin(A.pi*u2)); q_=F-A.LAND-.03; d=nz(d+np.array([0,0,.05*math.exp(-q_/.12)*abs(math.sin(q_*22))])) if q_>0 else d

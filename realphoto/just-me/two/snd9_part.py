@@ -1,7 +1,7 @@
 # ---------- where things are ----------
 F=lambda f:f-P.X0; L=P.L_; HIT1,HIT2,HIT3,THROW,DROP,GLV1,GLV2,WHL,SN2,GRR,HV,CLICK,RISE,GRABF,PULL1,PULL2,CUT,LAND,GONE,DIE,NEAR=P.HIT1,P.HIT2,P.HIT3,P.THROW,P.DROP,P.GLV1,P.GLV2,P.WHL,P.SN2,P.GRR,P.HV,P.CLICK,P.RISE,P.GRABF,P.PULL1,P.PULL2,P.CUT,P.LAND,P.GONE,P.DIE,P.NEAR; APP=os.environ.get('APP','A'); CLX=os.environ.get('CLX','3')
 FW=N1.FW                                                          # his last steps to the car are the same walk
-_R=np.array([N1.roady(min(x+P.X0,GONE-.01)) if x+P.X0<112. else N1.roady(min(FW(x+P.X0),N1.STILL-.6))+N1._FD[1] if x+P.X0<N1.TO else float(N1._RY(min(x+P.X0,LAND))) for x in _tc]); my=lambda x:float(np.interp(x,_tc,_R))
+_R=np.array([N1.roady(min(x+P.X0,GONE-.01)) if x+P.X0<112. else N1.roady(min(FW(x+P.X0),N1.STILL-1.0))+N1._FD[1] if x+P.X0<N1.TO else float(N1._RY(min(x+P.X0,LAND))) for x in _tc]); my=lambda x:float(np.interp(x,_tc,_R))
 FOOT=lambda s:(lambda x:np.array([P.XM-s*.10,my(x),.05])); PIPE=lambda x:np.array([P.XM-.42,my(x)+1.0,.05]); HOOD=(-.25,1.75,1.0); GLS=(-.25,.78,1.18); HOLE=(-.24,.72,1.20); EARL=(-.52,-.10,1.12); TRK=lambda dy,z=1.:(lambda x:(lambda q:np.array([q[0],q[1]+dy,z]))(P.truck(x)))
 ST=[(a,s) for a,s,y in N1.steps_()]; ST2=[(a-N1.FW0+N1.TO,s) for a,s in ST if N1.FW0-1.9<a<N1.FW0+.05]
 # ---------- voices ----------

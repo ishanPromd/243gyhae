@@ -68,7 +68,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 
 | file | what it does |
 | --- | --- |
-| `act9.py` | the clock: truck, steps, the flashes, the car on its springs (the truck pushes and sucks at it, a man's weight comes onto it step by step), three blows, the steel thrown away, the belt, both grabs; his eyes, hands and voices |
+| `act9.py` | the clock: truck, steps, the flashes, the car on its springs (the truck shakes it as in the first film: a fine rattle and one soft push; a man's weight comes onto it step by step), three blows, the steel thrown away, the belt, both grabs; his eyes, hands and voices |
 | `one9.py`, `bones9.py`, `dress.py` | how the two ghosts move: one slow walk up to the car with the steel dragging behind him, climbing up (hands, boot, push, knees), three blows, the hold, the grab (walk and blows from motion capture) |
 | `man.py`, `pose10.py` | a whole human body with real joints and finger bones; finds for every moment the elbow, shoulder and wrist that are comfortable for a real arm, without a jump |
 | `coat10.py`, `cloth10.py`, `sim10.py`, `bake10.py` | the raincoats, calculated as cloth over the moving bodies |
@@ -79,7 +79,9 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `mov9.py`, `jolt.py` | find movements that jump, jolt or stand still before anything is rendered |
 | `crack9.py`, `fx9.py` | the glass: whole after the first blow, then a web over the whole pane, then a torn hole; the pieces in the picture; the spray of the truck |
 | `glass10.py`, `glfix.py` | the flight of every piece of glass, calculated: it falls, hits the real surfaces of the car and of the body, bounces, slides and comes to rest |
+| `mkwalk.py` | builds his walk from the recording of a real man who stands, sets off and walks slowly with a hanging head; at its own speed, a carrying foot never slides |
 | `rend9.py`, `frames9.py`, `sheet9.sh` | renders the pictures, coarse ones first; small trial pictures |
+| `box9.py` | renders the walking man alone, small and quick, for every single picture: his legs are never calculated from neighbouring pictures |
 | `comp9.py`, `fin9.py`, `look9.sh`, `z9.py` | from light to picture; the short test as a video; trial sheets; close looks |
 | `go.sh`, `finish.sh`, `snd.sh`, `film9.sh`, `hard9.py` | render all pictures of a list, finish and join the short test, build the sound; how hard each blow sounds |
 | `qa9.py`, `st9.py` | checks the finished video for repeated, missing or jumping pictures; strips of a movement |
