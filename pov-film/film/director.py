@@ -105,7 +105,7 @@ def animate_train(train):
     dive = hard * (0.0050 + 0.0022 * np.sin(w * 31) + 0.0016 * np.sin(w * 47))
     geo.key_transform(train["root"], loc=np.column_stack([x, 0.4 * sway, 0.010 + 0.0015 * np.sin(w * 17)]), rot=np.column_stack([sway, -dive, 0.10 * sway]))
     # its light reaches the boards long before she dares to look up: a glow, then a hard rake across the trapped wheel
-    gain = np.interp(t, [0, 7.2, 7.8, 8.3, 8.7, 9.35, 10.6, 21.4, 22.2], [0.4, 0.4, 5.0, 22.0, 10.0, 1.4, 0.55, 0.55, 0.42])      # close up, less glare in the fog: a dark mass behind two eyes
+    gain = np.interp(t, [0, 7.2, 7.8, 8.3, 8.7, 9.35, 10.6, 13.2, 13.95, 18.0, 19.0, 21.4, 22.2], [0.4, 0.4, 5.0, 22.0, 10.0, 1.4, 0.55, 0.55, 0.20, 0.20, 0.55, 0.55, 0.42])      # close up, less glare in the fog: a dark mass behind two eyes
     # while the view is on her face the train is out of frame: one lamp stays the key and the others drop, so the face has a shadow side
     face = smoother(t, 14.05, 14.75) * (1 - smoother(t, 17.3, 18.9))
     for nm, keep in (("LGT_train_L", 0.05), ("LGT_train_R", 0.02), ("LGT_train_top", 0.14), ("LGT_train_spill", 0.10)):
@@ -290,7 +290,8 @@ def exposure(scene, base):
     ev = ev - 0.60 * smoother(t, 9.0, 9.8) * (1 - smoother(t, 11.6, 13.0))
     ev = ev - 0.35 * smoother(t, 14.2, 14.8) * (1 - smoother(t, 17.3, 18.6))
     ev = ev + 0.30 * smoother(t, 17.6, 18.7) * (1 - smoother(t, 20.9, 21.5))
-    ev = ev - 0.60 * smoother(t, 21.6, 22.1) * (1 - smoother(t, 24.1, 25.3))
+    ev = ev - 0.12 * smoother(t, 21.6, 22.1) * (1 - smoother(t, 23.9, 24.3))
+    ev = ev + 0.25 * smoother(t, 24.0, 24.4) * (1 - smoother(t, 27.0, 27.9))       # the dark flank of the train, a metre from her eyes
     ev = ev + 0.20 * smoother(t, 27.4, 28.9)
     ev = ev - 5.0 * smoother(t, T["lantern_out"] + 0.10, T["end"] - 0.10)     # the lamp was the last light
     return ev
