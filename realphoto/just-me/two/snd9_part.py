@@ -1,5 +1,5 @@
 # ---------- where things are ----------
-F=lambda f:f-P.X0; L=P.L_; HIT1,HIT2,HIT3,THROW,DROP,SN1,SN2,GRR,HV,CLICK,RISE,GRABF,PULL1,PULL2,CUT,LAND,GONE,DIE,NEAR=P.HIT1,P.HIT2,P.HIT3,P.THROW,P.DROP,P.SN1,P.SN2,P.GRR,P.HV,P.CLICK,P.RISE,P.GRABF,P.PULL1,P.PULL2,P.CUT,P.LAND,P.GONE,P.DIE,P.NEAR; APP=os.environ.get('APP','B'); CLX=os.environ.get('CLX','1')
+F=lambda f:f-P.X0; L=P.L_; HIT1,HIT2,HIT3,THROW,DROP,SN1,SN2,GRR,HV,CLICK,RISE,GRABF,PULL1,PULL2,CUT,LAND,GONE,DIE,NEAR=P.HIT1,P.HIT2,P.HIT3,P.THROW,P.DROP,P.SN1,P.SN2,P.GRR,P.HV,P.CLICK,P.RISE,P.GRABF,P.PULL1,P.PULL2,P.CUT,P.LAND,P.GONE,P.DIE,P.NEAR; APP=os.environ.get('APP','A'); CLX=os.environ.get('CLX','3')
 _R=np.array([N1.roady(min(x+P.X0,GONE-.01)) for x in _tc]); my=lambda x:float(np.interp(x,_tc,_R))
 FOOT=lambda s:(lambda x:np.array([P.XM-s*.10,my(x),.05])); PIPE=lambda x:np.array([P.XM-.42,my(x)+1.0,.05]); HOOD=(-.25,1.75,1.0); GLS=(-.25,.78,1.18); HOLE=(-.24,.72,1.20); EARL=(-.52,-.10,1.12); TRK=lambda dy,z=1.:(lambda x:(lambda q:np.array([q[0],q[1]+dy,z]))(P.truck(x)))
 ST=[(a,s) for a,s,y in N1.steps_()]
@@ -156,8 +156,8 @@ def film(t0,x,g,k_='score'):
     i=int((t0+T0)*SR); m=min(len(x),n-i); x=(x/loud(x)*db(g))[:m]; b_(k_)[i:i+m]+=x; q=b6(k_); q[i:i+m,:2]+=x*.7; q[i:i+m,4:6]+=x[:,::-1]*.55; q[i:i+m,3]+=filt(x.mean(1),110,'low',2)*.7
 AP=dict(A=('ap_evil',0,5.4,.06,.002,1.5),B=('ap_swell',5.2,14.5,8.65,1.2,3.),C=('ap_strings',0,5.6,1.95,.05,1.5),D=('ap_water',5.6,13.8,10.45,.8,1.2),E=('ap_breath',0,8.8,2.1,.3,2.),F=('ap_scream',1.2,11.,4.78,.6,3.))
 q=AP[APP]; film(L(63.72)-(q[3]-q[1]),st2(q[0],q[1],q[2],q[4],q[5]),-13.5)
-u=max(q[1],q[3]-.45); film(L(118.72)-(q[3]-u),st2(q[0],u,min(q[2],q[3]+2.2),.12,1.4),-13.)              # the light comes back and he is at the glass: the same sound, short
-film(L(LAND)+.05,st2('cl_drone',0.,CUT-LAND-.05,1.2,.03),-23.5)
+u=max(q[1],q[3]-.45); film(L(118.72)-(q[3]-u),st2(q[0],u,min(q[2],q[3]+2.2),min(.12,q[4]),1.4),-13.)              # the light comes back and he is at the glass: the same sound, short
+if CLX!='3': film(L(LAND)+.05,st2('cl_drone',0.,CUT-LAND-.05,1.2,.03),-23.5)
 if CLX=='1': film(L(CUT)-13.5,st2('cl_strings',1.,14.5,2.5,.03)*np.linspace(.62,1,int(13.5*SR))[:,None],-14.5)
 if CLX=='2': film(L(GRABF)-15.55,st2('cl_pulse',0.,15.55,.6,.05),-14.); film(L(GRABF),st2('cl_strings',12.7,14.45,.05,.03),-14.5)
 if CLX=='3': film(L(LAND)+.05,st2('cl_drone',0.,CUT-LAND-.05,1.2,.03),-19.); film(L(CUT)-8.1,st2('cl_horn',0.,8.1,.5,.03),-14.)

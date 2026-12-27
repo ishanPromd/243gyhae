@@ -127,7 +127,7 @@ NINA *(tiny, broken, from the car far away)*: Daniel? Tell me you're still in th
 - Getting onto the car is weight, not a crash: one deep soft blow, then the springs groan while the car swings out.
 - Three hits, each one bigger: a dull knock, nothing breaks / a deeper blow and cracks / everything at once.
 - The steel falls on the road outside: low, far, wet, two or three touches. For that moment the storm steps back a little.
-- Two film sounds: one for his first appearance (again, short, when he is at the glass), and one that climbs through the whole attack and stops dead with the picture.
+- Two film sounds, chosen by the director: one deep hit for his first appearance (again, short, when he is at the glass), and a dark drone with low horns that grows through the whole attack and stops dead with the picture.
 - Heart and breath only from the moment he is really afraid.
 - No bells, no chimes.
 

@@ -9,6 +9,7 @@ C=P.CUT; ip=lambda x,y_:np.interp(t,x,y_)[:,None].astype('f4'); mix=np.zeros((n,
 S10=lambda x:np.array([20*np.log10(rms(x[int(i*.1*SR):int((i+1)*.1*SR)])+1e-6) for i in range(int(len(x)/SR*10))],'f4')
 for k in KS:                                                                          # one kind of sound after the other: little memory
     q=ip([C-.01,C+.01],[1,.16]) if k=='rain' else ip([C-.01,C+.02,C+2.0],[1,.62,0]) if k=='dread' else np.float32(1) if k=='nina' else ip([C-.010,C+.008],[1,0]); q=q*np.float32(db(TR.get(k,0)))
+    if k=='score': q=q*ip([P.HIT1,P.HIT1+1.2],[1,1.45])                                  # the horns must be felt under the fight
     if k in ('hit','dread','rain','grab','heart','breath','score','behind'): e_=.24 if k in ('hit','grab') else .45; q=q*ip([P.DROP-.16,P.DROP-.03,P.DROP+.85,P.DROP+1.35],[1,e_,e_,1])              # for a moment the storm lets us hear the steel fall on the road out there
     if k in ('steel','steps','breath','rain','heart','hands','dread','hazard','truck','wiper','behind','score'): q=q*vk
     x=np.load(f'{W_}/{k}.2.npy').astype('f4')*q; mix+=x*(k not in HB_); hx+=x*(k in HB_); sd[k]=np.stack([S10(x[:,0]),S10(x[:,1])]); lev[k]=round(20*np.log10(rms(x)+1e-9),1); x=np.load(f'{W_}/{k}.6.npy').astype('f4'); x*=q; m6+=x*(k not in HB_); h6+=x*(k in HB_); del x
