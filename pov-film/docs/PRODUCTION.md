@@ -154,7 +154,7 @@ dispersion → vignette → tunnel vision (edges close in on each heartbeat) →
 ## 8. The rider and the bicycle
 
 - **Body:** CC0 base mesh, female shape, fear built from 16 expression targets on brows, eyelids, nostrils, lips and jaw. Skin colour from a
-  CC0 skin map, chilled and mottled in the shader, with pores, forehead lines, subsurface light, cold red nose and ears, wet highlights; real eyeballs with a lens over the iris; teeth and tongue; lashes, brows and wet strands of hair
+  CC0 skin map, chilled and mottled in the shader, with pores, forehead lines, subsurface light, cold red nose and ears, wet highlights; real eyeballs with a lens over the iris; teeth and tongue; lashes, brows and combed-back wet hair
   as curves.
 - **Clothes:** old waxed-cotton raincoat, matte, with weave, cracked wax along the creases, soaked shoulders and faded edges; placket, snaps, pocket flaps, taped seams, reflective band and drawcord hood; jeans with seams and
   wet knees; laced boots; fingerless knitted gloves over bare, cold fingers.

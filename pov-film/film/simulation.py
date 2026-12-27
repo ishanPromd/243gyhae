@@ -15,9 +15,10 @@ SETTLE = 46            # frames used to move from rest pose to story pose and se
 
 def write_pc2(path, frames, start=0.0):
     a = np.asarray(frames, np.float32)
-    with open(path, "wb") as f:
+    with open(path + ".tmp", "wb") as f:
         f.write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, a.shape[1], start, 1.0, a.shape[0]))
         f.write(a.tobytes())
+    os.replace(path + ".tmp", path)                      # a render that is reading the old file is not disturbed
 
 
 def subdivide(o, levels=1):

@@ -456,7 +456,7 @@ def key_head(h, yaw, pitch, k):
 
 
 # hidden from the camera while she looks out of her own eyes
-POV_HIDDEN = ("jacket", "trim", "hood", "hood_trim", "head", "eyes", "eyes2", "teeth_u", "teeth_l", "tongue", "lashes", "brows", "hairline", "locks")
+POV_HIDDEN = ("jacket", "trim", "hood", "hood_trim", "head", "eyes", "eyes2", "teeth_u", "teeth_l", "tongue", "lashes", "brows", "hairline")
 
 
 def pov_sleeves(h, col):

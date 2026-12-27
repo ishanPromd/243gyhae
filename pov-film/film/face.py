@@ -87,7 +87,7 @@ def skin(name="Skin", pale=0.0):
     return m
 
 
-def eye(name="Eye", iris=(0.036, 0.018, 0.009)):
+def eye(name="Eye", iris=(0.044, 0.019, 0.007)):
     """Eyeball from its own rest coordinates: fibrous iris, limbal ring, veined white, tear film. gaze_x/gaze_z shift the iris (m)."""
     m, t = material(name)
     if not t:
@@ -104,7 +104,7 @@ def eye(name="Eye", iris=(0.036, 0.018, 0.009)):
     limbal = t.mul(t.rng(r, 0.0044, 0.0060), k_iris)
     collar = t.rng(r, 0.0036, 0.0019)
     c_i = t.mix(t.rng(fib, 0.3, 0.7), tuple(c * 0.45 for c in iris), tuple(min(1, c * 2.6) for c in iris))
-    c_i = t.mix(t.mul(collar, 0.6), c_i, (0.17, 0.085, 0.020))
+    c_i = t.mix(t.mul(collar, 0.45), c_i, (0.105, 0.045, 0.012))
     c_i = t.mix(t.mul(limbal, 0.9), c_i, (0.010, 0.009, 0.010))
     v = t.rest()
     vein = t.rng(t.voronoi(t.vmath("ADD", v, t.scale(t.noise(v, 160, 3, color=True), 0.010)), 240, "DISTANCE_TO_EDGE"), 0.05, 0.0)
@@ -112,7 +112,7 @@ def eye(name="Eye", iris=(0.036, 0.018, 0.009)):
     white = t.mix(t.mul(vein, t.mul(far, 0.55)), t.mix(far, (0.70, 0.68, 0.655), (0.62, 0.47, 0.43)), (0.50, 0.075, 0.060))
     c = t.mix(k_iris, white, c_i)
     c = t.mix(k_pupil, c, (0.002, 0.002, 0.002))
-    t.out(t.bsdf(color=c, rough=t.fmix(k_iris, 0.18, 0.35), coat=1.0, coat_rough=0.015, spec=0.5, sss=t.fmix(k_iris, 0.25, 0.0), sss_scale=0.002))
+    t.out(t.bsdf(color=c, rough=t.fmix(k_iris, 0.22, 0.60), coat=t.fmix(k_iris, 0.45, 0.22), coat_rough=0.02, spec=t.fmix(k_iris, 0.35, 0.08), sss=t.fmix(k_iris, 0.25, 0.0), sss_scale=0.002))
     return m
 
 
@@ -209,7 +209,7 @@ def _head_faces(h):
 
 
 def grow(h, col, seed=11):
-    """Brows, swept-back hairline and the loose wet strands that stick to a frightened face."""
+    """Brows, and wet hair combed back under the hood. The forehead stays clear: at film size loose hairs on skin read as dirt."""
     rng = np.random.default_rng(seed)
     e = np.abs((h.J["joint-l-eye"] + np.array([0, 0, 0])))
     fs = _head_faces(h)
@@ -266,43 +266,6 @@ def grow(h, col, seed=11):
         paths.append(pts)
         rad.append(rng.uniform(0.00020, 0.00034))
     out["hairline"] = strands(h.name + "_hairline", h, col, hair, paths, rad)
-    # loose wet hair: a few flat clinging locks of fine hair from an uneven parting, stray single hairs, baby hair at the edge
-    paths, rad = [], []
-
-    def fall(x0, z0, L, drift, w, count, wave, gather, r0=0.00006, r1=0.00012):
-        root, _ = hug(np.array([x0, e[1] + 0.03, e[2] + z0]), 0.001)
-        ph = rng.uniform(0, 6)
-        split = rng.uniform(0.45, 0.75)
-        for _ in range(count):
-            lane = rng.normal(0, 1)
-            q, _ = hug(root + np.array([lane * w, 0, rng.normal(0, 0.0022)]), 0.0007)
-            K = 18
-            tip = rng.uniform(0.55, 1.0) if count > 3 else 1.0
-            pts, fan, jit = [], rng.normal(0, 1), rng.normal(0, 1)
-            x_mid = root[0]
-            for k in range(K):
-                pts.append(q)
-                u = k / (K - 1)
-                bend = drift * (1 - 0.7 * u) + wave * math.sin(ph + 5.5 * u) + 0.05 * jit * math.sin(9 * u + jit)
-                x_mid += bend * L / (K - 1)
-                pull = gather * (x_mid + lane * w * 0.55 - q[0]) / 0.010                 # water holds the lock together ...
-                if u > split:
-                    pull += 0.26 * fan * (u - split) / (1 - split)                      # ... until it breaks up into points
-                d = np.array([bend + np.clip(pull, -0.6, 0.6), 0.0, -1.0])
-                q, _ = hug(q + d / np.linalg.norm(d) * L * tip / (K - 1), 0.0006 + 0.0005 * abs(jit))
-            paths.append(pts)
-            rad.append(rng.uniform(r0, r1))
-
-    for x0, z0, L, drift, w, count, wave in ((-0.060, 0.050, 0.088, 0.06, 0.0034, 13, 0.24), (-0.050, 0.060, 0.050, 0.10, 0.0040, 6, 0.30), (-0.030, 0.0735, 0.044, -0.25, 0.0050, 5, 0.25),
-                                             (0.028, 0.0735, 0.052, 0.35, 0.0050, 5, 0.22), (0.059, 0.051, 0.074, -0.04, 0.0030, 11, 0.24), (0.050, 0.060, 0.036, 0.10, 0.0040, 5, 0.30)):
-        fall(x0, z0, L, drift, w, count, wave, 0.80, 0.00006, 0.00012)
-    for _ in range(46):                                                                  # strays
-        x0 = rng.uniform(-0.058, 0.058)
-        fall(x0, 0.078 - 9.0 * x0 ** 2, rng.uniform(0.030, 0.095), 9 * x0 + rng.normal(0, 0.35), 0.0003, 1, rng.uniform(0.1, 0.4), 0.2, 0.00005, 0.00009)
-    for _ in range(420):                                                                 # baby hair
-        x0 = rng.uniform(-0.062, 0.062)
-        fall(x0, 0.0785 - 9.6 * x0 ** 2 + rng.normal(0, 0.002), rng.uniform(0.005, 0.017), 10 * x0 + rng.normal(0, 0.5), 0.0002, 1, 0.3, 0.1, 0.00003, 0.00006)
-    out["locks"] = strands(h.name + "_locks", h, col, hair, paths, rad)
     return out
 
 

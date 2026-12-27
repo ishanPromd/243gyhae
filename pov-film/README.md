@@ -38,7 +38,7 @@ pov-film/
     timeline.py       time controller: one clock per system
     camera_rig.py     POV camera, gaze, inertia, vibration, spirit flight
     human.py          body from CC0 base mesh, 53-bone rig, IK, finger curl
-    face.py           shape and fear targets, skin, eyes, teeth, brows, lashes, wet hair
+    face.py           shape and fear targets, skin, eyes, teeth, tongue, brows, lashes, wet hair
     characters.py     clothing, coat trim, hood, gloves, boots, grip, cap, lantern, rider assembly
     supernatural.py   spirit shader, the keeper, beard strands, embers, spirit arms
     simulation.py     cloth bake and cached replay
