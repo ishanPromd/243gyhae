@@ -90,6 +90,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `auto.sh` | does everything after the preparation alone: pictures, the walking man, the pieces, joining, measuring; can be started again at any time |
 | `voices8.py` | records the scenes of the new story as conversations (the voice key is never in the code) |
 | `drape.py`, `cover9.py` | hanging folds for the coat of the second man while he stands still; the cover picture |
+| `folw.py` | strips that follow the walking man, picture by picture, in the finished film |
 | `qa9.py`, `st9.py` | checks the finished video for repeated, missing or jumping pictures; strips of a movement |
 | `head9.py`, `tst2.py` | measure before rendering: does he fit through the hole, does the steel stay outside |
 | `opt9.py`, `chk9.py`, `lev9.py`, `drop9.py` | film sounds to choose from as listening videos; how each moment sounds, band by band; what covers the falling steel |

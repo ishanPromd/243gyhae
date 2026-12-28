@@ -14,7 +14,7 @@ if [ -s extra_list.txt ]; then say "2b the second man's coat"; while ! grep -q "
 say "3 the last pieces"
 pkill -f "bash fq.sh"; sleep 1; pkill -f "fin10.py"; sleep 1; rm -f seg/*.tmp.mp4
 [ -f refine.ok ] || { rm -f seg/04419.mp4; touch refine.ok; }
-for r in 1 2 3; do for k in $(cat pieces.txt); do o=$(printf seg/%05d.mp4 $k); [ -s $o ] || { e=$((k+60)); [ $e -gt 5211 ] && e=5211; echo "$k $e $o"; }; done | xargs -r -P 4 -L1 bash -c 'CT=1 ../v/bin/python -W ignore fin10.py $0 $1 $2 >> fin10.log 2>&1'; done
+for r in 1 2 3; do for k in $(cat pieces.txt); do o=$(printf seg/%05d.mp4 $k); [ -s $o ] || { e=$((k+60)); [ $e -gt 5190 ] && e=5211; echo "$k $e $o"; }; done | xargs -r -P 4 -L1 bash -c 'CT=1 ../v/bin/python -W ignore fin10.py $0 $1 $2 >> fin10.log 2>&1'; done
 n=0; for f in seg/[0-9]*.mp4; do case $f in *tmp*) ;; *) n=$((n+$(ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 $f)));; esac; done; say "pictures in all pieces: $n (must be 5211)"
 say "4 join"; [ -s filmt.wav ] && bash film10.sh join
 say "5 measure"; bash ../n6/final.sh $PWD/out/Just_Me.mp4 > final10.txt 2>&1
