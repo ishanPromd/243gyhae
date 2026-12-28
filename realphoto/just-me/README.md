@@ -87,6 +87,8 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `comp9.py`, `fin10.py`, `look9.sh`, `z9.py` | from light to picture; the film in pieces, with the join to the opening while he turns his head; trial sheets; close looks |
 | `hands10.py` | his fists while he runs: closed, lit softly, and drawn along their swing |
 | `go.sh`, `fq.sh`, `film10.sh`, `hard9.py` | render all pictures of a list; finish each piece as soon as its pictures are there; join them with the sound (stereo and 5.1); how hard each blow sounds |
+| `auto.sh` | does everything after the preparation alone: pictures, the walking man, the pieces, joining, measuring; can be started again at any time |
+| `voices8.py` | records the scenes of the new story as conversations (the voice key is never in the code) |
 | `qa9.py`, `st9.py` | checks the finished video for repeated, missing or jumping pictures; strips of a movement |
 | `head9.py`, `tst2.py` | measure before rendering: does he fit through the hole, does the steel stay outside |
 | `opt9.py`, `chk9.py`, `lev9.py`, `drop9.py` | film sounds to choose from as listening videos; how each moment sounds, band by band; what covers the falling steel |
