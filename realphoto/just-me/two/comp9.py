@@ -270,7 +270,7 @@ def away(t):
     """1: the lamps of the car are behind his back, his eyes get used to the dark road"""
     y=float(np.mean([A.gaze(t-q)[0] for q in (0.,.1,.2,.3,.4)])); return .5*(1-math.cos(rad(y)))*float(np.clip(-A.eye(t)[1]/6.,0,1))
 def weights(t):
-    F=t+A.X0; hz=A.hazard(t); k=float(np.interp(F,[94.2,95.2,97,101.5,110],[1.,.50,.55,.75,1.])); o_=float(ease(t,A.OUT,.6)); return dict(amb=COL(.62,.80,1.22)*(.150*k*(1-o_)+OAMB*o_),haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05*(1+o_*OHAZ*away(t)),head=COL(1,1,1)*A.headl(t)*11.,dome=COL(1.,.90,.76)*ODOME*float(ease(t,A.DOOR-.02,.10)),torch=COL(0,0,0),trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*.36)
+    F=t+A.X0; hz=A.hazard(t); k=float(np.interp(F,[94.2,95.2,97,101.5,110],[1.,.50,.55,.75,1.])); o_=float(ease(t,A.OUT,.6)); return dict(amb=COL(.62,.80,1.22)*(.150*k*(1-o_)+OAMB*o_),haz=AMB/COL(1,.36,.035)*COL(1.,.86,1.15)*hz*1.05*(1+o_*OHAZ*away(t)),head=COL(1,1,1)*A.headl(t)*11.,dome=COL(1.,.90,.76)*ODOME*float(ease(t,A.DOOR-.02,.10))*(1-.97*float(ease(t+A.X0,142.5,.9))),torch=COL(0,0,0),trk=COL(1,1,1)*1.30,scr=COL(1,1,1)*.36)
 OLAMP=float(os.environ.get('OLAMP','.22')); OAMB=float(os.environ.get('OAMB','.17')); ODOME=float(os.environ.get('ODOME','.55')); OEXP=float(os.environ.get('OEXP','4.3'))
 def blind(t):
     """after every flash his eyes see nothing for a moment: whatever comes nearer, comes nearer in the dark"""

@@ -9,7 +9,8 @@ say "1 pictures, left $(left)"
 while [ "$(left)" != 0 ]; do pgrep -f "bash go.sh" >/dev/null || (bash go.sh all_list.txt >/dev/null 2>&1 &); sleep 20; done
 say "2 the walking man in every picture"
 box() { $PY -c "import os;print(','.join(str(i) for i in range(2151,2664) if not os.path.exists('fb9/%05d.npz'%i)))"; }
-while :; do L=$(box); [ -z "$L" ] && break; find fb9 -name '*.lock' -delete; for k in 1 2; do FL=$L TH=2 $PY -W ignore box9.py fb9 432 768 6 > box10_$k.log 2>&1 & done; wait; done
+while :; do L=$(box); [ -z "$L" ] && break; find fb9 -name '*.lock' -delete; for k in 1 2; do FL=$L TH=2 $PY -W ignore box9.py fb9 576 1024 6 persist > box10_$k.log 2>&1 & done; wait; done
+if [ -s extra_list.txt ]; then say "2b the second man's coat"; while ! grep -q "done extra_list.txt" go.log; do pgrep -f "bash go.sh" >/dev/null || (bash go.sh extra_list.txt >/dev/null 2>&1 &); sleep 15; done; fi
 say "3 the last pieces"
 pkill -f "bash fq.sh"; sleep 1; pkill -f "fin10.py"; sleep 1; rm -f seg/*.tmp.mp4
 [ -f refine.ok ] || { rm -f seg/04419.mp4; touch refine.ok; }
