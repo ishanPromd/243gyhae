@@ -50,7 +50,7 @@ def grip(q,a,c,d,th,C,hint,use):
         for i in range(N-1,0,-1): r1=J1[i,R_[i],E_[i]]; e1=J2[i,r1,E_[i]]; R_[i-1],E_[i-1]=r1,e1
         ro=gf(np.unwrap(RH[R_]),3.,mode='nearest'); w,y,z=rodhand(q,c,d,th,E,ro,u); _,_,_,_,(A_,d_,la,lh,e1,e2,_)=cost(q,a,w,y,z,C,hint,p2[:1],ref); f=gf(np.unwrap(p2[E_]),2.,mode='nearest'); E=A_+d_*la[:,None]+(np.cos(f)[:,None]*e1+np.sin(f)[:,None]*e2)*lh[:,None]
     N0=np.arange(len(use)); it=lambda X:np.stack([np.interp(N0,ii,X[:,k]) for k in range(X.shape[1])],1); return np.interp(N0,ii,ro),nzv(it(u)),it(E)
-LOG={}
+LOG={}; DRAG=lambda a:a<110 or 142.9<a<152                                              # the stretches in which he drags the pole behind him
 def fillin(L):
     """where nothing is held, the last value stays"""
     o=[]; l=next((x for x in L if x is not None),np.array([0,0,1.]))
@@ -62,11 +62,11 @@ def bank(n,rg,verbose=1):
         T=np.arange(math.ceil(a*HZ),math.floor(b*HZ)+1)/HZ; S=[fn(F) for F in T]; ok=[s is not None for s in S]; T=T[ok]; S=[s for s in S if s]; D=np.array([s['D'] for s in S]); P=np.array([s['P'] for s in S]); H={}
         for q in SD:
             rd=[s.get('rod',{}).get(q) for s in S]; rw=np.array([0. if r is None else r[3] for r in rd])[:,None]; rc,rdv=[fillin([None if r is None else r[j] for r in rd]) for j in (0,1)]; rth=np.array([1. if r is None else r[2] for r in rd])
-            w,y,z=[np.array([s['H'][q][j] for s in S],float) for j in range(3)]; f=np.array([MN.HV_(s['H'][q][3]) for s in S]); ia,ie,iw,ic=[IX[k+q] for k in ('upperarm_','lowerarm_','hand_','clavicle_')]; M=ARM[q]; C=D[:,ic]; ct=P[:,ic]; a0=ct+np.einsum('nij,j->ni',C,OFF[ia]); a=P[:,ia]; d=w-a; r=np.linalg.norm(d,axis=1); up=np.clip(np.einsum('nji,nj->ni',C,d)[:,2]/.62,0,1); ex=np.clip((r/(M['L1']+M['L2'])-.72)/.28,0,1)*.040*(1. if T[0]>110 else 0.); v=np.einsum('nij,j->ni',C,np.array([0,0,1.])); a=a+gf(d/r[:,None]*(ex*np.clip((.055-np.linalg.norm(a-a0,axis=1))/.04,0,1))[:,None]+v*(up*.045)[:,None],2.5,axis=0,mode='nearest')
+            w,y,z=[np.array([s['H'][q][j] for s in S],float) for j in range(3)]; f=np.array([MN.HV_(s['H'][q][3]) for s in S]); ia,ie,iw,ic=[IX[k+q] for k in ('upperarm_','lowerarm_','hand_','clavicle_')]; M=ARM[q]; C=D[:,ic]; ct=P[:,ic]; a0=ct+np.einsum('nij,j->ni',C,OFF[ia]); a=P[:,ia]; d=w-a; r=np.linalg.norm(d,axis=1); up=np.clip(np.einsum('nji,nj->ni',C,d)[:,2]/.62,0,1); ex=np.clip((r/(M['L1']+M['L2'])-.72)/.28,0,1)*.040*(0. if DRAG(T[0]) else 1.); v=np.einsum('nij,j->ni',C,np.array([0,0,1.])); a=a+gf(d/r[:,None]*(ex*np.clip((.055-np.linalg.norm(a-a0,axis=1))/.04,0,1))[:,None]+v*(up*.045)[:,None],2.5,axis=0,mode='nearest')
             C2=np.array([turn(nz(x),nz(y_))@c for x,y_,c in zip(a0-ct,a-ct,C)]); hint=P[:,ie]
             if rw.max()>0:
                 ro,u1,E=grip(q,a,rc,rdv,rth,C,hint,rw[:,0]>.3); u1=nzv(u1-rdv*(u1*rdv).sum(1,keepdims=True)); wr,yr,zr=rodhand(q,rc,rdv,rth,E,ro,u1); w=w*(1-rw)+wr*rw; y=nzv(y*(1-rw)+yr*rw); z=z*(1-rw)+zr*rw; z=nzv(z-y*(z*y).sum(1,keepdims=True)); hint=hint*(1-rw)+E*rw
-            if rw.max()>0 and T[0]<110:                                                      # the arm that drags the pole is long, its shoulder is not pulled out of its place
+            if rw.max()>0 and DRAG(T[0]):                                                      # the arm that drags the pole is long, its shoulder is not pulled out of its place
                 d=w-a; r=np.linalg.norm(d,axis=1); a=a-d/r[:,None]*gf(np.clip(.975*(M['L1']+M['L2'])-r,0,.06),4.,mode='nearest')[:,None]; C2=np.array([turn(nz(x),nz(y_))@c for x,y_,c in zip(a0-ct,a-ct,C)])
             E,tw,sw,tu,far=comfy(q,a,w,y,z,C,hint)
             LOG[n,q,a_i]=(T,tw,sw,tu); P[:,ia]=a; P[:,ie]=E; P[:,iw]=w; D[:,ic]=C2; H[q]=(w,y,z,f)

@@ -1,5 +1,5 @@
 # keeps two render programs alive over the pictures of a list that have their cloth. bash go.sh LIST
-cd "$(dirname "$0")"; PY=../v/bin/python
+shopt -s nullglob; cd "$(dirname "$0")"; PY=../v/bin/python
 left() { $PY - "$1" <<'P'
 import os,sys; F=[int(x) for x in open(sys.argv[1]).read().strip().split(',')]
 print(sum(not os.path.exists('fr9/%05d.npz'%i) and not (os.path.exists('fr9/%05d.npz.lock'%i) and open('fr9/%05d.npz.lock'%i).read().strip()=='skip') for i in F))

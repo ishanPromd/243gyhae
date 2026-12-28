@@ -1,7 +1,7 @@
 """renders the light of every picture of the new second half: FL=1800,1802 python rend9.py OUTDIR W H SPP -> OUTDIR/00000.npz"""
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,os.path.join(HERE,'../n7')]; import act9; sys.modules['act8']=act9; import people9
 import importlib.util as _u; _s=_u.spec_from_file_location('rend8',os.path.join(HERE,'../n7/rend8.py')); R=_u.module_from_spec(_s); sys.modules['rend8']=R; _s.loader.exec_module(R); from rend8 import *; A=act9
-GR=dict(haz=lambda t:A.hazard(t)>.003,head=lambda t:A.headl(t)>.002,trk=lambda t:A.truck(t)[1]<230,scr=lambda t:True)
+GR=dict(haz=lambda t:A.hazard(t)>.003,head=lambda t:A.headl(t)>.002,trk=lambda t:A.truck(t)[1]<230,scr=lambda t:True,dome=lambda t:A.dooropen(t)>.5)
 def active(t):
     on=['amb']+[g for g,f in GR.items() if f(t)]
     for o in bpy.data.collections['lights'].objects:
@@ -10,7 +10,7 @@ def active(t):
     return on
 class Job9(Job):
     def __init__(s,w,h,spp,th):
-        s.s=open_(spp,th,w,h); bpy.data.objects['UI_disp'].pass_index=21; bpy.data.objects['MIRROR'].pass_index=23; bpy.data.objects['UI_clu'].pass_index=22; bpy.data.objects['GLASS SpeedoGlass_Glass_0'].pass_index=22; s.P=people9.People(); s.C=Car(); soften(); s.f=os.path.join(HERE,'r%d.exr'%os.getpid()); exr(s.f); s.s.view_layers[0].use_pass_z=True; s.s.view_layers[0].use_pass_object_index=True; s.spp=spp; s.wh=(w,h); s.rip=next(n for m in bpy.data.materials if m.name=='ground' for n in m.node_tree.nodes if n.name=='RIPPLE'); s.ui=None
+        s.s=open_(spp,th,w,h); bpy.data.objects['UI_disp'].pass_index=21; bpy.data.objects['MIRROR'].pass_index=23; bpy.data.objects['UI_clu'].pass_index=22; bpy.data.objects['GLASS SpeedoGlass_Glass_0'].pass_index=22; s.P=people9.People(); s.C=Car(); soften(); import jacket10; jacket10.add(nodes); s.f=os.path.join(HERE,'r%d.exr'%os.getpid()); exr(s.f); s.s.view_layers[0].use_pass_z=True; s.s.view_layers[0].use_pass_object_index=True; s.spp=spp; s.wh=(w,h); s.rip=next(n for m in bpy.data.materials if m.name=='ground' for n in m.node_tree.nodes if n.name=='RIPPLE'); s.ui=None
         s.ws=[o for o in bpy.data.objects if o.name.startswith('GLASS Windsheild')]; s.C.set(L_t(80)); s.lamps(); s.tr=[o for o,_ in s.C.t]; s.w=bpy.data.objects.new('WORLD',None); bpy.context.scene.collection.objects.link(s.w); no={o.name for o in s.tr}|{'TS-1','TS1','TR-1','TR1'}
         for c in ('world','grass'):                                                      # the car stands still in the numbers: when it dips and rocks, the whole world outside tilts the other way
             for o in bpy.data.collections[c].objects:
@@ -38,7 +38,7 @@ class Job9(Job):
             for e in s.C.e.get(n_,[]):
                 if e.type=='EMISSION': e.inputs[1].default_value=30.
         for q_ in (-1,1): bpy.data.objects['trl%d'%q_].data.energy=22.; bpy.data.objects['trf'].data.energy=2500.+6500.*(1-float(A.ease(ty+19.,-4.,9.)))
-        s.C.c.hide_render=True; w=A.wphase(t); n=V((0,WS1[1]-WS0[1],WS0[0]-WS1[0])).normalized()
+        s.C.c.hide_render=F<A.X0+A.OUT+.6; HD_=V((-.80,.80,0.)); MD=M4.Translation(HD_)@M4.Rotation(-rad(A.dooropen(t)),4,'Z')@M4.Translation(-HD_); [setattr(o,'matrix_world',MD@m) for o,m in s.C.d] if F>139. else None; w=A.wphase(t); n=V((0,WS1[1]-WS0[1],WS0[0]-WS1[0])).normalized()
         for o in s.ws: o.hide_render=F>=A.HIT3
         for o,g in s.C.w: (px,pv),(a0,a1)=PIV[g]; d=(WS1-WS0)/np.hypot(*(WS1-WS0)); c=V((px,WS0[0]+d[0]*pv,WS0[1]+d[1]*pv)); o.matrix_world=M4.Translation(c)@M4.Rotation(-rad((a1-a0)*w),4,n)@M4.Translation(-c)@M4.Translation(n*(.012*(w>0)))
         ui='clu_key%d.png'%(A.hazard(t)>.4)

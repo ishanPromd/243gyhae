@@ -2,7 +2,7 @@
 
 You sit in a parked car at night in the rain, on the phone with a roadside help line. Told almost entirely by sound, with 3D audio for headphones. Everything seen is computer generated; no real person is shown.
 
-- `SCRIPT.md`: the script of the new version (two ghosts, about 2:55) that is being made now; everything outside `two/` belongs to the finished 2:14 version
+- `SCRIPT.md`: the script of the new version (two ghosts, 2:54); its code is in `two/`. Everything outside `two/` belongs to the 2:14 version
 - `look_test.jpg`: four moments from the finished film
 
 ## How the picture is made
@@ -64,7 +64,7 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `qa8.py`, `cover8.py` | checks the finished film for missing or repeated pictures; makes the cover |
 | `old8.py`, `snd8.py`, `mix8.py`, `join8.py`, `lev8.py` | 3D sound for headphones and for six speakers: every sound hangs on a real point of the scene and is heard from where his eyes are |
 
-`two/`: the new story with the two ghosts (in work, see `SCRIPT.md`). It uses the scene and the tools of `run/`; everything runs on one clock `F`, the second of the finished film
+`two/`: the new story with the two ghosts (2:54, see `SCRIPT.md`). It uses the scene and the tools of `run/`; everything runs on one clock `F`, the second of the finished film
 
 | file | what it does |
 | --- | --- |
@@ -81,13 +81,16 @@ The car is rendered once in all directions, one layer per lamp (display, gauges,
 | `glass10.py`, `glfix.py` | the flight of every piece of glass, calculated: it falls, hits the real surfaces of the car and of the body, bounces, slides and comes to rest |
 | `mkwalk.py` | builds his walk from the recording of a real man who stands, sets off and walks slowly with a hanging head; at its own speed, a carrying foot never slides |
 | `rend9.py`, `frames9.py`, `sheet9.sh` | renders the pictures, coarse ones first; small trial pictures |
+| `end9.py`, `gend.py`, `full3.py`, `dan9.py` | the ending: his way out of the door, the fall, the run, the slip, crawling backwards; what the two ghosts do in that time; his own legs, arms and hands |
+| `mrig.py`, `people_legs.py`, `jacket10.py` | bones of the recorded man; his legs in jeans; the jacket |
 | `box9.py` | renders the walking man alone, small and quick, for every single picture: his legs are never calculated from neighbouring pictures |
-| `comp9.py`, `fin9.py`, `look9.sh`, `z9.py` | from light to picture; the short test as a video; trial sheets; close looks |
-| `go.sh`, `finish.sh`, `snd.sh`, `film9.sh`, `hard9.py` | render all pictures of a list, finish and join the short test, build the sound; how hard each blow sounds |
+| `comp9.py`, `fin10.py`, `look9.sh`, `z9.py` | from light to picture; the film in pieces, with the join to the opening while he turns his head; trial sheets; close looks |
+| `go.sh`, `film10.sh`, `hard9.py` | render all pictures of a list; finish the pieces and join them with the sound (stereo and 5.1); how hard each blow sounds |
 | `qa9.py`, `st9.py` | checks the finished video for repeated, missing or jumping pictures; strips of a movement |
 | `head9.py`, `tst2.py` | measure before rendering: does he fit through the hole, does the steel stay outside |
 | `opt9.py`, `chk9.py`, `lev9.py`, `drop9.py` | film sounds to choose from as listening videos; how each moment sounds, band by band; what covers the falling steel |
-| `mksnd9.py`, `snd9_part.py`, `mix9.py`, `prof9.py`, `ev9.py` | the sound: every source on its real place in the scene, stereo for headphones and 5.1; loudness second by second; where the hits are in a recording |
+| `snd10.py`, `snd10.sh`, `mix10.py`, `mix10.sh`, `g1ev.py`, `mksnd9.py` | the sound: every source on its real place in the scene, in two halves; the mix with the opening, stereo for headphones and 5.1; the ghost's steps and the steel on the road, read from his movement |
+| `prof9.py`, `ev9.py`, `lv.py`, `look_s.py` | loudness second by second and sound by sound; where the hits are in a recording; the sound as a picture |
 
 The voice takes, the library sounds, the 3D models and the rendered layers are not in the repository. No key is stored in the code.
 

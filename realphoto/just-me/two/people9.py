@@ -13,7 +13,7 @@ def steel():
 def tube(name,m,L=N1.LP,R=N1.RP_):
     """the pipe along +z from 0 to L: open ends, a thick threaded sleeve on the far end"""
     pr=[(R*.78,.0),(R,.0),(R,L-.075),(R*1.32,L-.072),(R*1.36,L-.066),(R*1.36,L-.006),(R*1.30,L),(R*.92,L),(R*.80,L-.02),(R*.78,L-.10)]; n=28; vs=[(r*math.cos(2*pi*k/n),r*math.sin(2*pi*k/n),z) for r,z in pr for k in range(n)]; fs=[(i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k) for i in range(len(pr)-1) for k in range(n)]; me=bpy.data.meshes.new(name); me.from_pydata(vs,[],fs); me.shade_auto_smooth() if hasattr(me,'shade_auto_smooth') else me.shade_smooth(); me.materials.append(m); return link(bpy.data.objects.new(name,me),'people')
-import man as MN, cloth10 as CL, pose10 as PO; from folds10 import Folds
+import man as MN, cloth10 as CL, pose10 as PO; from folds10 import Folds; from dan9 import Out; import end9 as E9
 _g=lambda *k:MN.W0[:,[i for i,n in enumerate(MN.BN) if n.startswith(k)]].sum(1)
 def restmap(m):
     """patterns stick to the cloth or leather, not to the place in the room"""
@@ -90,13 +90,13 @@ class Ghost:
         elif s.p: a,b=S['pipe']; s.p.matrix_world=M4.Translation(V(np.asarray(a,float).tolist()))@V(nz(np.array(b)-a).tolist()).to_track_quat('Z','Y').to_matrix().to_4x4()@M4.Scale(float(np.linalg.norm(np.asarray(b)-a))/N1.LP,4,V((0,0,1)))
 OA=A.OA
 GZ=.112                                                                                  # the thick sleeve lies between his hand and the arm
-class Dan(Daniel):
+class Dan(Out,Daniel):
     def seat(s,t,T):
         """the first half's postures and some new ones"""
         H=OA.H; sh=T['sh']; o=[]; j=lambda a,f,q:a*np.array([A.noise(t,f,q),A.noise(t,f*1.1,q+3),A.noise(t,f*.9,q+6)])
         ex={1:dict(guard=H((-.10,.36,1.12),(-.42,.12,.90),(-.15,.96,-.10),'open',(.7,-.1,-.7)),cover=H((-.215,.235,1.100),(-.62,.02,.78),(-.10,.95,.15),'open',(.8,.0,-.6)),push=H((-.185,.40,1.045),(-.10,.30,.95),(-.05,.95,-.28),'open',(.7,-.2,-.7)),push2=H((-.175,.455,1.085),(-.14,.34,.93),(-.05,.93,-.34),'open',(.7,-.2,-.7)),froz=H((-.150,.300,.985),(-.30,.55,.78),(-.05,.80,-.60),'open',(.75,-.3,-.6)),froz2=H((-.130,.260,.965),(-.45,.40,.80),(-.10,.80,-.60),'open',(.75,-.3,-.6)),duck=H((-.072,.130,.782),(-.25,.35,.90),(-.10,.85,-.50),'open',(.8,-.3,-.6)),claw=dict(H((0,0,0),(-.70,-.52,.49),(-.35,-.62,-.70),'grip',(.7,.3,-.6)),p=sh+np.array([.205,.315,.020]))),
             -1:dict(cover=H((-.515,.225,1.115),(.60,.02,.80),(.10,.95,.12),'open',(-.8,.0,-.6)),push=H((-.545,.40,1.050),(.10,.30,.95),(.05,.95,-.28),'open',(-.7,-.2,-.7)),push2=H((-.52,.455,1.095),(.14,.34,.93),(.05,.93,-.34),'open',(-.7,-.2,-.7)),froz=H((-.600,.195,.865),(.30,.55,.78),(.05,.80,-.60),'open',(-.75,-.3,-.6)),froz2=H((-.615,.165,.855),(.45,.40,.80),(.10,.80,-.60),'open',(-.75,-.3,-.6)),duck=H((-.668,.112,.772),(.25,.35,.90),(.10,.85,-.50),'open',(-.8,-.3,-.6)),claw=dict(H((0,0,0),(.70,-.52,.49),(.35,-.62,-.70),'grip',(-.7,.3,-.6),side=-1),p=sh+np.array([-.205,.315,.020])))}
-        F=t+A.X0; S=People.I.a.bank(F) if A.GLV1<F<A.CUT+.3 else None
+        F=t+A.X0; S=People.I.a.bank(F) if A.GLV1<F<A.CUT+.2 else None
         if S:                                                                            # his hands close round the arms that hold him, and push
             for sd,q,n in ((1,'l','gr'),(-1,'r','gl')):
                 w,el=S['P'][IX['hand_'+q]],S['P'][IX['lowerarm_'+q]]; d=nz(w-el); c=w-d*(.115 if q=='l' else .125); a=nz(c-(sh+np.array([sd*.17,0,0]))); u=np.array([-sd*.30,.30,.90]); y=nz(u-d*(u@d)); z=a-y*(a@y); z=nz(z-d*(z@d)*.6); ex[sd][n]=dict(H((0,0,0),y,z,.5*fing('open')+.5*fing('grip'),(sd*.75,-.1,-.65),side=sd),p=c-y*.075-z*GZ); ex[sd]['o'+n]=dict(ex[sd][n],p=ex[sd][n]['p']+np.array([sd*.11,-.03,-.06]),f=fing('open'))
@@ -114,6 +114,7 @@ class Dan(Daniel):
             o.append(h)
         return o[0],o[1]
     def set(s,t):
+        if t+A.X0>E9.BEG: return s.out(t,P8,A,N1,H6)
         T=Daniel.set(s,t); R=N1.fists(t+A.X0)
         if R:                                                                            # where the gloves hold it, the cloth is bunched up and pulled
             o=s.d.co; n=len(o.data.vertices); X=np.empty(n*3,'f4'); o.data.vertices.foreach_get('co',X); X=X.reshape(-1,3); Y=X.copy()

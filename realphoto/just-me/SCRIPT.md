@@ -1,6 +1,6 @@
 # Just Me
 
-Horror short, one unbroken shot, about 2 min 55 s, all of it through Daniel's eyes: when he runs, you run. Pure fear, no joke at the end.
+Horror short, one unbroken shot, about 2 min 54 s, all of it through Daniel's eyes: when he runs, you run. Pure fear, no joke at the end.
 
 There are two of them, and nobody ever sees a face:
 
@@ -51,6 +51,7 @@ NINA *(easy, moving on)*: Yeah. Probably a fault. Anyway, nobody's getting in no
 *The truck passes one spot on the road. The spray falls, the wipers sweep once, and where there was nothing a man is standing in the middle of the road, black against the red lights of the truck. The film sound for his first appearance hits here. The lights get smaller. He stays. The sound of the truck is gone, only rain. Then, far in front, one long quiet scrape of steel.*
 
 DANIEL: Huh. There's somebody standing on the road.
+DANIEL *(quiet)*: He's holding something. Something long.
 NINA: On the road?
 DANIEL: He wasn't there before.
 *He starts to walk. We see the steps but do not hear them: the car is closed and he is far. Only the steel comes through, dull and low.*
@@ -145,7 +146,7 @@ ElevenLabs, model v4, dialogue mode, so that both hear each other. One scene per
 | scene | direction and lines |
 | --- | --- |
 | seat belts | N [typing, a little confused] Huh. Your car says two seat belts are fastened. / D [tired, small laugh] Two? It's just me in here. Must be a fault. / N [easy, moving on] Yeah. Probably a fault. Anyway, nobody's getting in now. |
-| on the road | D [puzzled] Huh. There's somebody standing on the road. / N On the road? / D [quieter] He wasn't there before. |
+| on the road | D [puzzled] Huh. There's somebody standing on the road. / D [quiet] He's holding something. Something long. / N On the road? / D [quieter] He wasn't there before. |
 | the rule | D [less sure] He's walking. He's dragging something. Like a steel pipe. / N [she stopped typing] Daniel... this happened before. On that road. / D [nervous laugh] What happened? / N [calm but worried, like advice] Daniel, never get out of the car. Whatever happens. |
 | lights | D [whispers] The lights just died. / N Stay where you are. He can't get in. / D [no air] He's coming straight at me. / D He's gone. Nina, he's gone. |
 | around the car | N [whispers] Can you still hear him? / D [whispers] He's going around the car. |

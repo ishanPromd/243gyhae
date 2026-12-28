@@ -5,7 +5,7 @@ W,H=1080,1920; COL=lambda *c:np.array(c,'f4')
 _r=np.random.default_rng(41); NS=150; _y=np.linspace(-30,170,NS)+_r.uniform(-.6,.6,NS); _sd=_r.choice([-1,1],NS)*_r.uniform(.5,1.35,NS); _h=_r.uniform(.45,1.3,NS); _w=_r.uniform(.75,1.35,NS); _k=_r.uniform(.6,1.4,NS); _dr=_r.normal(0,.35,NS)
 def spray(t,E,d,Z):
     F=t+A.X0; h,w=Z.shape
-    if not 57.5<F<70: return np.ones((h,w),'f4'),np.zeros((h,w,3),'f4')
+    if not 57.5<F+A.SH<70: return np.ones((h,w),'f4'),np.zeros((h,w,3),'f4')
     q=4; D=d[q//2::q,q//2::q]; z=cv2.erode(np.minimum(Z,400).astype('f4'),np.ones((3,3),'u1'))[q//2::q,q//2::q]; n=np.linalg.norm(D,axis=-1); u=D/n[...,None]; Lm=z*n; tau=np.zeros(z.shape,'f4'); S=np.zeros(z.shape+(3,),'f4'); hd=A.headl(t); tx,ty,_=A.truck(t)
     for i in range(NS):
         a=F-(A.PASS+_y[i]/17.)                                                            # its age: born when the back wheels are there
@@ -35,7 +35,7 @@ def _sim():
 def shards(I,t,Z):
     global _B
     F=t+A.X0
-    if F<A.HIT2 or F>A.CUT+.2: return I
+    if F<A.HIT2 or F>A.OUT+A.X0+.5: return I
     import comp9 as C9
     if _B is None: _B=_sim()
     T,O,sp,T0,s,k,ax,b1,b2,m=_B; sd_=np.arange(len(s))*7.31; E,B,f=C9.cam(t); hz=A.hazard(t); h,w=Z.shape; sh=C9.SHUT*.95; Zx=cv2.dilate(np.minimum(Z,400.).astype('f4'),np.ones((3,3),'u1')); L=I.astype('f4').copy(); no=5; Q=[]

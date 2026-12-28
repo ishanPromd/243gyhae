@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; export A3=/home/user/243gyhae/blender/vacuum-3am/audio3d.py OMP_NUM_THREADS=2; nice -n 3 ../v/bin/python -W ignore mix10.py lib ../tts/kemar.npz film > mix10.log 2>&1 && ffmpeg -v error -y -i film.wav -af "aresample=192000,alimiter=limit=.67:attack=1:release=60:level=false,aresample=48000" -c:a pcm_s24le filmt.wav; cat mix10.log
