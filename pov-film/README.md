@@ -22,6 +22,7 @@ blender -b -P scripts/render_preview.py            # one still per beat + contac
 blender -b -P scripts/render_final.py              # 1080x1920, 256 samples, PNG sequence
 scripts/export_video.sh output/frames_final        # -> output/still_on_duty.mp4 and still_on_duty_51.mp4
 PY=python3 scripts/make_social.sh                     # or: the whole film at 1080x1920 without a graphics card (about 9 h on 4 cores)
+python3 scripts/make_cover.py                         # cover picture with the title -> output/still_on_duty_cover.jpg
 ```
 
 Without a Blender install, `pip install bpy numpy scipy` into Python 3.13 and replace `blender -b -P x.py --` with `python x.py`.
