@@ -1,0 +1,25 @@
+id,purpose,exact_title,duration_listed,source_page,license,date_checked,status,fallback
+MX01,Rain bed,Light rain loop,0:15 and 0:39 versions,https://mixkit.co/free-sound-effects/rain/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth filtered noise with random droplets
+MX02,Rain on fabric,Rain on umbrella,0:14,https://mixkit.co/free-sound-effects/rain/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth droplets through short fabric resonance
+MX03,Water contact,Water splash,0:01,https://mixkit.co/free-sound-effects/water/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth noise burst with falling filter
+MX04,Single drips,Bathroom sink water drip,0:08,https://mixkit.co/free-sound-effects/water/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth pitched sine blip
+MX05,Fast motion,Air woosh,0:02,https://mixkit.co/free-sound-effects/whoosh/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth band-swept noise
+MX06,Passing object,Arrow whoosh,0:01,https://mixkit.co/free-sound-effects/whoosh/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth band-swept noise
+MX07,Tiny payoff,Hard pop click,0:01,https://mixkit.co/free-sound-effects/water/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth short resonant click
+MX08,Latch,Mechanical tool click,0:04,https://mixkit.co/free-sound-effects/click/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth two short resonant clicks
+MX09,Latch alternative,On or off light switch tap,0:01,https://mixkit.co/free-sound-effects/click/,Mixkit Sound Effects Free License,2026-12-30,listing seen; not auditioned; not downloaded,synth two short resonant clicks
+MX10,Park bed,Forest birds ambience,,,,,named in guide; page not checked,synth
+MX11,Busy space,Restaurant crowd talking ambience,,,,,named in guide; page not checked,synth
+MX12,Street,Street ambience with walking people,,,,,named in guide; page not checked,synth
+MX13,Thought,Human single heart beat,,,,,named in guide; page not checked,synth two low thumps with 500 Hz knock
+MX14,Impact,Wood hard hit,,,,,named in guide; page not checked,synth
+MX15,Big impact,Big cinematic impact,,,,,named in guide; page not checked,synth
+MX16,Deflation,Cartoon toy whistle,,,,,named in guide; page not checked,synth
+EP01,Large umbrella open,"Objects, Umbrella Large, Open",1 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,MX05 plus synth cloth snap
+EP02,Large umbrella open alternative,"Objects, Umbrella, Open, Automatic",2 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,MX05 plus synth cloth snap
+EP03,Umbrella close,"Objects, Umbrella, Close",1 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,synth
+EP04,Rain under umbrella,"Rain, Cloth, Light, Under Umbrella, Close",61 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,MX02
+EP05,Wet street bed,"Ambience, Urban, City, Light Rain, Wet Traffic, Car Passes",88 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,MX01 plus synth pass-by
+EP06,Parcel slide,"Objects, Container, Cardboard Box, Large, Slide",1 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,synth
+EP07,Wet cloth,"Cleaning, Cloth, Wet, Wring, Squelch 04",1 s,connector search,unconfirmed,2026-12-30,search listing; licence blocks use,synth
+VX01,Vector motion marks,ZipsSwooshesAndMoves.svg,,https://commons.wikimedia.org/wiki/File:ZipsSwooshesAndMoves.svg,CC0 per guide; NOT verified (site returned HTTP 429),2026-12-30,page not read,draw from scratch (preferred)

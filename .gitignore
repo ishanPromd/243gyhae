@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Reference videos and licensed raw stock must never be committed (public repository)
+references/
+episodes/**/assets_raw/

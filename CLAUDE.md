@@ -1,0 +1,27 @@
+# Project instructions
+
+This repository holds a React/Vite web app (`src/`, `supabase/`) and, separately, an original 2D comedy reel series (`series/`, `episodes/`). The rules below apply to the reel series.
+
+## Language
+Use English exclusively for all replies, project instructions, production files, code comments, dialogue, captions and reports.
+
+## Start of every reel session
+1. Read `Claude-Reels-Director-English.md` (the full brief), then `series/bible.md` and `series/history.csv`.
+2. Read the other `series/` files that the task touches; `bible.md` is the index.
+
+## Commands
+| Command | Allowed |
+|---|---|
+| `PLAN E### ...`, `NEXT E### ...` | Story, storyboard, sound and asset research. No rendering, no paid generation. |
+| `GENERATE E###` | Build, mix, render, inspect and fix that episode, with local code and approved free assets. |
+| `REVISE E### <notes>` | Update affected parts in a new version folder. Render only if asked. |
+| `REVIEW E### <metrics>` | Compare real metrics and propose one variable to test. |
+
+Never render or generate an episode without an explicit GENERATE. Never publish, buy or use paid APIs.
+
+## Hard rules
+- Preserve every version: `episodes/E###/v#/`. Never overwrite a published master.
+- Never invent analytics. Leave unknown fields blank.
+- References are study material: do not trace, reuse frames, extract audio or copy a complete gag.
+- This repository is public. Never commit reference videos (`references/`) or raw licensed stock.
+- Say plainly what was measured, what was seen, and what is an estimate.
