@@ -46,7 +46,9 @@ End frames are inclusive. Positions are in 360x640 units; multiply by 3.
 - When the sandwich is taken his arm rises 1 px, because the weight is gone.
 
 ## Sound
-13 titles were found on Mixkit pages, whose free sound-effects license allows commercial and social use inside a larger work. They have been **read as titles only**: nothing was downloaded or listened to. Five sounds are to be made in code because no good free match was found (neck stretch, webbed steps, ticks, growl, opening thud). Raw stock files must not be committed.
+12 sounds were found on Mixkit, whose free sound-effects license allows commercial and social use inside a larger work. Two came from Freesound, listed under its Creative Commons 0 filter (free for commercial use, no credit needed): the bus pull-up and the rubber stretch for the neck. Freesound then refused further automated requests, so the license on the two sound pages themselves is still to be confirmed, and the files may need a manual download with an account.
+
+All 14 were **read as titles only**: nothing was downloaded or listened to. Four small sounds are to be made in code (webbed steps, ticks, growl, opening thud). Raw stock files must not be committed.
 
 Target -16 to -14 LUFS, true peak at or below -1 dBTP. Last heartbeat f282; its tail is cut at f286. All sound ends with the picture at f479.
 
