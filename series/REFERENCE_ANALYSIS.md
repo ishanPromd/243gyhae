@@ -6,9 +6,8 @@
 | 01 | 1001020083 | Duration 15.10 s and content | Yes |
 | 04 | 1001020091 | Duration 23.12 s and content | Yes |
 | 05 | 1001020092 | Duration 17.55 s and content | Yes |
-| 02, 03, 06, 07, 08, 09, 10 | - | Not supplied | **No** |
 
-`reels.csv` was not supplied, so reel IDs, view counts, the total and the median are quoted from the guide, unverified. Matching to rows used duration and content, not IDs.
+**Scope: these three reels are the complete reference set, by the owner's decision (2026-12-30).** The guide's notes on reels 02, 03 and 06-10 are not used as evidence. View counts are quoted from the guide, unverified. Matching to rows used duration and content, not IDs.
 
 **Method.** Every frame was decoded and compared by software. I viewed stills every 6 frames (0.25 s) across each reel, and individual frames around most cuts and actions; other frames between samples were not viewed. Each soundtrack was decoded separately and measured: loudness, peaks, onsets, spectrum, silence, stereo. **I cannot listen.** Sound names below are inferred from spectrum, timing and picture. Speech was not transcribed.
 
@@ -124,8 +123,8 @@ The change threshold ignores tiny movers and can count compression noise.
 
 *Visual is derived from the share of frames that changed; Audio from RMS level per second, so a second of silence broken by one hard thump (reel 04, 9-10 s) still scores high. All other columns are **editorial estimates, not audience data**. Fractional final seconds are omitted for reels 01 and 04.*
 
-## Highest four versus the other six
-Only 01 and 04 of the top four, and 05 of the other six, could be checked. No conclusion about what caused views is justified.
+## Comparing the three reels
+The guide lists 01 at 25M, 04 at 23M and 05 at 11M views. Three selected hits cannot show what caused views; this replaces the guide's four-versus-six comparison.
 
 | Idea | Supports | Counterexample |
 |---|---|---|
@@ -141,6 +140,3 @@ Change one thing; compare at the same post age. One pair of posts is only a hint
 1. **Witness glance.** Version A: the neighbor looks at the cause 12 frames before the reveal. B: looks at the viewer's side. Measure completion.
 2. **Exit.** A: cut 6 frames after the final reaction. B: hold 36 frames. Measure average watch time relative to length.
 3. **World removal.** A: blank paper and near silence for 24 frames before the event. B: keep the location and bed. Measure drop-off at that moment, if a retention curve is available.
-
-## Still needed
-The seven other videos and `reels.csv`. Then repeat this method, update the comparison and re-check the rules marked as hypotheses.

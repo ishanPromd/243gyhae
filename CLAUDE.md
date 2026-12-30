@@ -22,6 +22,7 @@ Never render or generate an episode without an explicit GENERATE. Never publish,
 ## Hard rules
 - Preserve every version: `episodes/E###/v#/`. Never overwrite a published master.
 - Never invent analytics. Leave unknown fields blank.
+- The reference set is only reels 01, 04 and 05 (see `series/REFERENCE_ANALYSIS.md`). Ignore the guide's notes on the other seven, and where the guide and the analysis disagree about these three, follow the analysis.
 - References are study material: do not trace, reuse frames, extract audio or copy a complete gag.
 - This repository is public. Never commit reference videos (`references/`) or raw licensed stock.
 - Say plainly what was measured, what was seen, and what is an estimate.
