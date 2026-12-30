@@ -3,60 +3,119 @@ contact_frame,contact_sample,file_start_sample,head_trim_ms,layer,source_id,gain
 0,0,0,5.0,rattle,S02,-12,10,cup hits saucer,
 0,0,0,110.0,knee,S14,-30,5,knee hits underside,almost hidden clue
 6,12000,11760,0,rattle,S02,-13.2,10,cup hits saucer,
-6,12000,8160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+6,12000,10080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 12,24000,23760,0,rattle,S02,-11.4,10,cup hits saucer,
-12,24000,20160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+12,24000,22080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 18,36000,35760,0,rattle,S02,-12.8,10,cup hits saucer,
-18,36000,32160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
-20,40000,36160,115,foley,S16,-18,5,hands squeeze rim,
+18,36000,34080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+20,40000,38080,155,foley,S16,-18,5,hands squeeze rim,
 24,48000,47760,0,rattle,S02,-11.7,10,cup hits saucer,
-24,48000,44160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+24,48000,46080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 30,60000,59760,0,rattle,S02,-12,10,cup hits saucer,
-30,60000,56160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+30,60000,58080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 36,72000,71760,0,rattle,S02,-13.2,10,cup hits saucer,
-36,72000,68160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
-42,84000,80160,35,foley,S04,-13,5,stands,
-60,120000,116160,180,foley,S05,-17,5,takes napkin,
-76,152000,148160,180,foley,S05,-15,0,folds napkin,
-92,184000,180160,275,foley,S06,-13,0,napkin under foot,
-98,196000,192160,30,foley,S14,-20,0,pat,
-102,204000,200160,30,foley,S14,-22,0,pat,
-112,224000,220160,35,foley,S04,-16,5,sits,
-121,242000,238160,595,foley,S07,-11,8,gulp 1,
-137,274000,270400,0,foley,S03,-11,10,cup down,
+36,72000,70080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+42,84000,82080,75,foley,S04,-13,5,stands,
+60,120000,118080,220,foley,S05,-17,5,takes napkin,
+76,152000,150080,220,foley,S05,-15,0,folds napkin,
+92,184000,182080,315,foley,S06,-13,0,napkin under foot,
+98,196000,194080,70,foley,S14,-20,0,pat,
+102,204000,202080,70,foley,S14,-22,0,pat,
+112,224000,222080,75,foley,S04,-16,5,sits,
+121,242000,240080,635,foley,S07,-11,8,gulp 1,
+137,274000,272080,35,foley,S03,-11,10,cup down,
 144,288000,287760,0,rattle,S02,-11,10,cup hits saucer,
-144,288000,284160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+144,288000,286080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 149,298000,297760,0,rattle,S02,-12.2,10,cup hits saucer,
-149,298000,294160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+149,298000,296080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 154,308000,307760,0,rattle,S02,-10.4,10,cup hits saucer,
-154,308000,304160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+154,308000,306080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 159,318000,317760,0,rattle,S02,-11.8,10,cup hits saucer,
-159,318000,314160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
-162,324000,320160,35,foley,S04,-13,5,stands,
-165,330000,326160,1970,foley,S09,-20,-25,neighbor turns page,
-179,358000,354160,340,foley,S10,-12,-15,book snatched,
-196,392000,389360,0,foley,S11,-13,0,book under base,
-204,408000,404160,35,foley,S04,-13,5,sits hard,
-209,418000,414160,595,foley,S07,-10,8,gulp 2,
-217,434000,430400,0,foley,S03,-9,5,last cup down,
+159,318000,316080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+162,324000,322080,75,foley,S04,-13,5,stands,
+165,330000,328080,2010,foley,S09,-20,-25,neighbor turns page,
+179,358000,356080,380,foley,S10,-12,-15,book snatched,
+196,392000,390080,15,foley,S11,-13,0,book under base,
+204,408000,406080,75,foley,S04,-13,5,sits hard,
+209,418000,416080,635,foley,S07,-10,8,gulp 2,
+217,434000,432080,35,foley,S03,-9,5,last cup down,
 220,440000,439760,0,rattle,S02,-10,10,cup hits saucer,
-220,440000,436160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+220,440000,438080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 224,448000,447760,0,rattle,S02,-11.2,10,cup hits saucer,
-224,448000,444160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+224,448000,446080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 228,456000,455760,0,rattle,S02,-9.4,10,cup hits saucer,
-228,456000,452160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+228,456000,454080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 232,464000,463760,0,rattle,S02,-10.8,10,cup hits saucer,
-232,464000,460160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+232,464000,462080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 236,472000,471760,0,rattle,S02,-9.7,10,cup hits saucer,
-236,472000,468160,30,knee,S14,-30,5,knee hits underside,almost hidden clue
+236,472000,470080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
 237,474000,474000,0,foley,Y03,-16,10,hand shoots in,
 241,482000,482000,0,foley,Y03,-12,10,catch,
-254,508000,504160,230,foley,S12,-11,0,parcel torn open,
-270,540000,536160,205,foley,S13,-12,10,trigger pulse,
-276,552000,548160,205,foley,S13,-8,0,bolt 1,
-285,570000,566160,205,foley,S13,-7,-10,bolt 2,
-294,588000,584160,205,foley,S13,-6,10,bolt 3,
-304,608000,605360,0,foley,S11,-1.5,0,palm slam,
+254,508000,506080,270,foley,S12,-11,0,parcel torn open,
+270,540000,538080,245,foley,S13,-12,10,trigger pulse,
+276,552000,550080,245,foley,S13,-8,0,bolt 1,
+285,570000,568080,245,foley,S13,-7,-10,bolt 2,
+294,588000,586080,245,foley,S13,-6,10,bolt 3,
+304,608000,606080,15,foley,S11,-1.5,0,palm slam,
 304,608000,608000,0,foley,Y01,-5,0,palm slam weight,
 322,644000,642080,1205,foley,S08,-10,8,careful sip,
-332,664000,660400,0,foley,S03,-20,10,cup set down very gently,
+332,664000,662080,35,foley,S03,-20,10,cup set down very gently,
+350,700000,699760,0,rattle,S02,-9,10,cup hits saucer,
+350,700000,698080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+353,706000,705760,0,rattle,S02,-10.2,10,cup hits saucer,
+353,706000,704080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+356,712000,711760,0,rattle,S02,-8.4,10,cup hits saucer,
+356,712000,710080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+356,712000,711760,0,foley,S02,-15,-25,neighbor cup joins,
+359,718000,717760,0,rattle,S02,-9.8,10,cup hits saucer,
+359,718000,716080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+362,724000,723760,0,rattle,S02,-8.7,10,cup hits saucer,
+362,724000,722080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+362,724000,724000,0,foley,Y02,-17,15,lamp,
+365,730000,729760,0,rattle,S02,-9,10,cup hits saucer,
+365,730000,728080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+366,732000,732000,0,foley,Y02,-17,-30,shelf cups,
+368,736000,735760,0,rattle,S02,-10.2,10,cup hits saucer,
+368,736000,734080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+371,742000,741760,0,rattle,S02,-8.4,10,cup hits saucer,
+371,742000,740080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+374,748000,747760,0,rattle,S02,-9.8,10,cup hits saucer,
+374,748000,746080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+377,754000,753760,0,rattle,S02,-8.7,10,cup hits saucer,
+377,754000,752080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+380,760000,759760,0,rattle,S02,-9,10,cup hits saucer,
+380,760000,758080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+383,766000,765760,0,rattle,S02,-10.2,10,cup hits saucer,
+383,766000,764080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+386,772000,771760,0,rattle,S02,-8.4,10,cup hits saucer,
+386,772000,770080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+389,778000,777760,0,rattle,S02,-9.8,10,cup hits saucer,
+389,778000,776080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+392,784000,783760,0,rattle,S02,-8.7,10,cup hits saucer,
+392,784000,782080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+395,790000,789760,0,rattle,S02,-9,10,cup hits saucer,
+395,790000,788080,70,knee,S14,-30,5,knee hits underside,almost hidden clue
+398,796000,795760,0,rattle,S02,-19.2,10,cup hits saucer,low-passed below table
+398,796000,794080,70,knee,S14,-13,5,knee hits underside,revealed
+401,802000,801760,0,rattle,S02,-17.4,10,cup hits saucer,low-passed below table
+401,802000,800080,70,knee,S14,-13,5,knee hits underside,revealed
+404,808000,807760,0,rattle,S02,-18.8,10,cup hits saucer,low-passed below table
+404,808000,806080,70,knee,S14,-13,5,knee hits underside,revealed
+407,814000,813760,0,rattle,S02,-17.7,10,cup hits saucer,low-passed below table
+407,814000,812080,70,knee,S14,-13,5,knee hits underside,revealed
+410,820000,819760,0,rattle,S02,-18,10,cup hits saucer,low-passed below table
+410,820000,818080,70,knee,S14,-13,5,knee hits underside,revealed
+413,826000,825760,0,rattle,S02,-19.2,10,cup hits saucer,low-passed below table
+413,826000,824080,70,knee,S14,-13,5,knee hits underside,revealed
+416,832000,831760,0,rattle,S02,-17.4,10,cup hits saucer,low-passed below table
+416,832000,830080,70,knee,S14,-9,5,knee hits underside,revealed
+419,838000,837760,0,rattle,S02,-18.8,10,cup hits saucer,low-passed below table
+419,838000,836080,70,knee,S14,-9,5,knee hits underside,revealed
+422,844000,843760,0,rattle,S02,-17.7,10,cup hits saucer,low-passed below table
+422,844000,842080,70,knee,S14,-9,5,knee hits underside,revealed
+425,850000,849760,0,rattle,S02,-18,10,cup hits saucer,low-passed below table
+425,850000,848080,70,knee,S14,-9,5,knee hits underside,revealed
+426,852000,850080,470,foley,S15,-14,0,spoon on knee,
+457,914000,912080,1205,foley,S08,-9,8,final sip,
+466,932000,930080,35,foley,S03,-17,8,cup down,
+474,948000,947760,0,rattle,S02,-12,10,cup hits saucer,loops to frame 0
