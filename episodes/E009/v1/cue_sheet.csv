@@ -1,0 +1,143 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,484190,-40,0,very quiet big room
+1,0.042,2000,457767,-24,38,page turns
+3,0.125,6000,S-clock,-31,-40,wall clock
+8,0.333,16000,118808,-4,5,CRINKLE: he touches the bag
+8,0.333,16000,S-hit,-11,5,the crinkle feels huge
+10,0.417,20000,118808,-6,5,CRINKLE: he touches the bag
+12.0,0.500,24000,S-neck,-17,-55,heads snap round
+13.0,0.542,26000,S-neck,-17,40,heads snap round
+13.25,0.552,26500,S-neck,-17,-35,heads snap round
+14,0.583,28000,71853,-9,0,record scratch: everybody looks
+14.25,0.594,28500,S-neck,-17,60,heads snap round
+14.5,0.604,29000,S-neck,-17,-15,heads snap round
+15.5,0.646,31000,S-neck,-17,-60,heads snap round
+15.75,0.656,31500,S-neck,-17,20,heads snap round
+16.75,0.698,33500,S-neck,-17,50,heads snap round
+20,0.833,40000,515625,-15,42,her head snaps round
+31,1.292,62000,S-clock,-30,-40,wall clock
+33,1.375,66000,362198,-24,-5,his eyes move left
+34.5,1.438,69000,362198,-24,5,his eyes move right
+43,1.792,86000,S-clock,-30,-40,wall clock
+44,1.833,88000,268084,-4,0,deep boom: her stare
+49,2.042,98000,S-glint,-17,30,glasses flash
+61,2.542,122000,232263,-11,40,she breathes in
+70,2.917,140000,431140,-5,35,SHHH
+70,2.917,140000,431140,-10,25,"SHHH, lower, makes it giant"
+70,2.917,140000,S-wind,-6,-15,the shhh becomes a storm
+70,2.917,140000,S-hit,-8,20,wind hits him
+71,2.958,142000,606969,-13,40,papers fly past
+73,3.042,146000,580967,-13,-45,his sweater flaps
+74,3.083,148000,606969,-13,31,papers fly past
+77,3.208,154000,606969,-13,22,papers fly past
+80,3.333,160000,606969,-13,13,papers fly past
+82,3.417,164000,580967,-13,-45,his sweater flaps
+83,3.458,166000,606969,-13,4,papers fly past
+86,3.583,172000,606969,-13,-5,papers fly past
+89,3.708,178000,606969,-13,-14,papers fly past
+92,3.833,184000,606969,-13,-23,papers fly past
+92,3.833,184000,580967,-13,-45,his sweater flaps
+95,3.958,190000,606969,-13,-32,papers fly past
+98,4.083,196000,606969,-13,-41,papers fly past
+101,4.208,202000,606969,-13,-50,papers fly past
+107,4.458,214000,457767,-15,-50,last paper lands
+112,4.667,224000,S-tension,-24,-60,high tension
+112,4.667,224000,S-tension,-24,60,high tension
+114,4.750,228000,22440,-8.0,0,"his heart, faster"
+125,5.208,250000,22440,-7.5,0,"his heart, faster"
+126,5.250,252000,118808,-7,0,the bag opens one millimetre
+127,5.292,254000,S-foil,-17,0,foil tick
+130.5,5.438,261000,362198,-25,0,his eyes check the room
+136,5.667,272000,22440,-7.0,0,"his heart, faster"
+142,5.917,284000,118808,-5.5,0,the bag opens one millimetre
+143,5.958,286000,S-foil,-15.5,0,foil tick
+146.5,6.104,293000,362198,-25,0,his eyes check the room
+147,6.125,294000,22440,-6.5,0,"his heart, faster"
+157,6.542,314000,22440,-6.0,0,"his heart, faster"
+158,6.583,316000,118808,-4,0,the bag opens one millimetre
+159,6.625,318000,S-foil,-14,0,foil tick
+167,6.958,334000,22440,-5.5,0,"his heart, faster"
+174,7.250,348000,S-fall,-31,12,sweat drop falls
+176,7.333,352000,22440,-5.0,0,"his heart, faster"
+185,7.708,370000,S-drop,-5,10,PLIP: drop hits the bag
+200,8.333,400000,824189,-5,0,POP: the bag opens
+200,8.333,400000,118808,-5,0,foil tears
+216,9.000,432000,118808,-19,0,he takes one chip
+222,9.250,444000,580967,-23,0,his arm comes up
+233,9.708,466000,S-lip,-17,0,chip touches his lips
+238,9.917,476000,580967,-24,0,hand goes away
+242,10.083,484000,362198,-19,-20,his eyes dart
+248,10.333,496000,362198,-19,20,his eyes dart
+264,11.000,528000,816237,-1.5,0,CRUNCH
+264,11.000,528000,268084,-2.5,0,giant bass boom on the crunch
+264,11.000,528000,411220,-5,0,"CRUNCH, more teeth"
+264.6,11.025,529200,816237,-4,0,CRUNCH
+268.0,11.167,536000,S-crumb,-20,-40,crumbs land
+269,11.208,538000,816237,-11,60,the crunch echoes in the hall
+269.0,11.208,538000,S-pop,-14,-20,reader stands up
+270.2,11.258,540400,S-crumb,-20,-24,crumbs land
+270.3,11.263,540600,S-pop,-14,5,reader stands up
+271.6,11.317,543200,S-pop,-14,25,reader stands up
+272,11.333,544000,439258,-9,0,everybody gasps
+272.4,11.350,544800,S-crumb,-20,-8,crumbs land
+272.9,11.371,545800,S-pop,-14,-60,reader stands up
+274,11.417,548000,816237,-16,-60,the crunch echoes in the hall
+274.2,11.425,548400,S-pop,-14,60,reader stands up
+274.6,11.442,549200,S-crumb,-20,8,crumbs land
+275.5,11.479,551000,S-pop,-14,-45,reader stands up
+276.8,11.533,553600,S-pop,-14,45,reader stands up
+276.8,11.533,553600,S-crumb,-20,24,crumbs land
+279,11.625,558000,816237,-21,60,the crunch echoes in the hall
+279.0,11.625,558000,S-crumb,-20,40,crumbs land
+283,11.792,566000,S-shadow,-15,0,a shadow falls on him
+288,12.000,576000,117608,-9,30,slow heels come closer
+294,12.250,588000,117608,-9,30,slow heels come closer
+300,12.500,600000,215558,-6,0,dun
+300,12.500,600000,S-rise,-14,0,she rises
+309,12.875,618000,215558,-6,0,dun
+318,13.250,636000,215558,-4,0,DUNNN: she is at full height
+320,13.333,640000,S-hit,-5,0,floor shakes
+323,13.458,646000,580967,-12,45,long sleeve swings down
+340,14.167,680000,118808,-7,8,she grabs the bag
+346,14.417,692000,118808,-9,25,the bag goes away
+347,14.458,694000,242909,-14,-25,he sighs
+363,15.125,726000,S-clock,-27,-40,wall clock
+364,15.167,728000,457767,-20,-12,page turns
+375,15.625,750000,S-clock,-27,-40,wall clock
+376,15.667,752000,457767,-20,-45,page turns
+408,17.000,816000,411220,-4,42,crunch. behind her desk
+408,17.000,816000,816237,-9,42,crunch. behind her desk
+413,17.208,826000,S-crumb,-23,45,crumbs on the desk
+414.0,17.250,828000,362198,-19,-60,"heads turn slowly, together"
+414.8,17.283,829600,362198,-19,-40,"heads turn slowly, together"
+415,17.292,830000,S-crumb,-23,45,crumbs on the desk
+415.6,17.317,831200,362198,-19,-20,"heads turn slowly, together"
+416.4,17.350,832800,362198,-19,10,"heads turn slowly, together"
+417,17.375,834000,S-crumb,-23,45,crumbs on the desk
+417.2,17.383,834400,362198,-19,30,"heads turn slowly, together"
+418.0,17.417,836000,362198,-19,50,"heads turn slowly, together"
+418.8,17.450,837600,362198,-19,-55,"heads turn slowly, together"
+419.6,17.483,839200,362198,-19,55,"heads turn slowly, together"
+433,18.042,866000,411220,-5,8,she is still chewing
+436.5,18.188,873000,382660,-9,8,cr-
+438,18.250,876000,71853,-7,0,record scratch: caught
+445,18.542,890000,362198,-19,-25,her eyes go left
+448.0,18.667,896000,S-fingers,-9,0,all fingers go up
+448,18.667,896000,515625,-8,0,all fingers go up
+458.0,19.083,916000,431140,-5,-20,everybody: SHHH
+458,19.083,916000,S-wind,-7,15,their shhh is a storm too
+458,19.083,916000,S-hit,-6,20,the shhh hits her
+458.35,19.098,916700,431140,-5,45,everybody: SHHH
+458.7,19.113,917400,491965,-7,-60,everybody: SHHH
+459.05,19.127,918100,491965,-7,60,everybody: SHHH
+459.4,19.142,918800,418370,-7,-45,everybody: SHHH
+459.75,19.156,919500,418370,-9,25,everybody: SHHH
+460.1,19.171,920200,151224,-9,5,everybody: SHHH
+461,19.208,922000,580967,-14,35,her hair bends
+465,19.375,930000,580967,-14,35,her hair bends
+465,19.375,930000,348112,-12,10,the chip is blown into her mouth
+469,19.542,938000,580967,-14,35,her hair bends
+473,19.708,946000,580967,-14,35,her hair bends
+477,19.875,954000,580967,-14,35,her hair bends
+489.8,20.408,979600,450624,-2.5,8,GULP
+500.3,20.846,1000600,S-crumb,-13,20,one last crumb

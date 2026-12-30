@@ -1,6 +1,6 @@
 # The Quiet Snack - script and shot plan
 
-Status: script and storyboard, waiting for GENERATE. Nothing animated yet. About 21 s, 504 frames, 24 fps, 1080x1920. No dialogue except "shhh".
+Status: rendered, waiting for owner review. 21.0 s, 504 frames, 24 fps, 1080x1920. No dialogue except "shhh".
 
 **One sentence:** They expected the boy to be punished for the noisiest snack in the quietest place, but the librarian secretly eats it herself and is shushed by everybody, because she has been a snack thief from the start (crumbs on her collar in shot 2).
 
@@ -32,3 +32,10 @@ Status: script and storyboard, waiting for GENERATE. Nothing animated yet. About
 **Palette:** cool paper grey, violet, teal, one red bag; dark green only in shot 3.
 
 **Sounds:** free CC0 recordings only, licence listed per file at mix time.
+
+## As built
+Cuts at frames 0, 44 (her eyes, added), 60, 112, 208, 300, 360, 432. In shot 3 his eyes also show in the dark above the bag.
+
+**Rebuild:** `N=504 node src/render.js OUT 1 all 0 1`, `python src/mix.py RAW_DIR AUDIOKIT_DIR mix.wav cues.csv`, then join with ffmpeg. Raw sounds and the video are not in this repository.
+
+**Checked:** format, 504 frames, about -14 LUFS, true peak -1.3 dBTP, five silences, hits at 8, 44, 185, 200, 264, 320, 408, 448 and 491. Nobody has listened to the mix yet.
