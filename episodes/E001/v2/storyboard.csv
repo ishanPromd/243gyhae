@@ -1,0 +1,36 @@
+start,end_exclusive,start_s,shot,keyframe,visible_action,motion_principle,eye_target,sound,silence_frames,environment
+0,12,0.000,A,A,"Cup already in the air, coffee crown rising. Courier bent over it, gripping the rim, pupils pinned to it","action > impact: cup lands, hops higher",cup,rattle and knee from frame 0,,steam bends; stacked cups chatter; neighbor reads
+12,24,0.500,A,,"Vibration climbs his arms: fingers, elbows, cheeks, cap, one frame later each. A drop lands on his nose; he goes cross-eyed",follow-through,nose drop,"rattle, drop",,guest behind stirs a cup
+24,48,1.000,B,B,"Hard cut to face behind the huge shaking cup. Teeth rattle, cheeks ripple, brows leave the head, eyes track the cup up and down",squash and stretch on every hit,"eyes, then teeth","rattle, dental chatter",,window light trembles on the cup
+48,60,2.000,A,,"Same wide. He dips (2 frames), then springs upright. Cup drops dead on its saucer",anticipation > action > settle,cup,"chair, last clink, STOP",51-60,steam straightens; coffee ring spreads
+60,72,2.500,C1,,"Floor insert. A napkin is folded like surgery: three crisp folds, pinky raised","small, precise action",napkin,fold,,knee absent: he is kneeling
+72,84,3.000,C1,,"He slides it under the foot, tests it with one fingertip, pats it like a pet",anticipation > press > soft recovery,napkin wedge,"slide, pat",,table foot settles 2 px
+84,102,3.500,C,,"Back to seat. Sits, chest out, forms a perfect-circle hand sign","weight drop, chair compresses, belly follows",hand sign,chair,92-102,neighbor glances over the book
+102,123,4.250,C,C,The cup leaps again. His smile stays while his eyes slowly slide down to it,held pose; only the eyes act,dying smile,rattle returns faster,,dust puffs from the napkin
+123,132,5.125,D,,"Two-shot. He looks at the cup, at the book, at the cup. Head snaps with 1-frame smears",anticipation,neighbor's book,rattle,,neighbor turns a page
+132,144,5.500,D,,"He snatches the book. The neighbor's hands stay in reading pose, then turn a page of air",smear > overshoot > settle,empty hands,swish; one air page,,page flutters
+144,156,6.000,D,,Book rammed under the foot with his heel; whole body follows,anticipation > stomp > recoil,book,book thud,,cups jump once
+156,168,6.500,D,,"He sits in slow motion, one inch at a time, cheeks puffed",slow in; held breath,his face,chair creak,158-168,guest stops stirring
+168,192,7.000,E,,"Cup close-up. It taps to the table edge like a tiny dancer, tips off, hangs one beat","arc, hang, true gravity",cup,"rattle, faster",,coffee slides to the low side
+192,204,8.000,E,,He catches it one-handed on frame 194. Not a drop lost. He looks into the lens: enough,impact squash > still,his eyes,catch,197-204,all cups slide 2 px
+204,216,8.500,F,,Low angle. Parcel ripped open; cold light rises on his face,anticipation: shoulders rise,parcel,parcel tear,,packing paper flies
+216,234,9.000,F,,He draws the driver like a sword. Coat and satchel lag behind,"drag, overlap, overshoot",driver tip,trigger pulse,,lamp starts to sway
+234,252,9.750,G,D,"MAXIMUM. Heroic low angle, roaring, driver overhead; room becomes navy burst; neighbor below still reads air",anticipation > held extreme,roaring face,motor swell,,lamps swing; chips fly; guests duck
+252,264,10.500,G,,"Three bolts, one cut closer each, every hit deforms his whole body","impact, recoil through wrist, elbow, jowl",bolt head,"bolt 1, 2, 3",,floorboards bow; cups jump
+264,270,11.000,G,,"Palm winds up behind his head, 1 smear frame, SLAM on 267. Two-frame silhouette 268-270",anticipation > smear > impact freeze,palm,slam,,dust ring; shelf cups hop
+270,282,11.250,H,,"Same wide as A. Smoke clears. Table gleams, utterly immovable. He pushes it with his hip: nothing",overlap settles,table,,274-300,dust falls; lamp slows
+282,300,11.750,H,,He lowers himself. Cup down. Total stillness. A proud smile grows from one corner,"slow settle; smile leads, eyes follow",cup,,274-300,nothing moves: only steam
+300,318,12.500,H,,"Everything explodes into shaking EXCEPT the table: cups, chairs, lamp, shelf, his cap and jowls",full secondary motion,whole room,"rattle at full speed, room joins",,guests lift their cups clear on the beat
+318,330,13.250,H,,He hugs the table in terror. The neighbor's eyes slide down. Only the eyes,contrast: panic beside calm,neighbor's eyes,quake,,shelf cup teeters
+330,342,13.750,I,,"Camera sinks through the tabletop, led by the neighbor's look. Sound goes underwater","motivated move, slow in, slow out",table edge,rattle muffles; bare knee knocks,,bolts pass frame
+342,363,14.250,I,E,"THE KNEE hammering the underside. Bolts gleam, book and napkin intact. Neighbor leans in sideways, deadpan","thigh compresses on contact; heel lifts, toes planted","knee, then neighbor",knee knocks alone,,cups dance above a still table
+363,378,15.125,I,,A brown hand enters and simply presses the knee down. Everything stops on one frame,anticipation: fingers flex > clamp > stillness,hand,"clamp, then nothing",365-380,steam rises straight
+378,384,15.750,J,,"Two-shot. Both hold. He looks at the hand. The neighbor looks at him. One blink each, out of step",held poses,both faces,,365-380,
+384,399,16.000,J,,"The trapped shake travels: hip, belly, shoulder, jaw. Each part swells as it passes",wave: squash moves through the body,moving bulge,"belly wobble, shoulder, teeth",,buttons bounce in order
+399,405,16.625,J,,"It reaches his head. The cap launches up 60 px, spinning",build > launch,cap,cap pop,,hair stands
+405,417,16.875,J,,"Without looking, the neighbor's other hand catches the cap and presses it back on. Silence again",action > impact > stillness,hand on cap,"pat on cap, then nothing",407-420,dust drifts
+417,429,17.375,J,,"He exhales. Then the neighbor's sleeve begins to ripple, from hand to elbow to shoulder",wave travels the other way,sleeve ripple,sleeve flutter,407-420,neighbor's collar shivers
+429,444,17.875,K,,"Same wide as A. The neighbor is hurled into their seat, shaking head to toe, hair escaping. Their cup starts to hop","full-body vibration, echo drawings",neighbor,neighbor's rattle takes over,,their little table shakes; bolted table does not
+444,456,18.500,K,,The courier checks his hand: steady. Checks his knee: steady. Takes one perfect sip,"tiny actions, complete calm",level coffee,soft sip over rattle,,steam rises straight from his cup only
+456,471,19.000,K,F,"He notices the neighbor's cup. Kind, helpful smile. The driver rises into frame. The neighbor sees it",anticipation held; neighbor's pupils shrink,"driver, then neighbor","trigger pulse, rattle faster",,guest quietly lifts their cup
+471,480,19.625,K,,"He leans in, motor spins up. Cut mid-anticipation: the next rattle is frame 0 of the loop",anticipation with no release,driver tip,motor cut dead at 479,,lamp frozen mid-swing

@@ -1,6 +1,6 @@
 # Series bible (index)
 
-**Status:** reference study complete, based only on reels 01, 04 and 05. E001 "Perfectly Still" is planned ([plan](../episodes/E001/v1/PLAN.md)) and waiting for GENERATE.
+**Status:** reference study complete, based only on reels 01, 04 and 05. E001 "Perfectly Still" is stopped: the owner rejected its character designs, storyboard art and cafe style on 2026-12-30. v1 and v2 are kept as an archive only; do not build on them. The visual style is being re-derived from the three reference videos. Extracted frames stay private and are never committed.
 
 | File | Use it for |
 |---|---|

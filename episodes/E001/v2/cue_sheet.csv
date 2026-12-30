@@ -1,0 +1,51 @@
+contact_frame,contact_sample,file_start_sample,head_trim_ms,layer,source_id,gain_db,pan_pct,visible_cause,note
+0,0,0,0,bed,S01,-26,0,cafe room,ducks to silence in every marked zone; ends at 479
+0,0,0,5.0,rattle phrase,S02,-12,8,cup meets saucer,wide; hits every 6 frames 0-24: 0 6 12 18
+0,0,0,110.0,knee phrase,S14,-30,5,knee meets underside,hidden clue; same contact frames as the rattle
+16,32000,30080,35,foley,S03,-24,5,drop lands on nose,
+24,48000,47760,0,rattle phrase,S02,-9,8,cup meets saucer,close; hits every 6 frames 24-48: 24 30 36 42
+24,48000,46080,70,knee phrase,S14,-30,5,knee meets underside,hidden clue; same contact frames as the rattle
+48,96000,94080,75,foley,S04,-13,8,stands,
+50,100000,98080,35,foley,S03,-13,8,cup drops dead on saucer,
+62,124000,122080,220,foley,S05,-14,0,first fold,
+68,136000,134080,220,foley,S05,-15,0,last fold,
+76,152000,150080,315,foley,S06,-13,0,napkin slides in,
+81,162000,160080,70,foley,S14,-24,0,proud pat,
+86,172000,170080,75,foley,S04,-15,8,sits,
+102,204000,203760,0,rattle phrase,S02,-11,8,cup meets saucer,after napkin; hits every 5 frames 102-132: 102 107 112 117 122 127
+102,204000,202080,70,knee phrase,S14,-30,5,knee meets underside,hidden clue; same contact frames as the rattle
+125,250000,248080,2010,foley,S09,-20,-25,neighbor turns page,
+133,266000,264080,380,foley,S10,-11,-12,book snatched,
+141,282000,280080,2010,foley,S09,-22,-25,neighbor turns a page of air,
+148,296000,294080,15,foley,S11,-10,0,book stomped in,
+156,312000,310080,75,foley,S04,-16,8,slow sit begins,
+168,336000,335760,0,rattle phrase,S02,-10,8,cup meets saucer,after book; hits every 4 frames 168-192: 168 172 176 180 184 188
+168,336000,334080,70,knee phrase,S14,-30,5,knee meets underside,hidden clue; same contact frames as the rattle
+194,388000,386080,35,foley,S03,-9,0,cup caught,
+206,412000,410080,270,foley,S12,-11,8,parcel torn,
+220,440000,438080,245,foley,S13,-12,5,trigger pulse,
+236,472000,470080,245,foley,S13,-9,0,motor swell under roar pose,
+252,504000,502080,245,foley,S13,-7,-8,bolt 1,
+256,512000,510080,245,foley,S13,-6,8,bolt 2,
+260,520000,518080,245,foley,S13,-5,0,bolt 3,
+267,534000,532080,15,foley,S11,-1.5,0,palm slam,
+267,534000,534000,0,foley,Y01,-5,0,slam weight,
+300,600000,599760,0,rattle phrase,S02,-8,8,cup meets saucer,after bolts; hits every 3 frames 300-330: 300 303 306 309 312 315 318 321 324 327
+300,600000,598080,70,knee phrase,S14,-30,5,knee meets underside,hidden clue; same contact frames as the rattle
+306,612000,610080,35,foley,S03,-16,30,shelf cups join,
+330,660000,659760,0,rattle phrase,S02,-16,8,cup meets saucer,"low-passed, under the table; hits every 3 frames 330-363: 330 333 336 339 342 345 348 351 354 357 360"
+330,660000,658080,70,knee phrase,S14,-7,5,knee meets underside,revealed; same contact frames as the rattle
+364,728000,726080,15,foley,S11,-12,0,hand clamps knee,
+364,728000,728000,0,foley,Y01,-12,0,clamp weight,
+384,768000,768000,0,foley,Y02,-16,0,hip and belly wobble,
+390,780000,780000,0,foley,Y02,-15,5,"shoulder wobble, higher",
+395,790000,789760,0,foley,S02,-15,5,teeth chatter,
+400,800000,800000,0,foley,Y02,-10,5,"cap pops, highest",
+406,812000,810080,15,foley,S11,-15,0,cap pressed down,
+421,842000,842000,0,foley,Y02,-15,-20,tremor crosses into neighbor's arm,
+429,858000,857760,0,rattle phrase,S02,-10,-30,cup meets saucer,NEIGHBOR's cup; hits every 4 frames 429-471: 429 433 437 441 445 449 453 457 461 465 469
+430,860000,858080,75,foley,S04,-14,-28,neighbor lands in seat,
+450,900000,898080,1205,foley,S08,-10,8,courier sips,
+459,918000,916080,245,foley,S13,-14,8,friendly trigger pulse,
+471,942000,941760,0,rattle phrase,S02,-8,-30,cup meets saucer,"NEIGHBOR's cup, into loop; hits every 3 frames 471-480: 471 474 477"
+471,942000,940080,245,foley,S13,-8,0,"motor spins up, cut dead at 479",
