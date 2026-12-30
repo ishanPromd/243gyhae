@@ -39,5 +39,6 @@ Drop any idea that fails one. Prefer the premise you can draw clearly over the c
 | The Perfect Photo | pier, red camera, cat, goose | thumb over the lens; the perfect photo is of his own fall |
 | Loud Headphones | metro train, headphone plug, yarn ball | the loud metal came from the knitting granny |
 | The Snack | vending machine, stuck packet | one finger empties the machine, except his own snack |
+| The Perfect Parking | car park, tiny place | everybody leaves, then a new car parks against his |
 
 Also check the project's own history file; it may be newer than this list.

@@ -1,0 +1,201 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,484190,-31,0,"street around the car park, wide"
+0,0.000,0,457294,-90,0,empty wind over the empty car park
+0,0.000,0,269771,-15,10,big car backs up
+0,0.000,0,269771,-20,10,big car backs up (body)
+0,0.000,0,369902,-17,12,tyres roll on the ground
+0,0.000,0,883519,-17,4,parking sensor
+2,0.083,4000,137106,-20,-52,"guide whistles: come, come"
+9.0,0.375,18000,883519,-17,4,parking sensor
+10,0.417,20000,137106,-20,-52,"guide whistles: come, come"
+14,0.583,28000,S-bird,-27,-55,"small bird, far to one side"
+16.94,0.706,33882,883519,-17,4,parking sensor
+18,0.750,36000,137106,-20,-52,"guide whistles: come, come"
+23.95,0.998,47896,883519,-17,4,parking sensor
+26,1.083,52000,137106,-20,-52,"guide whistles: come, come"
+30.13,1.255,60261,883519,-17,4,parking sensor
+34,1.417,68000,137106,-17,-52,guide: STOP
+34,1.417,68000,362198,-13,8,brakes
+35,1.458,70000,S-dip,-14,8,car rocks on its springs
+35,1.458,70000,269771,-23,6,engine idles
+35,1.458,70000,269771,-28,6,engine idles (body)
+42,1.750,84000,344593,-21,45,kid licks the ice cream
+44,1.833,88000,S-bird,-28,50,"small bird, far to one side"
+48,2.000,96000,242909,-24,8,driver breathes out
+58,2.417,116000,173007,-17,8,gear goes in
+60,2.500,120000,269771,-14,4,backs up again
+60,2.500,120000,269771,-19,4,backs up again (body)
+60,2.500,120000,369902,-16,4,tyres roll
+60,2.500,120000,883519,-16,2,parking sensor
+62,2.583,124000,137106,-20,-52,"come, come"
+65.0,2.708,130000,883519,-16,2,parking sensor
+69.64,2.902,139286,883519,-16,2,parking sensor
+70,2.917,140000,137106,-20,-52,"come, come"
+73.95,3.081,147908,883519,-16,2,parking sensor
+77.96,3.248,155915,883519,-16,2,parking sensor
+78,3.250,156000,137106,-20,-52,"come, come"
+81.67,3.403,163349,883519,-16,2,parking sensor
+85.13,3.547,170253,883519,-16,2,parking sensor
+88,3.667,176000,137106,-17,-52,STOP
+88,3.667,176000,362198,-13,4,brakes
+89,3.708,178000,269771,-23,4,idle
+89,3.708,178000,269771,-28,4,idle (body)
+95,3.958,190000,S-bird,-29,-60,"small bird, far to one side"
+108,4.500,216000,269771,-15,0,engine works
+108,4.500,216000,269771,-20,0,engine works (body)
+108,4.500,216000,369902,-13,-8,tyres turn on the ground
+108,4.500,216000,883519,-17,0,parking sensor
+110.9,4.621,221800,883519,-17,0,parking sensor
+112,4.667,224000,676001,-19,18,rubber twists
+113.7,4.738,227407,883519,-17,0,parking sensor
+116.41,4.851,232826,883519,-17,0,parking sensor
+119.03,4.960,238066,883519,-17,0,parking sensor
+120,5.000,240000,S-bird,-30,40,"small bird, far to one side"
+121.57,5.065,243130,883519,-17,0,parking sensor
+124.01,5.167,248026,883519,-17,0,parking sensor
+125,5.208,250000,676001,-20,-18,rubber twists back
+126.38,5.266,252758,883519,-17,0,parking sensor
+128.67,5.361,257333,883519,-17,0,parking sensor
+130.88,5.453,261755,883519,-17,0,parking sensor
+133.01,5.542,266030,883519,-17,0,parking sensor
+135.08,5.628,270162,883519,-17,0,parking sensor
+137.08,5.712,274157,883519,-17,0,parking sensor
+139.01,5.792,278018,883519,-17,0,parking sensor
+140.88,5.870,281751,883519,-17,0,parking sensor
+142.68,5.945,285359,883519,-17,0,parking sensor
+146,6.083,292000,515625,-12,0,everything sucks in
+148,6.167,296000,268084,-5,0,"deep boom, time slows down"
+148,6.167,296000,S-tension,-20,-60,"tension, left and right a little out of tune"
+148,6.167,296000,S-tension,-20,60,"tension, left and right a little out of tune"
+150,6.250,300000,883519,-23,0,"sensor, one long alarm"
+151.75,6.323,303500,883519,-23,0,"sensor, one long alarm"
+152,6.333,304000,22440,-6,8,"heartbeat, faster"
+153.5,6.396,307000,883519,-23,0,"sensor, one long alarm"
+155.25,6.469,310500,883519,-23,0,"sensor, one long alarm"
+157.0,6.542,314000,883519,-23,0,"sensor, one long alarm"
+158,6.583,316000,S-leaf,-20,-35,leaf turns in the air
+158.75,6.615,317500,883519,-23,0,"sensor, one long alarm"
+160.5,6.688,321000,883519,-23,0,"sensor, one long alarm"
+162,6.750,324000,22440,-6,-8,"heartbeat, faster"
+162.25,6.760,324500,883519,-23,0,"sensor, one long alarm"
+164.0,6.833,328000,883519,-23,0,"sensor, one long alarm"
+165.75,6.906,331500,883519,-23,0,"sensor, one long alarm"
+167.5,6.979,335000,883519,-23,0,"sensor, one long alarm"
+168,7.000,336000,S-leaf,-20,10,leaf turns in the air
+169.25,7.052,338500,883519,-23,0,"sensor, one long alarm"
+171.0,7.125,342000,883519,-23,0,"sensor, one long alarm"
+172,7.167,344000,22440,-6,8,"heartbeat, faster"
+172.75,7.198,345500,883519,-23,0,"sensor, one long alarm"
+174,7.250,348000,502043,-15,0,leaf slips through the gap
+174.5,7.271,349000,883519,-23,0,"sensor, one long alarm"
+176,7.333,352000,S-leaf,-20,0,leaf turns in the air
+176.25,7.344,352500,883519,-23,0,"sensor, one long alarm"
+178.0,7.417,356000,883519,-23,0,"sensor, one long alarm"
+179.75,7.490,359500,883519,-23,0,"sensor, one long alarm"
+181,7.542,362000,22440,-6,-8,"heartbeat, faster"
+181.5,7.562,363000,883519,-23,0,"sensor, one long alarm"
+183.25,7.635,366500,883519,-23,0,"sensor, one long alarm"
+185.0,7.708,370000,883519,-23,0,"sensor, one long alarm"
+186.75,7.781,373500,883519,-23,0,"sensor, one long alarm"
+188.5,7.854,377000,883519,-23,0,"sensor, one long alarm"
+190.25,7.927,380500,883519,-23,0,"sensor, one long alarm"
+193,8.042,386000,173007,-10,2,handbrake
+196,8.167,392000,S-off,-13,2,engine off
+213,8.875,426000,362198,-22,46,ice cream slides off
+220.4,9.183,440800,S-plop,-6,44,PLOP
+221,9.208,442000,S-plop,-15,46,ice cream splash
+226,9.417,452000,208875,-13,-50,guide claps in his gloves
+228,9.500,456000,S-bird,-27,-50,"small bird, far to one side"
+229.5,9.562,459000,208875,-13,-50,guide claps in his gloves
+233,9.708,466000,208875,-13,-50,guide claps in his gloves
+238,9.917,476000,50900,-13,0,seat belt click
+243,10.125,486000,50697,-13,14,door handle
+244,10.167,488000,433585,-6,34,door hits the next car: tk
+244,10.167,488000,S-tk,-10,34,tk
+247,10.292,494000,506665,-23,34,door comes back
+251,10.458,502000,433585,-5,34,door hits the next car: tk
+251,10.458,502000,S-tk,-9,34,tk
+254,10.583,508000,391967,-13,8,huh?
+259,10.792,518000,S-seat,-17,0,he slides across the seats
+262,10.917,524000,S-bird,-29,58,"small bird, far to one side"
+265,11.042,530000,433585,-6,-34,door hits the next car: tk
+265,11.042,530000,S-tk,-10,-34,tk
+268,11.167,536000,506665,-23,-34,door comes back
+272,11.333,544000,433585,-4.5,-34,door hits the next car: tk
+272,11.333,544000,S-tk,-8.5,-34,tk
+275,11.458,550000,506665,-23,-34,door comes back
+288.5,12.021,577000,362198,-31,0,he blinks
+304,12.667,608000,676001,-11,30,body squeezes between the cars
+304,12.667,608000,362198,-10,-34,skin squeaks on the paint
+305,12.708,610000,391939,-13,0,he pushes
+313,13.042,626000,676001,-11,-30,body squeezes between the cars
+313,13.042,626000,362198,-10,34,skin squeaks on the paint
+314,13.083,628000,391939,-13,0,he pushes
+322,13.417,644000,676001,-11,30,body squeezes between the cars
+322,13.417,644000,362198,-10,-34,skin squeaks on the paint
+323,13.458,646000,391939,-13,0,he pushes
+331,13.792,662000,676001,-11,-30,body squeezes between the cars
+331,13.792,662000,362198,-10,34,skin squeaks on the paint
+332,13.833,664000,391939,-13,0,he pushes
+333,13.875,666000,824189,-5,6,button shoots off
+334,13.917,668000,515625,-16,30,button flies
+341,14.208,682000,S-button,-14,48,button lands
+345.0,14.375,690000,S-pff,-20.0,30,pff... holding it in
+347.3,14.471,694600,S-pff,-18.9,-30,pff... holding it in
+349.6,14.567,699200,S-pff,-17.8,30,pff... holding it in
+350,14.583,700000,362198,-20,-28,cheeks tremble
+351.9,14.662,703800,S-pff,-16.7,-30,pff... holding it in
+354.2,14.758,708400,S-pff,-15.6,30,pff... holding it in
+355,14.792,710000,362198,-18,28,cheeks tremble
+356.5,14.854,713000,S-pff,-14.5,-30,pff... holding it in
+358.5,14.938,717000,824189,-7,0,burst
+359,14.958,718000,616088,-6,-38,"the boy laughs, on the left"
+359.5,14.979,719000,506937,-6,38,"the girl laughs, on the right"
+360,15.000,720000,93775,-14,0,laugh fills the room
+380,15.833,760000,824189,-3.5,14,"POP, he is out"
+380,15.833,760000,515625,-11,10,he flies
+380.5,15.854,761000,104028,-9,8,aah
+387,16.125,774000,S-fall,-3.5,0,he hits the ground
+387.3,16.137,774600,825188,-13,0,ground shakes
+391,16.292,782000,S-dust,-19,-8,he gets up
+394,16.417,788000,S-step,-19,-45,guide walks away
+396,16.500,792000,S-bird,-28,-55,"small bird, far to one side"
+399,16.625,798000,S-step,-21,-49,guide walks away
+401,16.708,802000,515625,-14,0,arms up
+402,16.750,804000,414208,-9,0,air horn: he did it
+402,16.750,804000,184833,-13,-58,"cheering crowd in his head, all around"
+402,16.750,804000,184833,-13,58,"cheering crowd in his head, all around"
+404,16.833,808000,S-step,-23,-53,guide walks away
+409,17.042,818000,S-step,-25,-57,guide walks away
+414,17.250,828000,S-step,-27,-61,guide walks away
+420,17.500,840000,71853,-9,0,"record scratch, cheering stops"
+420,17.500,840000,396448,-8,42,beep beep: right car
+425,17.708,850000,396448,-8,42,beep beep: right car
+425,17.708,850000,119829,-9,50,right car drives away
+430,17.917,860000,396448,-8,-42,beep beep: left car
+435,18.125,870000,396448,-8,-42,beep beep: left car
+435.5,18.146,871000,119829,-9,-50,left car drives away
+436,18.167,872000,S-bird,-28,48,"small bird, far to one side"
+438,18.250,876000,391967,-15,0,huh?
+446,18.583,892000,242909,-19,0,his arms sink
+452,18.833,904000,400663,-17,-48,cricket
+455,18.958,910000,269771,-19,18,one more car comes
+455,18.958,910000,269771,-24,18,one more car comes (body)
+455,18.958,910000,369902,-19,24,"tyres, far below"
+462,19.250,924000,S-bird,-27,-40,"small bird, far to one side"
+464,19.333,928000,400663,-20,48,cricket
+470,19.583,940000,S-bird,-30,55,"small bird, far to one side"
+476,19.833,952000,883519,-21,8,its parking sensor
+479.0,19.958,958000,883519,-21,8,its parking sensor
+481.7,20.071,963400,883519,-21,8,its parking sensor
+484.13,20.172,968260,883519,-21,8,its parking sensor
+486.32,20.263,972634,883519,-21,8,its parking sensor
+488.29,20.345,976571,883519,-21,8,its parking sensor
+490,20.417,980000,433585,-7,8,tk. right against his car
+490,20.417,980000,S-tk,-9,8,tk
+500,20.833,1000000,433585,-5,10,its door hits his car: tk
+500,20.833,1000000,S-tk,-8,10,tk
+510,21.250,1020000,268084,-3.5,0,deep meme-style boom on his face
+517,21.542,1034000,362198,-14,0,his eye twitches
+521,21.708,1042000,362198,-14,0,his eye twitches
+524,21.833,1048000,242909,-13,0,he gives up
