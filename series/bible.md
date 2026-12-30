@@ -1,6 +1,6 @@
 # Series bible (index)
 
-**Status:** reference study complete, based only on reels 01, 04 and 05. E001 "Perfectly Still" is stopped: the owner rejected its character designs, storyboard art and cafe style on 2026-12-30. v1 and v2 are kept as an archive only; do not build on them. The new style and cast are approved: see [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md). "The Stare" is one single reel, not part of an episode series (files in `episodes/E002/`); v8 (cream background, hat man in blue, grey background people, twelve camera angles, HONK ending, 23 s) has a full storyboard and plan, waiting for review. Extracted frames stay private and are never committed.
+**Status:** reference study complete, based only on reels 01, 04 and 05. E001 "Perfectly Still" is stopped: the owner rejected its character designs, storyboard art and cafe style on 2026-12-30. v1 and v2 are kept as an archive only; do not build on them. The new style and cast are approved: see [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md). "The Stare" is one single reel, not part of an episode series (files in `episodes/E002/`); v8 (cream background, hat man in blue, grey background people, twelve camera angles, HONK ending, 23 s) is rendered with sound and waiting for the owner's review; the video file is kept out of this public repository. Extracted frames stay private and are never committed.
 
 | File | Use it for |
 |---|---|

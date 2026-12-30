@@ -45,7 +45,7 @@ v7 followed the reference order: pink bands, crowd laughing with HAHAHA, a wait,
 2. **f496 silence.** High view, everybody small and frozen. One feather falls.
 3. **f510 neck.** His neck shoots out exactly as the goose's did in S03-S05.
 4. **f518 the opening picture again.** His face is at the sandwich and he stares. He has become the goose.
-5. **f542 the goose looks.** Its pupil moves for the only time in the reel.
+5. **f537 the goose looks.** Its pupil moves for the only time in the reel.
 
 The ending answers the first frame (a face at a sandwich), so the loop makes sense.
 
@@ -72,7 +72,7 @@ Screen direction: the hat man is always left of the lead. Only S12 looks from th
 **Meme sounds:** the famous clips (the original "vine boom", "bruh" and similar) have unclear owners, so they are not used. The plan uses free sounds with the same feeling. The laugh track is removed again.
 
 ## The hidden story
-- The goose never looks at the sandwich. Until f542 its pupil always points past him, at the road. Every time he moves the sandwich his body blocks a new part of the view, so its head moves too.
+- The goose never looks at the sandwich. Until f537 its pupil always points past him, at the road. Every time he moves the sandwich his body blocks a new part of the view, so its head moves too.
 - The hat man is in plain sight on the far left from f48. He changes place only under a cut, 3 to 16 px at a time on screen-space ground (x 44, 47, 52, 60, 70, 84, 100), then takes one 26 px step at f386-395 while we watch the bus door.
 - The crumb lands at his feet (f198). His hat tips toward it for 7 frames.
 - The theft is shown, but only as a pale reflection in the bus window (f396-408). His reach at f402 is 168 px against a sandwich edge at 167 px, so the grab is physically possible.
@@ -95,9 +95,9 @@ Screen direction: the hat man is always left of the lead. Only S12 looks from th
 - When the sandwich is taken his arm rises 1 px, because the weight is gone.
 
 ## Sound
-14 sounds were found on Mixkit, whose free sound-effects license allows commercial and social use inside a larger work. Four came from Freesound, listed under its Creative Commons 0 filter (free for commercial use, no credit needed): the bus pull-up, the rubber stretch for the neck, the deep boom and the goose honk. A record scratch comes from Pixabay. Freesound then refused further automated requests, so the license on those pages themselves is still to be confirmed, and the files may need a manual download with an account.
+17 sounds come from Freesound. Each one's own page was read and says Creative Commons 0: free for commercial use, no credit needed. Titles, authors and links are in `sound_assets.csv`. The foot slaps, ticks, thuds and far bird are made in code. The planned Mixkit and Pixabay sounds were not used, because those sites refused automated visits.
 
-All 19 were **read as titles only**: nothing was downloaded or listened to. Four small sounds are to be made in code (webbed steps, ticks, growl, opening thud). Raw stock files must not be committed.
+The mix is made by `src/mix.py`; the final cues are in `cue_sheet.csv`. The earlier plan is kept in `cue_sheet_planned.csv` and `sound_assets_planned.csv`. Raw sound files are not committed.
 
 Target -16 to -14 LUFS, true peak at or below -1 dBTP. Last heartbeat f282; its tail is cut at f286. Second silence f499-509. All sound ends with the picture at f551.
 
@@ -115,27 +115,20 @@ Checked by eye on the panels:
 - [x] Bus stays on the right and does not leave
 - [x] The hat man is framed out in 11a and S12; only his shoes and umbrella show in 11b
 
-## Final quality checklist (for after GENERATE)
-**Picture**
-- [ ] First frame works as a still: beak, sandwich, eyes readable at phone size
-- [ ] First, last and contact frame of every shot inspected at full size
-- [ ] Planted feet drift 1 px or less; held sandwich stays in the palm
-- [ ] No one-frame pops, clipped limbs or blank frames
-- [ ] Line width: characters 4.5-5.5 px in wide shots, 9-10 px in close-ups, at 1080 wide
-- [ ] Goose expression identical in every shot
-- [ ] Pupils arrive on f478; honk on f480; freeze on f496; neck on f510; goose pupil arrives on f545; last cut on f551
-- [ ] Story details stay out of the lowest fifth and the right-hand button area
+## Render result
+**Changed while animating:** the goose's pupil slides at f537-541 instead of f542-545, so the last look is held for 10 frames. The planning tables and storyboard still show the older timing.
 
-**Sound**
-- [ ] Every contact within one frame of its cause
-- [ ] f286-305 and f499-509 truly silent
-- [ ] Joke works muted, and in mono on a phone speaker
-- [ ] License and source recorded for each file used
+**Measured on the finished MP4**
+- 1080x1920, H.264, yuv420p, 24 fps, exactly 552 frames, 23.0 s; AAC 48 kHz stereo
+- Loudness -15.3 LUFS, peak -1.9 dBFS
+- f286-305 and f502-509 silent (below -70 dB). The record scratch ends at f501, not f499 as planned
+- No blank frames
 
-**File and delivery**
-- [ ] 1080x1920, H.264, yuv420p, 24 fps, exactly 552 frames; AAC 48 kHz
-- [ ] Contact sheet, cue sheet, credits and `history.csv` updated
-- [ ] Anything that could not be checked is named
+**Seen by eye:** contact sheets of the whole reel, plus selected full-size frames. Not every shot's first and last frame was opened at full size.
+
+**Not checked:** nobody has listened to the mix. Levels, timing and tone were judged from measurements only. Foot drift and line width were not measured.
+
+The video file is not in this public repository.
 
 ## Open points
 1. A small white paper wrapper was added to the sandwich so the wrapper sounds have a visible cause.
