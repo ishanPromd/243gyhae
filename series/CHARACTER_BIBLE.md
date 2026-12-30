@@ -1,5 +1,18 @@
 # Character bible
 
+## Current cast (approved by the owner on 2026-12-30)
+Drawings: [expressions](cast/lead_expressions.png), [poses](cast/lead_poses.png), [style frame](cast/style_frame.png). Drawn in code by `cast/src/` (run in that folder, after creating `out/`). Fully original; no reference pixels.
+
+| | Lead | Goose | Hat man |
+|---|---|---|---|
+| Look | Egg head, two-spike hair tuft, huge white eyes, tiny pupils | White, orange beak and feet, one angry brow line | Uncolored; hat hides the eyes, dark moustache, umbrella |
+| Clothes | Orange hoodie #F27A2E, navy shorts #2C3A63, grey shoes #D8D8D4 | none | Long coat |
+| Acting | Eyes do the work: size, lids, pupil direction | Neck and head only; never blinks | Almost never moves; the moustache is his whole face |
+
+Line width at 360 px wide: characters 1.5, scenery 1.1-1.4. Paper #EFEFD8, contact shadow #C0C0AE. No nose, no shading, one flat fill per object.
+
+## Retired cast (E001, rejected)
+
 Original designs. Avoid the references' recurring boy with round red glasses, round pink-glasses partner, blue hoodie and square-headed man.
 
 | | Courier (lead) | Neighbor (witness) |
