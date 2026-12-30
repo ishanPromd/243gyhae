@@ -33,5 +33,5 @@ Original designs. Avoid the references' recurring boy with round red glasses, ro
 
 **To draw on the first GENERATE:** front, three-quarter, profile and back views; six mouths; four lid states; brows as separate paths; open, grip, pinch and point hands for each side; a size chart with every prop.
 
-## Color update for The Stare, v5 (2026-12-30)
-Background stays cream `#EFEFD8`. The lead and the hat man have skin of the same cream; the hat man is uncolored, as in the approved cast. A grey-skinned hat man was tried and rejected by the owner. Far-away people are flat grey `#646464`: big egg head, narrow neck, bell body, no face, arms or feet.
+## Color update for The Stare, v6 (2026-12-30)
+Background stays cream `#EFEFD8`, and both the lead and the hat man have skin of the same cream. Hat man's clothes: slate blue coat `#7089A8`, dark blue hat `#3F5270`, red umbrella `#C24B45`, dark trousers `#3A3F4B`. A grey-skinned hat man was tried and rejected by the owner. Far-away people are flat grey `#646464`: big egg head, narrow neck, bell body, no face, arms or feet.
