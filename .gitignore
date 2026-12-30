@@ -1,5 +1,7 @@
 node_modules/
 dist/
 # Reference videos and licensed raw stock must never be committed (public repository)
-references/
+**/references/*
+# Written guides of the reel skill are text only and may be committed
+!.claude/skills/comedy-reel-studio/references/*.md
 episodes/**/assets_raw/
