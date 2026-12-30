@@ -1,0 +1,15 @@
+start,end,start_s,effect,rule
+26,33,1.083,none on purpose,the eye move must be the only event
+72,103,3.000,2-3 thin motion arcs behind the sandwich,"drawn lines, 2 f life"
+104,105,4.333,two stop ticks beside the head,2 f
+110,132,4.583,neck outline thins 15% at full stretch,"squash and stretch, volume kept"
+190,198,7.917,"crumb arc, one thin line",fades in 4 f
+198,201,8.250,two landing ticks,4 f
+242,285,10.083,"sweat drop grows, slides, falls",gravity
+268,279,11.167,three shake marks round the sandwich,redraw every 2 f
+280,299,11.667,white diagonal split line,cut in on one frame
+350,358,14.583,three speed lines behind the bus,stop with it
+358,361,14.917,two small air puffs at the door,thin outlines
+396,408,16.500,theft reflection in bus window,"flat pale shapes, 35% contrast"
+418,423,17.417,two eye-pop ticks,2 f each
+466,476,19.417,crumb falls from moustache,bounces once on the coat

@@ -33,5 +33,5 @@ Original designs. Avoid the references' recurring boy with round red glasses, ro
 
 **To draw on the first GENERATE:** front, three-quarter, profile and back views; six mouths; four lid states; brows as separate paths; open, grip, pinch and point hands for each side; a size chart with every prop.
 
-## Color update for E002 v3 (2026-12-30)
-The drawings do not change. Background `#F6F6F3`. The hat man has grey skin `#969696` with a white hat, coat and umbrella. All other people are flat grey `#646464` with no faces. The lead keeps his cream skin and is the only person with color.
+## Color update for The Stare, v4 (2026-12-30)
+The drawings do not change. Background stays cream `#EFEFD8`. The hat man has grey skin `#969696` with a white hat, coat and umbrella. All other people are flat grey `#646464` with no faces. The lead keeps his cream skin and is the only person with color.

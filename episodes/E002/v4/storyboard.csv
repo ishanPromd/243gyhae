@@ -1,0 +1,22 @@
+start,end,start_s,frames,shot,panel_image,panel_frame,framing,action,sound
+0,21,0.000,22,S01,storyboard/01a.png,0,Extreme close-up,"Goose beak at the sandwich. Lead frozen mid-bite, eyes wide, pupils on the sandwich.","Street bed, one low thud"
+22,47,0.917,26,S01,storyboard/01b.png,26,"Same, locked","Only his pupils move, slowly, until they reach the goose. Nothing else moves.",Tiny eye squeak; bed
+48,71,2.000,24,S02,storyboard/02.png,54,"Wide, locked","Snap to wide. He lowers the sandwich. Goose keeps staring. Hat man far left, among other grey people waiting.","Whoosh, paper crinkle"
+72,91,3.000,20,S03,storyboard/03.png,84,Same wide,"Sandwich slides right, left, fake stop. The goose head copies it 2 frames late and stops dead.","Whooshes, beak ticks"
+92,107,3.833,16,S03,storyboard/03b.png,100,Same wide,He whirls the sandwich in circles. The neck folds into a zigzag. Both stop on the same frame.,"Fast whooshes, stretch, stop tick"
+108,143,4.500,36,S04,storyboard/04.png,126,Same wide,"Sandwich up on tiptoe. The neck rises, pauses, rises past his hand. Goose looks over him.","Stretch rises in two steps, creak"
+144,179,6.000,36,S05,storyboard/05.png,164,Same wide,Sandwich behind his back. The neck goes round behind him and comes out the other side.,"Long stretch, tiny pop"
+180,209,7.500,30,S06,storyboard/06.png,198,Same wide,He throws a crumb far away. It lands by the hat man. The goose does not look.,"Flick, tick on landing, silence"
+210,227,8.750,18,S07,storyboard/07a.png,218,Close-up,Confrontation. His eyes narrow.,Bed fades out; heartbeat
+228,241,9.500,14,S07,storyboard/07b.png,234,Close-up,Goose eye. No reaction at all.,Heartbeat
+242,255,10.083,14,S07,storyboard/07c.png,250,Extreme close-up,His eyes tremble. A sweat drop forms.,"Heartbeat, closer"
+256,267,10.667,12,S07,storyboard/07d.png,262,Extreme close-up,"Goose, closer still. Still nothing.",Heartbeat
+268,279,11.167,12,S07,storyboard/07e.png,274,Close-up,The sandwich shakes in his hand.,"Heartbeat, paper rattle"
+280,299,11.667,20,S07,storyboard/07f.png,288,Split screen,Both faces. The drop falls at f285. Then everything stops.,Last beat f282; silence from f286
+300,329,12.500,30,S08,storyboard/08.png,316,"Wide, back in daylight","He shuts his eyes and holds out the sandwich. A long, still wait.",Silence; one paper crinkle; far bus
+330,383,13.750,54,S09,storyboard/09.png,378,Wide,"Bus pulls in, grey passengers inside. The goose walks past him to the door. Eyes still shut.","Engine, brakes, air, door, webbed steps"
+384,411,16.000,28,S10,storyboard/10.png,402,Medium on the bus door,Goose climbs two steps like any passenger. In the window: a faint reflection of the theft.,"Two hops, door hiss"
+412,433,17.167,22,S11,storyboard/11.png,426,Medium close,"He opens one eye, then the other. The hand is empty.","Eye blips, then nothing"
+434,449,18.083,16,S12,storyboard/12.png,442,Medium,He glares at the goose in the bus window. The goose looks ahead.,Low growl; engine idle; first chew
+450,467,18.750,18,S13,storyboard/13a.png,458,Pull back and pan left,The hat man is right behind him. The moustache is chewing.,"Chew, chew"
+468,479,19.500,12,S13,storyboard/13b.png,474,Locked,A crumb falls. The pupils slide to the hat man and arrive. Cut on f479.,Tiny crumb tick; cut to silence
