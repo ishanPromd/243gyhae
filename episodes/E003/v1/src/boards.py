@@ -65,7 +65,7 @@ def garm(P,two=0):
     """grey arm; two=1 draws a sharply bent elbow as two limbs"""
     P=[(math.copysign(32,P[0][0]),-95)]+list(P[1:])
     if two:
-        a,b,d=P;tube([a,((a[0]+b[0])/2,(a[1]+b[1])/2),b],11.5,9.5,GR);ell(*a,12.2,12.2,GR);tube([b,((b[0]+d[0])/2,(b[1]+d[1])/2-1),d],10,8,GR);ell(b[0]*.96,b[1],8.2,8.2,GR)
+        a,b,d=P;tube([a,((a[0]+b[0])/2,(a[1]+b[1])/2),b],11.5,9.5,GR);ell(*a,12.2,12.2,GR);tube([b,((b[0]+d[0])/2,(b[1]+d[1])/2-1),d],10,8,GR);ell(b[0]*.87,b[1]+(d[1]-b[1])*.12,7,7,GR)
     else:tube(P,11.5,8,GR);ell(*P[0],12.2,12.2,GR)
     gfist(*P[-1])
 def shearer(x,y,s=1,L=None,R=None,legs=1,mo=(1,1),tilt=0,hd=(0,0),flip=1,front=(),behind=(),mcol=MO,wide=0,lean=0,down=0):
