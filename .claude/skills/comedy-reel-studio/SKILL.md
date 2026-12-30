@@ -1,6 +1,6 @@
 ---
 name: comedy-reel-studio
-description: Create original hand-drawn-look 2D comedy reels (vertical, 15-23 seconds, almost no words) entirely with code - story idea, storyboard images, animation, synchronized sound mix, quality checks and final MP4. Use whenever someone wants a funny cartoon reel, a new comedy idea, a storyboard, or a video "like this one" in a minimalist cream-paper cartoon style with a proud master, a tiny mistake, HAHAHA laughing stripes and an explosion. Also use when the user types PLAN, NEXT, GENERATE, REVISE or REVIEW for a reel, asks to match a reference cartoon, or wants a reel made without paid AI video tools.
+description: Create original hand-drawn-look 2D comedy reels (vertical, 15-23 seconds, almost no words) entirely with code - story idea, storyboard images, animation, synchronized sound mix, quality checks and final MP4. Use whenever someone wants a funny cartoon reel, a new comedy idea, a storyboard, or a video "like this one" in a minimalist cream-paper cartoon style with a proud master, a tiny mistake and a big visual payoff. Also use when the user types PLAN, NEXT, GENERATE, REVISE or REVIEW for a reel, asks to match a reference cartoon, or wants a reel made without paid AI video tools.
 ---
 
 # Comedy reel studio
@@ -18,7 +18,7 @@ If the project has its own rules (`CLAUDE.md`, a series bible, a history file), 
 Stop between the stages. Changing a picture takes seconds; changing a finished film does not, and the user should pick the joke. If a request could mean either, make the storyboard and say what to type next.
 
 ## Stage 1: plan
-1. **Study a reference only for its engine.** Sample frames, find the cuts, note what is still and what moves. Take timing, structure and drawing rules. Never trace, reuse frames or audio, or copy its whole gag; copied jokes are both unfair and easy to spot.
+1. **Study a reference only for its engine.** Sample frames, find the cuts, note what is still and what moves. Take timing, structure and drawing rules. Never trace, reuse frames or audio, or copy its whole gag; copied jokes are both unfair and easy to spot. List the reference's signature shots (its special background, lettering, burst) and design a different world for your own big moment.
 2. **Find the story.** Read `references/story.md`. Draft several premises and keep one. Setting, prop and twist must differ from earlier reels.
 3. **Draw 9 panels** with `scripts/reelkit.py`. Start from `scripts/example_boards.py`. Read `references/style.md` first.
 4. **Look at the panels** at full size and at phone size. Fix what you see, then look again.
@@ -49,8 +49,8 @@ Stop between the stages. Changing a picture takes seconds; changing a finished f
 | `references/style.md` | Look, palette, camera, drawing toolkit guide, common drawing mistakes |
 | `references/animation.md` | Timing, holds, frame script pattern, speed |
 | `references/sound.md` | Mix recipe, silence, voices, licences |
-| `scripts/reelkit.py` | Pen, camera, boy, girl, goose, grey people, stripes, HAHAHA, blast, smoke |
-| `scripts/example_boards.py` | Complete 9-panel example, "The Last Card" |
+| `scripts/reelkit.py` | Pen, camera, boy, girl, goose, grey people, ink brush, blade line, cut-in-two, smoke, stripes, blast |
+| `scripts/example_boards.py` | Complete 9-panel example, "The Last Card: One Cut" |
 | `scripts/audiokit.py` | Frame-accurate mixing, limiter, loudness |
 | `scripts/page.py`, `scripts/check.py` | Storyboard page; finished-file checks |
 

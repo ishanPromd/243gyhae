@@ -344,3 +344,27 @@ def kf(f,*K_):
         if f<=b[0]:
             e=b[2] if len(b)>2 else io;t=e((f-a[0])/(b[0]-a[0]));return np.array(a[1],float)*(1-t)+np.array(b[1],float)*t
     return np.array(K_[-1][1],float)
+
+# ---- ink world: dry brush, splatter, blade line, glint, and cutting a drawing in two
+def dry(x0,y0,x1,y1,wd,seed,col=INK,n=26):
+    """one dry brush stroke: many hair lines, solid at the start, broken at the end"""
+    g=np.random.default_rng(seed);d=np.array((x1-x0,y1-y0),float);L=np.hypot(*d);d/=L;m=np.array((-d[1],d[0]))
+    for i in range(n):
+        u=(i/(n-1)-.5)*2;a=g.uniform(0,.06)+.05*u*u;b=g.uniform(.62,1.02)-.18*u*u;p=np.array((x0,y0))+m*u*wd/2;q=lambda t:tuple(p+d*L*t+m*math.sin(t*3)*wd*.12)
+        line([q(a),q((a+b)/2),q(b)],wd/n*g.uniform(1.5,3.4),col,wob=.1)
+        if g.random()<.5:line([q(b+.03),q(min(1.08,b+g.uniform(.06,.16)))],wd/n*1.1,col,wob=.1)
+def splat(x,y,n,r,seed,col=INK):
+    g=np.random.default_rng(seed)
+    for i in range(n):a=g.uniform(0,6.28);q=r*g.uniform(.2,1)**.7;ell(x+q*math.cos(a),y+q*.6*math.sin(a),g.uniform(.5,2.6),g.uniform(.5,2.2),col)
+def sever(fn,slide=0,cx=150,cy=303,deg=26.57):
+    """draw fn as two pieces along the cut line; the upper piece has slid down the slope by slide"""
+    DV=(math.cos(math.radians(deg)),math.sin(math.radians(deg)))
+    P=lambda s_,o:[(cx+o*DV[0]+t*DV[0]+(s_*900*DV[1] if e else 0),cy+o*DV[1]+t*DV[1]-(s_*900*DV[0] if e else 0)) for t,e in((-900,0),(900,0),(900,1),(-900,1))]
+    for s_,o in((-1,0),(1,slide)):
+        Q=P(s_,o);c.save();c.move_to(*Q[0]);[c.line_to(*q) for q in Q[1:]];c.close_path();c.clip()
+        T.append(lambda x,y,f=T[-1],o=o:f(x+o*DV[0],y+o*DV[1]));fn();T.pop();c.restore()
+def slash(x0,y0,L,wd,col,deg=26.57):
+    """one tapered blade line"""
+    rot(x0,y0,deg);shape([(-L/2,0,1),(-L*.1,-wd/2),(L*.18,-wd*.38),(L/2,0,1),(L*.15,wd*.32),(-L*.15,wd/2)],col,edge=False);off()
+def glint(x,y,r,col=WH):
+    shape([(x,y-r,1),(x+r*.16,y-r*.16,1),(x+r,y,1),(x+r*.16,y+r*.16,1),(x,y+r,1),(x-r*.16,y+r*.16,1),(x-r,y,1),(x-r*.16,y-r*.16,1)],col,edge=False)

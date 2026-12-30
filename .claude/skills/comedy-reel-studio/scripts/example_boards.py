@@ -1,4 +1,4 @@
-"""The Last Card: storyboard panels.  python boards.py OUTDIR [p1 p2 ...]   (complete example)"""
+"""The Last Card v2, 'one cut': storyboard panels.  python boards.py OUTDIR [p1 p2 ...]   (complete example)"""
 import sys,os
 D_=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D_)
 from reelkit import *
@@ -85,55 +85,117 @@ def stage(top,e,L,R,hd=(0,0,0),lad=1):
     if lad:ell(298,498,24,5,SH);ladder(296,498,150)
     master(296,360,1.08,L,R,e,hd,front=1)
 TOPY=TY-8*29
+
+# ================================================================= v2: ink world and the one cut
+VER='#D8322B';RICE='#F3EFE4';NIGHT='#121015';SL=.5;AN=math.degrees(math.atan(SL));CX,CY=150,303
+DV=(math.cos(math.radians(AN)),math.sin(math.radians(AN)))
+def dry(x0,y0,x1,y1,wd,seed,col=INK,n=26):
+    """one dry brush stroke: many hair lines, solid at the start, broken at the end"""
+    g=np.random.default_rng(seed);d=np.array((x1-x0,y1-y0),float);L=np.hypot(*d);d/=L;m=np.array((-d[1],d[0]))
+    for i in range(n):
+        u=(i/(n-1)-.5)*2;a=g.uniform(0,.06)+.05*u*u;b=g.uniform(.62,1.02)-.18*u*u;p=np.array((x0,y0))+m*u*wd/2;q=lambda t:tuple(p+d*L*t+m*math.sin(t*3)*wd*.12)
+        line([q(a),q((a+b)/2),q(b)],wd/n*g.uniform(1.5,3.4),col,wob=.1)
+        if g.random()<.5:line([q(b+.03),q(min(1.08,b+g.uniform(.06,.16)))],wd/n*1.1,col,wob=.1)
+def splat(x,y,n,r,seed,col=INK):
+    g=np.random.default_rng(seed)
+    for i in range(n):a=g.uniform(0,6.28);q=r*g.uniform(.2,1)**.7;ell(x+q*math.cos(a),y+q*.6*math.sin(a),g.uniform(.5,2.6),g.uniform(.5,2.2),col)
+def sever(fn,off=0,cx=CX,cy=CY,gap=.8):
+    """draw fn as two pieces along the cut line; the upper piece has slid down the slope by off"""
+    P=lambda s_,o:[(cx+o*DV[0]+t*DV[0]+(s_*900*DV[1] if e else 0),cy+o*DV[1]+t*DV[1]-(s_*900*DV[0] if e else 0)) for t,e in((-900,0),(900,0),(900,1),(-900,1))]
+    for s_,o in((-1,0),(1,off)):
+        Q=P(s_,o);c.save();c.move_to(*Q[0]);[c.line_to(*q) for q in Q[1:]];c.close_path();c.clip()
+        T.append(lambda x,y,f=T[-1],o=o:f(x+o*DV[0],y+o*DV[1]));fn();T.pop();c.restore()
+def slash(x0,y0,L,wd,col,deg=AN):
+    """one tapered blade line"""
+    rot(x0,y0,deg);shape([(-L/2,0,1),(-L*.1,-wd/2),(L*.18,-wd*.38),(L/2,0,1),(L*.15,wd*.32),(-L*.15,wd/2)],col,edge=False);off()
+def glint(x,y,r,col=WH):
+    shape([(x,y-r,1),(x+r*.16,y-r*.16,1),(x+r,y,1),(x+r*.16,y+r*.16,1),(x,y+r,1),(x-r*.16,y+r*.16,1),(x-r,y,1),(x-r*.16,y-r*.16,1)],col,edge=False)
+def ronin(x,y,s=1,col=INK,mode='draw',flip=1,eye_=WH):
+    """the card master as a black ink shape. draw = hand on the hidden card; done = after the cut"""
+    place(x,y,s,0,flip);Z=lambda P,k=col:shape(P,k,edge=False)
+    Z([(-6,-46),(10,-46),(20,-30),(38,-22),(42,-4,1),(54,0,1),(30,0,1),(30,-12),(12,-18),(-2,-24),(-20,-12),(-40,-2,1),(-56,0,1),(-52,-7,1),(-36,-16),(-20,-38)])
+    Z([(-14,-44),(12,-42),(24,-74),(22,-86),(6,-88),(-8,-74)])
+    rot(24,-86,14 if mode=='draw' else 4);Z([(0,-40),(-14,-34),(-17,-18),(-13,-3),(0,2),(12,-3),(17,-18),(14,-34)])
+    for q in(-1,1):Z([(q*14,-31,1),(q*21,-33,1),(q*21,-28,1),(q*27,-26,1),(q*23,-22,1),(q*26,-16,1),(q*17,-14,1)],'#A9A9A6')
+    if mode=='draw':shape([(-8,-22,1),(3,-17,1),(-7,-17,1)],eye_,edge=False);shape([(16,-22,1),(6,-17,1),(15,-17,1)],eye_,edge=False)
+    else:line([(2,-18),(7,-16),(12,-18)],1.8,eye_)
+    off()
+    for k in(-1,1):Z([(17,-86,1),(17+k*9,-91,1),(17+k*9,-80,1)],VER)
+    if mode=='draw':
+        tube([(16,-80),(6,-62),(-14,-52)],6,5,col,.1);tube([(6,-80),(-12,-68),(-20,-54)],6.4,5,col,.1);card(-26,-42,-64,.95)
+    else:
+        tube([(16,-80),(44,-84),(70,-92)],6,4.6,col,.1);tube([(4,-78),(-18,-70),(-36,-58)],6,4.6,col,.1);card(78,-90,62,1)
+    off()
+def far():
+    """something far away that will also be cut"""
+    shape([(34,264,1),(34,214,1),(41,214,1),(41,204,1),(55,204,1),(55,214,1),(62,214,1),(62,264,1)],'#8B8B88',edge=False)
+    for x in(41,51):
+        for y in(222,234,246):shape([(x-2,y,1),(x+2,y,1),(x+2,y+6,1),(x-2,y+6,1)],BG,edge=False)
+def base(off=0,cutline=0,man=None,towers=1):
+    ground_line(262);grey('bag',338,272,.95)
+    B(2);sever(lambda:(B(2),far()),off*.55)
+    table(48,252,TY,46,7);ell(298,498,24,5,SH)
+    if towers:sever(lambda:(B(4),tower(TX,TY,8,1,1)),off)
+    def lad():
+        B(5);ladder(296,498,150)
+        if man:man()
+    sever(lad,off*.42)
+    if cutline:slash(CX-2,CY,250,.9,INK)
+def half_feather(x,y,deg,s,side):
+    c.save();q=T[-1](x,y);a=math.radians(deg+90);u=(math.cos(a),math.sin(a));n_=(u[1]*-side,u[0]*side) if 0 else (math.cos(math.radians(deg))*side,math.sin(math.radians(deg))*side)
+    c.move_to(q[0]-u[0]*60,q[1]-u[1]*60);c.line_to(q[0]+u[0]*60,q[1]+u[1]*60);c.line_to(q[0]+u[0]*60+n_[0]*90,q[1]+u[1]*60+n_[1]*90);c.line_to(q[0]-u[0]*60+n_[0]*90,q[1]-u[1]*60+n_[1]*90);c.close_path();c.clip();feather(x,y,deg,s);c.restore()
 def p1():
-    stage(0,'focus',((-13,-92),(-52,-106),(-100,-124)),((13,-92),(24,-76),(14,-60)),(-2,0,-5))
-    card(185,TOPY-3,-4)
+    ground_line(262);grey('bag',338,272,.95);B(2);far();table(48,252,TY,46,7);B(4);tower(TX,TY,8,1,0)
+    ell(298,498,24,5,SH);B(5);ladder(296,498,150);master(296,360,1.08,((-13,-92),(-52,-106),(-100,-124)),((13,-92),(24,-76),(14,-60)),'focus',(-2,0,-5),front=1);card(185,TOPY-3,-4)
     B(3);boyback(96,560,.9);girl(158,566,.86,back=1);goose(306,586,.95);feather(262,470,-25,.9);line([(280,520),(272,504),(278,490)],1);line([(258,484),(254,492)],1)
 def p2():
-    # close view: the feather comes down on his nose
-    master(196,814,3.6,L=((-13,-92),(-30,-84),(-34,-66)),R=((13,-92),(26,-80),(28,-64)),e='tickle',legs=0)
-    feather(196,384,-12,2.1);line([(262,196),(232,218),(266,240),(236,262)],1.4)
+    master(206,814,3.6,L=((-13,-92),(-30,-84),(-34,-66)),R=((13,-92),(29,-82),(21,-66)),e='side',legs=0)
+    card(276,560,14,2.7);gh(281,574,3.7);glint(306,492,17,WH);glint(306,492,9,VER)
+    feather(92,250,-18,2.3);line([(128,120),(92,146),(134,176),(100,212)],1.4)
     B(6);tower(34,640,3,1.9)
 def p3():
-    full('#3B2782');rays(200,420,26,'#3B2782','#4B34A0',.1)
-    master(196,814,3.6,L=((-13,-92),(-40,-96),(-46,-114)),R=((13,-92),(40,-96),(46,-114)),e='ah',legs=0,hd=(6,-6,17))
-    feather(238,360,12,1.8);word('AH',52,176,1.5,-10,WH,'#3B2782');word('AH',176,118,2.1,-6,WH,'#3B2782')
+    full(RICE);ell(214,262,104,104,VER);dry(-10,520,380,506,54,3);dry(20,560,330,556,16,4);splat(120,496,26,90,5);splat(300,480,16,60,8)
+    B(4);ronin(168,508,1.75);feather(272,236,-24,1.7);line([(300,150),(276,172),(302,196)],1.2)
 def p4():
-    stage(1,'hold',((-13,-92),(-30,-92),(-4,-116)),((13,-92),(30,-92),(5,-114)),(0,0,0))
-    for a,b,p,q in((262,206,254,198),(330,206,339,198),(256,230,246,228),(336,230,346,228)):line([(a,b),(p,q)],1.6)
-    B(3);boy(66,512,dict(E['scared'],s=(1.3,1.3),p=(4,-3)),flip=1,near=((-10,-47),(-20,-54),(-24,-68)),far=[(14,-48),(26,-54),(30,-68)]);girl(196,520,.96,'scream',arms=2,p=(3,-4))
+    full(NIGHT);ell(214,250,104,104,VER)
+    slash(180,310,520,13,WH);slash(190,315,300,3.4,VER)
+    half_feather(150,214,-24,2.3,-1);half_feather(252,214,-8,2.3,1)
+    B(4);ronin(208,540,1.2,WH,'done',eye_=NIGHT);dry(110,548,350,543,12,6,WH,14);dry(20,545,150,546,5,9,WH,8)
+    splat(180,300,18,150,5,WH)
 def p5():
-    stage(1,'relief',((-13,-92),(-26,-76),(-20,-58)),((13,-92),(36,-98),(18,-134)),(-2,0,-6))
-    line([(262,236),(236,230),(182,222)],1.5);line([(258,244),(240,242),(222,238)],1.2);line([(182,222),(173,217),(178,210),(185,215)],1.2)
-    B(3);boy(66,560,dict(shut=1,m='smile'),flip=1,lean=.05);girl(150,566,.92,'laugh',legs=1,arms=1);goose(228,580,.9)
+    base(0,0,lambda:master(296,360,1.08,((-13,-92),(-40,-92),(-60,-112)),((13,-92),(24,-76),(14,-60)),'proud',(0,0,-4),front=1))
+    card(231,238,-12,.8);glint(238,212,8,VER)
+    half_feather(196,506,30,.9,-1);half_feather(232,520,-30,.9,1)
+    B(3);boy(70,566,dict(E['shocked'],p=(5,-3)),near=((-10,-47),(-20,-50),(-15,-62)));girl(150,570,.92,'blank',arms=2,p=(3,-4));goose(306,588,.95,hd=(17.5,-60,-10))
+    # the only clue: one hair-thin line through the tower
+    slash(CX,CY,92,1.3,INK)
 def p6():
-    # insert: only the top card moves
-    tower(140,700,5,2.6,0);y=700-5*29*2.6;card(152,y-1,34,2.6);line([(214,y-70),(222,y-56),(224,y-42)],1.6);line([(202,y-86),(210,y-82)],1.4)
-    B(5);master(322,762,2.5,L=((-13,-92),(-20,-84),(-22,-70)),R=((13,-92),(24,-80),(26,-64)),e='horror',legs=0)
-def pile(x,y,n,wd,ht,seed,s=1):
-    g=np.random.default_rng(seed)
-    for i in range(n):
-        u=g.normal()*.42;u=max(-1,min(1,u));card(x+u*wd,y-g.uniform(0,1)*ht*(1-abs(u))+6,g.uniform(-95,95),s,CARD if i%2 else '#C9322F')
+    s=2.35;x,y=150,770
+    sever(lambda:(B(4),tower(x,y,8,s,1)),44,150,372)
+    slash(138,366,176,1.6,INK);slash(196,394,170,1.6,INK)
+    B(5);master(330,800,2.5,L=((-13,-92),(-20,-84),(-22,-70)),R=((13,-92),(24,-80),(26,-64)),e='side',legs=0)
+    line([(222,250),(232,256)],1.4);line([(226,238),(238,243)],1.4)
 def p7():
-    stripes(330,VIO);B(2)
-    boy(214,392,dict(HA_));girl(284,396,.98,'laugh',arms=2);goose(328,452,.95)
-    for a,b in((180,284),(190,276),(252,288),(318,292)):line([(a,b),(a+(3 if a>240 else -3),b-7)],2,'#3FA7D6')
-    haha(150,150,1.0,-12);haha(24,190,.78,-12,4,'#4A4A48');haha(100,214,.9,-12)
-    ell(126,560,118,14,SH);pile(126,548,16,108,40,3,1.05);master(118,588,1.5,L=((-13,-92),(-24,-74),(-20,-56)),R=((13,-92),(24,-74),(20,-56)),e='side',legs=2);pile(126,566,20,112,30,4,1.05)
-    card(118,352,72,1.05)
+    base(40,0,lambda:master(296,360,1.08,((-13,-92),(-26,-78),(-22,-60)),((13,-92),(26,-78),(22,-60)),'horror',(0,0,0),front=1))
+    B(3);boy(66,566,dict(E['shocked'],p=(5,-4)),near=((-10,-47),(-20,-50),(-15,-62)));girl(142,570,.92,'scream',arms=2,p=(4,-4))
+    B(8);goose(236,588,1.0);half_feather(290,590,10,.9,-1);half_feather(322,598,-20,.9,1)
 def p8():
-    full('#FFFFFF');rk.LW[0]=1;bristles(120,250,170,600,46,4,INK,3)
-    blast(172,280,112,8,1.3,('#5B3FC4','#A996F2','#F6F2FF',CARD));g=np.random.default_rng(9)
-    for i in range(26):
-        a=g.uniform(-.5,2.6);r=g.uniform(150,380);card(130+r*math.cos(a),250+r*math.sin(a)*1.0,g.uniform(0,360),g.uniform(.9,2.1),CARD if i%2 else '#C9322F')
-    master(120,470,1.75,L=((-13,-92),(-36,-86),(-50,-68)),R=((13,-92),(34,-80),(50,-64)),e='ah',legs=1,hd=(9,8,-14),lean=-.16,front=1)
-    word('ACHOO',40,150,1.95,-9,INK)
-    B(8);at(290,600,1.05,.2);leg(9,-15,25,-9,-40);leg(-8,-14,-22,-6,24);arm([(12,-49),(25,-58),(30,-76)],'fist');torso();head(dict(s=(1.2,1.25),pr=.8,m='scream',stretch=16,hair=6,p=(-2,-2)));arm([(-9,-48),(-23,-56),(-30,-72)],'fist');off()
-    girl(200,606,.95,'scream',arms=2,run=1,shadow=0,p=(-2,-3));rot(322,470,28);goose(0,0,1.0,shadow=0);off()
+    full(NIGHT);ell(150,236,112,112,VER);dry(-10,540,380,528,46,3,'#F3EFE4');splat(210,520,26,120,5,'#F3EFE4')
+    B(8);goose(120,530,2.7,neck=((11,-33),(4,-42),(10,-49)),hd=(20,-53,4),shadow=0);card(226,398,72,1.55);glint(262,384,15,WH)
+    B(4);ronin(296,268,.42,'#F3EFE4','draw',-1,NIGHT);dry(262,270,334,268,5,7,'#F3EFE4',8)
+    for a,b,k in((60,150,-20),(286,120,30),(330,170,80)):feather(a,b,k,.9)
 def p9():
-    hall();table(48,252,TY,46,7);ell(276,500,26,5,SH);card(140,TY,0);card(162,TY,3)
-    master(276,498,1.08,((-13,-92),(-46,-74),(-76,-64)),((13,-92),(24,-76),(18,-58)),'focus',(-2,0,-4),front=1);card(188,424,-6)
-    feather(262,300,-20,1.0);line([(300,214),(276,238),(304,262),(272,284)],1.1)
-    for x,y,d in((70,560,80),(120,588,-70),(214,566,100),(310,590,60),(330,548,-85)):card(x,y,d,.9)
+    ground_line(262);grey('bag',338,272,.95);B(2);sever(lambda:(B(2),far()),12)
+    g=np.random.default_rng(3);ell(92,470,80,10,SH)
+    for i in range(26):
+        u=max(-1,min(1,g.normal()*.45));card(92+u*76,470-g.uniform(0,1)*44*(1-abs(u))+4,g.uniform(-95,95),.95,CARD if i%2 else '#C9322F')
+    X,Y=186,512;ell(X,Y+1,28,6,SH);place(X,Y,1.12)
+    for q in(-1,1):tube([(q*8,-34),(q*8,-18),(q*8,-6)],4.4,4,PAPER)
+    shape([(-22,-10),(-12,-15),(0,-11),(12,-15),(22,-10),(24,-2),(10,2),(-10,2),(-24,-2)],'#3A3F4B',1.5);line([(-14,-9),(-6,-6),(-12,-3)],1);line([(12,-9),(6,-5),(13,-3)],1)
+    shape([(-15,-54,1),(15,-54,1),(18,-28,1),(3,-28,1),(0,-36),(-3,-28,1),(-18,-28,1)],WH,1.5)
+    for a,b in((-9,-45),(0,-46),(9,-45),(-11,-34),(11,-34)):shape([(a,b-4,1),(a+3,b,1),(a,b+4,1),(a-3,b,1)],VER,edge=False)
+    off();master(X,Y,1.12,((-13,-92),(-25,-78),(-24,-62)),((13,-92),(25,-78),(24,-62)),'side',(0,0,0),legs=0,front=1)
+    B(8);goose(268,520,1.15,hd=(17.5,-60,-8));B(9);card(311,456,64,.9)
+    B(3);boy(66,592,dict(shut=1,m='smile',hair=3),flip=-1);girl(136,598,.92,'laugh',arms=1)
 for n in sys.argv[2:] or [f'p{i}' for i in range(1,10)]:
     start(int(n[1:]));globals()[n]();save(f'{OUT}/{n}.png')
