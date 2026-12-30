@@ -1,0 +1,107 @@
+"""E002 storyboard rig. One world, one camera: every panel is the same scene seen through cam(zoom, cx, cy)."""
+import os
+_src=''
+os.chdir(CAST)                                             # folder that holds the approved cast code
+exec(open('sheet.py').read().split("f_=lambda s:ImageFont")[0])
+def comp(fn):
+    f=T[-1];T.append(lambda a,b:f(*fn(a,b)))
+def place(x,y,s=1,lean=0,flip=1):comp(lambda px,py:(x+flip*(s*px-s*py*lean),y+s*py))
+def at(x,y,s=1,lean=0):place(x,y,s,lean)
+def scl():
+    a,b=T[-1](0,0),T[-1](1,0);return math.hypot(b[0]-a[0],b[1]-a[1])
+def cam(z,cx,cy):T[:]=[lambda x,y:((x-cx)*z+180,(y-cy)*z+320)];LW[0]=z**.55
+def ell(x,y,a,b,col):
+    q=T[-1](x,y);z=scl();c.save();c.translate(*q);c.scale(a*z,b*z);c.arc(0,0,1,0,7);c.restore();c.set_source_rgb(*rgb(col));c.fill()
+def dot(x,y,r,col=INK):
+    q=T[-1](x,y);c.set_source_rgb(*rgb(col));c.arc(*q,r*scl(),0,7);c.fill()
+def loc(P,closed=False):
+    T.append(lambda x,y:(x,y));Q=curve(P,closed);T.pop();return Q
+def tube(P,a,b,col,ww=1.5):
+    Q=loc(P)[::6];d=np.gradient(Q,axis=0);d/=np.hypot(*d.T)[:,None]+1e-9;n=np.c_[-d[:,1],d[:,0]];r=np.linspace(a,b,len(Q))[:,None];k=len(Q)
+    L=np.r_[Q+n*r,(Q-n*r)[::-1]]
+    shape([(*p,1 if i in(k-1,k) else 0) for i,p in enumerate(L) if (i%5==0 and 3<i<2*k-4) or i in(k-1,k)]+[tuple(Q[0]-d[0]*a*.55)],col,ww)
+def sandwich(x,y,deg=0,bite=0,wrap=False):
+    rot(x,y,deg);shape([(-12,1,1),(12,1,1),(12,6,1),(-12,6,1)],'#DFB185',1.3)
+    shape([(-13,-1.5),(-8,-.3),(-3,-1.8),(3,-.2),(8,-1.6),(13,-1),(13,1),(7,2.2),(2,1),(-4,2.4),(-9,1),(-13,1.6)],'#5DAA4E',.6)
+    shape([(-12.5,-1.5,1),(-10,-8),(0,-11),(10,-8),(12.5,-1.5,1)],'#DFB185',1.3)
+    shape([(-13.5,2.2,1),(-6,3.4),(0,2.6),(7,3.6),(13.5,2,1),(11.5,8,1),(6,7),(3,9.5,1),(-4,7.6),(-10.5,9,1)],WH,1.2);line([(-6,4.5),(-5,7)],.9);line([(6,4.6),(5.4,6.6)],.9)
+    if bite:shape([(4,-13,1),(5,-8),(8.5,-6.5),(6,-3),(9,0),(6.5,3),(8,8,1),(16,8,1),(16,-13,1)],bite,edge=False);line([(4.6,-9.6),(8.2,-6.5),(6,-3),(9,0),(6.5,3),(7.5,6)],1.2)
+    off()
+# ------------------------------------------------------------ goose
+def goose2(x,y,s=.92,neck=((11,-33),(12.5,-45),(14,-54)),hd=(17.5,-60,0),walk=0,lid=1,neckonly=0,bodyonly=0,shadow=1):
+    O='#F08A2C'
+    if shadow:ell(x-1*s,y+1*s,21*s,5*s,SH)
+    place(x,y,s)
+    if not neckonly:
+        for a,dx,dy in((-5,-walk*7,-abs(walk)*3 if walk<0 else 0),(5,walk*7,-abs(walk)*3 if walk>0 else 0)):
+            line([(a,-13),(a+dx+.5,-2+dy)],2.8,INK,taper=None,wob=.05);line([(a,-13),(a+dx+.5,-2+dy)],1.3,O,taper=None,wob=.05)
+            shape([(a+dx-1,-3+dy,1),(a+dx+8,0+dy,1),(a+dx-2,1+dy,1)],O,1.2)
+    B=[(-27,-29,1),(-19,-28),(-8,-32),(3,-34),(12,-37),(18,-29),(13,-16),(-2,-11),(-17,-15),(-23,-22)]
+    if not neckonly:shape(B,WH)
+    if not bodyonly:
+        hx,hy,ha=hd;a=math.radians(ha);h=lambda p:(hx+p[0]*math.cos(a)-p[1]*math.sin(a),hy+p[0]*math.sin(a)+p[1]*math.cos(a))
+        Q=loc(list(neck));n=len(Q);d=np.gradient(Q,axis=0);d/=np.hypot(*d.T)[:,None]+1e-9;N=np.c_[d[:,1],-d[:,0]]
+        w_=np.interp(np.linspace(0,1,n),[0,.25,1],[7.5,5,4.5])[:,None];step=max(1,n//max(4,int(n*.15/7)))
+        L=(Q+N*w_)[::step];R=(Q-N*w_)[::step];hp=[h(p) for p in((-7.5,-4),(.5,-8),(7.5,-3),(6.5,4),(0,8))]
+        P=[(*L[0],1),*map(tuple,L[1:-1]),*hp,*map(tuple,R[1:-1][::-1]),(*R[0],1)]
+        ps=curve(P);c.set_source_rgb(*rgb(WH));c.move_to(*ps[0]);[c.line_to(*q) for q in ps];c.close_path();c.fill();ink(ps,1.5,taper=(1,1),wob=.12)
+        shape([(*h((6.5,-4)),1),h((18.5,1)),h((17.5,3.5)),(*h((5.5,4)),1)],O,1.4);line([h((7.5,.5)),h((16.5,1.5))],1)
+        line([h((-2,-3.5)),h((5,-1.5))],1.7,taper=(1,1));dot(*h((2,-.6)),1.2)
+    if not neckonly:line([(-19,-23),(-8,-19),(4,-22),(8,-28)],1.3);line([(-13,-25),(-6,-23)],1)
+    off()
+# ------------------------------------------------------------ hat man (approved drawing; only chew, hat tilt and one arm are added)
+_p=open('draw.py').read();_p=_p[_p.index("def passer("):_p.index("scenery();goose(")]
+_p=_p.replace("def passer(x,y,s=1):","def man(x,y,flip=-1,chew=0,snack=0,reach=0):\n    s=.78+(y-404)*.0016").replace("at(x,y,s);w=1.5","place(x,y,s,0,flip);w=1.5")
+i=_p.index("    shape([(-24,-121)");j=_p.index("\n",i)
+_p=_p[:i]+"""    k=chew;shape([(-24,-121+k),(-18,-127),(-12,-127),(-5,-126-k),(2,-120-k),(-6,-121),(-12,-123+k*.5),(-18,-121+k)],'#34332F',1.2)
+    if chew:line([(1,-130),(5,-125),(2,-119)],1.2);line([(-26,-126),(-29,-122),(-26,-117)],1.2)
+    if snack:sandwich(-22,-86,-8,bite=PAPER);fist(-14,-82);tube([(12,-98),(9,-78),(-8,-81)],5,5,PAPER)
+    if reach:fist(-47,-62);tube([(10,-100),(-14,-78),(-42,-63)],5.4,5.4,PAPER)
+"""+_p[j+1:]
+exec(_p)
+# ------------------------------------------------------------ lead
+FAR=[(14,-48),(20,-38),(20,-29)]
+def boy(x,y,e,near=((-10,-47),(-15,-37),(-22,-32)),nh='fist',far=FAR,fh='fist',sand=None,sfar=0,lean=0,flip=1,hd=(0,0,0),lift=0,tr=0,after=None):
+    ell(x+3*flip,y+1,27,6,SH);place(x+tr,y-lift,1,lean,flip)
+    if sand and sfar:sandwich(*sand)
+    if lift:leg(-9,-14,-11,3+lift*0,18);leg(8,-14,6,3+lift*0,18)
+    else:stand()
+    arm([*far],fh);torso();head(e,*hd)
+    if after:after()
+    if sand and not sfar:sandwich(*sand)
+    arm([*near],nh);off()
+# ------------------------------------------------------------ bus
+BUS,BUS2='#3E9C93','#2F7D78'
+def bus(x0=238,door=0,goose_in=None,refl=0,lines=0):
+    """x0 = front edge, wheels on y=318, travels left, door side faces us."""
+    place(x0,318,1);w=1.5
+    ell(100,1,110,5,SH)
+    shape([(2,-14,1),(0,-60),(6,-128),(16,-146),(40,-150,1),(300,-150,1),(300,-14,1)],BUS,w)
+    shape([(1,-40,1),(300,-40,1),(300,-32,1),(1,-32,1)],'#F3F1E6',1)
+    shape([(3,-70,1),(8,-126,1),(14,-126,1),(14,-70,1)],'#DCE9E4',1.2)
+    # doorway
+    shape([(20,-130,1),(54,-130,1),(54,-12,1),(20,-12,1)],'#26313A' if door else BUS2,w)
+    if door:
+        shape([(20,-12,1),(54,-12,1),(54,-20,1),(20,-20,1)],'#9AA3A0',1.2);shape([(26,-20,1),(54,-20,1),(54,-29,1),(26,-29,1)],'#7E8885',1.2)
+        shape([(20,-130,1),(25,-128,1),(25,-10,1),(20,-12,1)],'#DCE9E4',1.2);shape([(54,-130,1),(49,-128,1),(49,-10,1),(54,-12,1)],'#DCE9E4',1.2)
+    else:
+        for a in(22,38):shape([(a,-126,1),(a+14,-126,1),(a+14,-18,1),(a,-18,1)],'#DCE9E4',1.2)
+    for i in range(5):
+        a=62+i*48;shape([(a,-126,1),(a+40,-126,1),(a+40,-76,1),(a,-76,1)],'#DCE9E4',1.3)
+        if i==goose_in:
+            Q=curve([(a+.7,-125.3,1),(a+39.3,-125.3,1),(a+39.3,-76.7,1),(a+.7,-76.7,1)],True);c.save();c.move_to(*Q[0]);[c.line_to(*q) for q in Q];c.close_path();c.clip()
+            shape([(a+2,-76,1),(a+2,-100),(a+14,-102),(a+16,-76,1)],'#A9B8B4',1);off();goose2(x0+a+8,318-52,.92);place(x0,318,1);c.restore();shape([(a,-126,1),(a+40,-126,1),(a+40,-76,1),(a,-76,1)],None,1.3)
+        elif refl!=1 or i:line([(a+8,-90),(a+18,-112)],.9,'#9DB5AE');line([(a+15,-88),(a+22,-103)],.9,'#9DB5AE')
+        if refl and i==0:                                   # faint mirror image of the theft
+            g='#B4C9C3';a+=1
+            shape([(a+25,-104),(a+30,-109),(a+35,-104),(a+34,-97),(a+27,-97)],g,edge=False);shape([(a+26,-97,1),(a+35,-97,1),(a+36,-78,1),(a+25,-78,1)],'#D9BFA2',edge=False);line([(a+26,-93),(a+17,-91)],2.2,'#D9BFA2',taper=None)
+            shape([(a+3,-108),(a+7,-113),(a+11,-108),(a+10,-100),(a+4,-100)],g,edge=False);shape([(a+0,-109,1),(a+14,-109,1),(a+14,-107.5,1),(a+0,-107.5,1)],g,edge=False);shape([(a+3,-100,1),(a+11,-100,1),(a+13,-77,1),(a+1,-77,1)],g,edge=False);line([(a+9,-96),(a+15,-91)],1.8,g,taper=None)
+            shape([(a+13,-93,1),(a+19,-93,1),(a+19,-89.5,1),(a+13,-89.5,1)],'#D5B794',edge=False)
+    for a in(92,250):ell(a,-6,14,14,INK);ell(a,-6,6,6,'#B9BDBA')
+    shape([(-2,-26),(3,-29),(6,-25),(3,-21)],'#F3F1E6',1.1)
+    if lines:
+        for a,b,l in((306,-120,18),(304,-80,26),(306,-46,14)):line([(a,b),(a+l,b)],1.2)
+    off()
+def ground():
+    """approved scenery; paper colour covers nothing"""
+    scenery()

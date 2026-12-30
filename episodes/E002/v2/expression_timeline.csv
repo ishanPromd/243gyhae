@@ -1,0 +1,19 @@
+character,start,end,start_s,expression,pupils,mouth
+lead,0,21,0.000,shocked,pupils on sandwich,mouth full open
+lead,22,47,0.917,shocked,pupils on goose,mouth full open
+lead,48,71,2.000,suspicious,goose,tight
+lead,72,91,3.000,suspicious,goose,tight
+lead,92,107,3.833,angry,goose,tight
+lead,108,143,4.500,scared,"goose, upward","tight, sweat"
+lead,144,165,6.000,"hopeful, lids relax",left,small smile
+lead,166,179,6.917,shocked,right,tight
+lead,180,209,7.500,suspicious,"goose, flick to crumb",tight
+lead,210,241,8.750,suspicious,goose,tight
+lead,242,299,10.083,"scared, pupils shrink .85 to .7",goose,none
+lead,300,417,12.500,"eyes shut, wincing",shut,wavy
+lead,418,433,17.417,shocked,empty hand,small o
+lead,434,467,18.083,angry,goose in window,teeth
+lead,468,479,19.500,blank dread,slides back to hat man,flat
+goose,0,479,0.000,completely serious,"road, always past him",closed
+hat man,0,449,0.000,"none, eyes hidden",hidden,moustache still
+hat man,450,479,18.750,"none, eyes hidden",hidden,moustache chewing

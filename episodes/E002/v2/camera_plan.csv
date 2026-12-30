@@ -1,0 +1,16 @@
+start,end,start_s,zoom,centre_x,centre_y,move,purpose
+0,47,0.000,4.7,184,347,locked,hook
+48,209,2.000,1.25,166,335,locked for all of S02-S06,same frame lets the gags and the hat man be compared on replay
+210,227,8.750,6.2,211,329,locked,eyes
+228,241,9.500,8,162,355,locked,eye
+242,255,10.083,8.6,211,328,push 8.4 to 8.8,closer
+256,267,10.667,12.5,162,354,locked,closest
+268,279,11.167,6.2,197,362,locked,shaking hand
+280,299,11.667,9,0,0,"split screen, no move",both faces
+300,329,12.500,1.1,180,335,locked,relief of space
+330,383,13.750,1,196,320,locked,room for the bus
+384,411,16.000,2.1,276,255,locked,door and reflection
+412,433,17.167,2.9,209,345,locked,hides the hat man on the left
+434,449,18.083,2,272,295,locked,goose in window
+450,457,18.750,2.35,170,325,"pan left and settle over 8 f, ease out",reveal
+458,479,19.083,2.35,170,325,locked,final
