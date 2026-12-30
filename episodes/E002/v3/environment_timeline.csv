@@ -1,0 +1,18 @@
+element,start,end,start_s,change,note
+paper,0,227,0.000,#F6F6F3,
+paper,228,241,9.500,#DCDEE0,world empties; one step darker per cut
+paper,242,255,10.083,#B9BCC0,
+paper,256,267,10.667,#8C9096,
+paper,268,279,11.167,#5C6068,
+paper,280,299,11.667,#1D2440,darkest
+paper,300,479,12.500,#F6F6F3,snaps back to daylight
+scenery,48,209,2.000,grass marks redraw every 12 f,"bus stop, shelter, water tower"
+scenery,300,383,12.500,grass marks redraw every 12 f,grass leans with the bus draught f348-356
+bus,332,354,13.833,"enters right, front x 380 to 238",ease out; stops f354
+bus,354,360,14.750,nose dips 2 px and settles,brakes
+bus,358,364,14.917,door leaves fold open,air door
+bus,365,405,15.208,"stands, body shakes 0.4 px every 2 f",idle
+bus,406,411,16.917,door closes,after the goose is in
+bus,412,479,17.167,"stands, idles",does not leave before the cut
+sandwich,0,401,0.000,in the hand of the lead,whole; paper wrapper
+sandwich,402,479,16.750,with the hat man,one bite missing from f450
