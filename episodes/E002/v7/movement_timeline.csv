@@ -1,0 +1,94 @@
+character,start,end,start_s,motion,drawing_rate,easing,detail
+lead,0,21,0.000,freeze,hold; line wobble every 2 f,none,"mouth open around the sandwich, no blink"
+lead,22,33,0.917,pupils slide to goose,ones,"slow in, hard stop",6.7 px in head units; body frozen
+lead,34,47,1.417,freeze,hold; wobble every 2 f,none,stare holds 14 f
+lead,48,59,2.000,lowers sandwich,twos,ease out,"mouth closes f50; arm leads, head follows 2 f"
+lead,60,71,2.500,suspicious look,hold,none,one lid drops 2 px at f64
+lead,72,77,3.000,sandwich to the right,ones,"fast in, 2 f settle",body leans .12
+lead,78,81,3.250,stop,hold,none,
+lead,82,86,3.417,sandwich to the left,ones,fast in,
+lead,87,91,3.625,"fake start, stop",ones,snap,"6 px twitch, then dead still"
+lead,92,103,3.833,three fast circles,ones,constant spin,4 f per circle
+lead,104,107,4.333,dead stop,hold,none,"arm overshoots 3 px, back in 2 f"
+lead,108,115,4.500,"sandwich overhead, tiptoe",ones,"anticipation down 2 f, then up",heels lift 5 px
+lead,116,143,4.833,strains upward,twos,slow tremble,+/-1 px; pupils track the goose head up
+lead,144,151,6.000,hides sandwich behind back,twos,ease out,heels down on f146
+lead,152,165,6.333,"looks at empty side, relaxes",hold,none,thinks he won
+lead,166,179,6.917,pupils jump to other side,ones,snap at f166,finds the goose head there
+lead,180,187,7.500,"pinches crumb, winds up",twos,slow in,
+lead,188,191,7.833,throws,ones,fast,release f190
+lead,192,209,8.000,"waits, pupils flick crumb > goose",hold,none,flick at f203
+lead,210,241,8.750,stares,hold; wobble every 2 f,none,lids narrow f212-216
+lead,242,267,10.083,eyes tremble,ones,none,+/-0.6 px; sweat grows f244-252
+lead,268,279,11.167,hand shakes,ones,none,"+/-1.2 px, 3 f cycle"
+lead,280,285,11.667,drop slides and falls,ones,gravity,drop leaves the face f285
+lead,286,299,11.917,total stillness,single drawing,none,even the line wobble stops
+lead,300,309,12.500,"shuts eyes, holds sandwich out",twos,slow out,head turns away 8 degrees
+lead,310,411,12.917,"waits, eyes shut, arm out",hold; wobble every 2 f,none,arm rises 1 px at f402 when the weight goes (off screen)
+lead,412,417,17.167,"still, eyes shut",hold,none,hand already empty
+lead,418,425,17.417,"left eye opens, then right",ones,snap,f418 and f422
+lead,426,433,17.750,looks at empty hand,hold,none,fingers close and open once f428-431
+lead,434,437,18.083,turns to the bus,ones,"fast in, 2 f settle",body flips through one blurred drawing f435
+lead,438,467,18.250,glares,hold; wobble every 2 f,none,teeth grit f440
+lead,468,479,19.500,"face drops, pupils slide back",ones,"slow in, arrive f478",head never turns
+goose,0,71,0.000,stares past him at the road,single drawing,none,never blinks in the whole film
+goose,72,91,3.000,"head slides right, left, stops",ones,copies lead 2 f late,feet planted at x139 y410
+goose,92,107,3.833,"neck whips into a zigzag, stops",ones,"2 f late, stops with him on f104",head level stays flat
+goose,108,143,4.500,neck stretches up in two steps,ones,"rise f110-116, hold, rise f124-132",head bob 2 px on each stop
+goose,144,179,6.000,neck travels round behind him,ones,"constant, f152-165",head pops out on f166
+goose,180,183,7.500,neck snaps back to normal,ones,"elastic, 1 overshoot",3 px overshoot
+goose,184,299,7.667,stares,single drawing,none,pupil never moves
+goose,300,345,12.500,stares,single drawing,none,
+goose,346,377,14.417,walks past him to the bus,twos on a 12 f cycle,constant 3.9 px per frame,foot contacts f346 352 358 364 370 376
+goose,378,385,15.750,pauses for the step,hold,none,one flat look at the door
+goose,386,401,16.083,two hops up,ones,ballistic,land f390 and f398
+goose,402,433,16.750,"inside, walks to seat",not visible,none,
+goose,434,479,18.083,sits at the window,single drawing,none,"looks forward, not at him"
+hat man,0,47,0.000,not in frame,single drawing,ease,x44 y336; close-up
+hat man,48,71,2.000,none,single drawing,none,x44 y336; standing still from first sight
+hat man,72,107,3.000,none,single drawing,none,x47 y348; moved under the cut at f72
+hat man,108,143,4.500,none,single drawing,none,x52 y358; moved under the cut at f108
+hat man,144,179,6.000,none,single drawing,none,x60 y370; moved under the cut at f144
+hat man,180,209,7.500,hat tips 3 degrees toward the crumb f200-206,ones,ease,x70 y380; the only tell; the eye is on the goose
+hat man,210,299,8.750,not in frame,single drawing,ease,x78 y384; 90 frames of close-ups
+hat man,300,329,12.500,none,single drawing,none,x84 y388; stands behind the goose
+hat man,330,383,13.750,none,single drawing,none,x100 y392; eye follows bus and goose
+hat man,384,411,16.000,"step f386-395, reach f396-401, takes sandwich f402, arm back f403-408",ones,ease,x126 y396; seen only as a window reflection
+hat man,412,433,17.167,not in frame,single drawing,ease,x126 y396; framed out on the left
+hat man,434,449,18.083,not in frame; chewing heard from f444,single drawing,ease,x126 y397; framed out on the left
+hat man,450,479,18.750,"moustache chews, contacts f452 458 464 470 476",ones,ease,x127 y398; revealed
+grey person with bag,0,209,0.000,stand and wait,single drawing,none,far away behind the kerb; no faces
+grey person with bag,210,299,8.750,not in frame,not visible,none,close-ups
+grey person with bag,300,479,12.500,stand and wait,single drawing,none,"x160, by the bus stop sign; visible again in S13, still not reacting; out of frame in S10-S12"
+grey man on bench,0,95,0.000,sits,single drawing,none,
+grey man on bench,96,103,4.000,"head tips down, bored",twos,ease,smallest possible life; never looks at the lead
+grey man on bench,104,329,4.333,sits,single drawing,none,
+grey man on bench,330,479,13.750,hidden behind the bus,not visible,none,
+grey man in shelter,0,329,0.000,stands and waits,single drawing,none,
+grey man in shelter,330,479,13.750,hidden behind the bus,not visible,none,
+grey bus passengers,0,331,0.000,not in frame,not visible,none,
+grey bus passengers,332,479,13.833,"sit, shake with the bus",ones,none,0.4 px with the engine; lean forward 2 px at the stop f354-358
+lead,480,509,20.000,"shakes, fists closed",twos,none,+/-1.2 px; mouth wobbles
+lead,510,523,21.250,"dead still, umbrella in hand",single drawing,none,turned to the hat man under the cut at f510
+lead,524,525,21.833,swings the umbrella,ones,no in-between,"f524 oversize 1.3x, f525 undersize .94x, f526 settled"
+lead,526,539,21.917,hangs in the air,single drawing,slow drift,whole picture drifts 0.3 px per frame
+lead,540,551,22.500,not in frame,not visible,none,
+goose,480,539,20.000,not in frame,not visible,none,bus world is gone
+goose,540,551,22.500,sits at the window,single drawing,none,does not blink when the sandwich hits at f543
+hat man,480,509,20.000,"moustache chews, contacts f482 488 494 500 506",ones,ease,calm in the middle of the laughing
+hat man,510,523,21.250,stops chewing at f514,single drawing,none,umbrella is gone from his side
+hat man,524,539,21.833,knocked off his feet,single drawing,slow drift,hat stays on
+hat man,540,551,22.500,not in frame,not visible,none,
+grey person with bag,480,509,20.000,"laughs, bounces",twos,none,"2 px up and down, head tilts 4 degrees"
+grey person with bag,510,523,21.250,"stops laughing, straight mouth",single drawing,none,
+grey person with bag,524,539,21.833,thrown into the air,single drawing,slow drift,
+grey person with bag,540,551,22.500,not in frame,not visible,none,
+grey man on bench,480,509,20.000,"laughs, bounces",twos,none,opposite beat to the bag person
+grey man on bench,510,523,21.250,"stops laughing, straight mouth",single drawing,none,
+grey man on bench,524,551,21.833,out of frame,not visible,none,
+grey man in shelter,480,509,20.000,"laughs, bounces",twos,none,
+grey man in shelter,510,523,21.250,"stops laughing, straight mouth",single drawing,none,
+grey man in shelter,524,539,21.833,thrown into the air,single drawing,slow drift,
+grey man in shelter,540,551,22.500,not in frame,not visible,none,
+grey bus passengers,480,539,20.000,not in frame,not visible,none,
+grey bus passengers,540,551,22.500,sit,single drawing,none,no reaction
