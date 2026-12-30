@@ -1,0 +1,88 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,564437,-35,0,"sea bed; mutes f164-194, f326-379, f431-501"
+0.2,0.008,400,X05,-14,-5,first frame
+1,0.042,2000,X10,-16,8,"he whistles, sees nothing"
+15,0.625,30000,536757,-9,-20,boy sees the hole: gasp
+21,0.875,42000,X02,-11,3,foot lands on wood
+24,1.000,48000,506665,-13,4,plank bends beside the hole
+34,1.417,68000,X02,-11,-2,foot lands on wood
+45,1.875,90000,391967,-10,-20,boy: huh?
+51,2.125,102000,X02,-11,10,foot lands on wood
+56,2.333,112000,825188,-9,8,shoe brushes the bucket
+61,2.542,122000,825188,-18,8,bucket rocks back
+62,2.583,124000,X02,-11,3,foot lands on wood
+70,2.917,140000,362953,-12,18,cat lifts its tail just in time
+73,3.042,146000,510939,-12,-15,goose warns him
+80,3.333,160000,X02,-11,18,foot lands on wood
+91,3.792,182000,X02,-11,10,foot lands on wood
+103,4.292,206000,616088,-24,-20,girl squeaks
+111,4.625,222000,X02,-11,26,foot lands on wood
+122,5.083,244000,X02,-11,20,foot lands on wood
+128,5.333,256000,268084,-11,0,cut to the feet
+134,5.583,268000,646695,-11,12,edge plank creaks
+147,6.125,294000,506665,-9,14,heel slips over
+149.5,6.229,299000,X03,-15,18,chips break off
+152,6.333,304000,X03,-21,18,second chip
+182,7.583,364000,X11,-13,14,the chip finally hits the water
+196,8.167,392000,X03,-9,-15,finger count
+196,8.167,392000,824189,-15,-15,finger count
+211,8.792,422000,X03,-9,-15,finger count
+211,8.792,422000,824189,-15,-15,finger count
+226,9.417,452000,X03,-9,-15,finger count
+226,9.417,452000,824189,-15,-15,finger count
+240,10.000,480000,X03,-11,-15,fist closes
+248.3,10.346,496600,X03,-23,-18,teeth chatter
+249.3,10.388,498600,X03,-21,18,teeth chatter
+250.3,10.429,500600,X03,-23,-18,teeth chatter
+251.3,10.471,502600,X03,-21,18,teeth chatter
+252.3,10.513,504600,X03,-23,-18,teeth chatter
+253.3,10.554,506600,X03,-21,18,teeth chatter
+254.3,10.596,508600,X03,-23,-18,teeth chatter
+255.3,10.638,510600,X03,-21,18,teeth chatter
+256.3,10.679,512600,X03,-23,-18,teeth chatter
+257.3,10.721,514600,X03,-21,18,teeth chatter
+258.3,10.763,516600,X03,-23,-18,teeth chatter
+259.3,10.804,518600,X03,-21,18,teeth chatter
+260.3,10.846,520600,X03,-23,-18,teeth chatter
+261.3,10.888,522600,X03,-21,18,teeth chatter
+262.3,10.929,524600,X03,-23,-18,teeth chatter
+263.3,10.971,526600,X03,-21,18,teeth chatter
+264.3,11.013,528600,X03,-23,-18,teeth chatter
+265.3,11.054,530600,X03,-21,18,teeth chatter
+266.3,11.096,532600,X03,-23,-18,teeth chatter
+268,11.167,536000,271010,-4,0,shutter
+268,11.167,536000,456988,-13,0,flash
+284,11.833,568000,242909,-9,-18,boy breathes out
+290,12.083,580000,444682,-9,18,photo slides out
+300,12.500,600000,616088,-13,-18,girl laughs
+303,12.625,606000,X03,-14,18,photo stops
+306,12.750,612000,515625,-12,18,he holds it up
+308,12.833,616000,X10,-13,18,proud little whistle
+345,14.375,690000,676001,-25,0,picture appears
+364,15.167,728000,510939,-7,-10,"goose, unimpressed"
+394,16.417,788000,362198,-17,-8,boy looks up slowly
+404,16.833,808000,824189,-9,18,thumb up
+407,16.958,814000,391939,-13,-8,boy growls
+412,17.167,824000,515625,-10,4,boy grabs the camera
+415.5,17.312,831000,X03,-12,6,camera changes hands
+424.5,17.688,849000,646695,-14,20,he steps back politely
+444,18.500,888000,104028,-5,24,he falls
+450,18.750,900000,271010,-3,0,shutter
+450,18.750,900000,456988,-13,0,flash
+455,18.958,910000,444682,-13,0,photo slides out
+474,19.750,948000,442773,-1,8,splash
+474,19.750,948000,316744,-7,-6,"splash, second layer"
+474,19.750,948000,268084,-6,0,"splash, low layer"
+481,20.042,962000,X11,-21.0,-20,drops fall
+484,20.167,968000,X11,-21.5,14,drops fall
+486.5,20.271,973000,X11,-22.0,-6,drops fall
+489,20.375,978000,X11,-22.5,24,drops fall
+492,20.500,984000,X11,-23.0,-14,drops fall
+495,20.625,990000,X11,-23.5,8,drops fall
+502,20.917,1004000,616088,-12,-8,children love the photo
+505,21.042,1010000,506937,-14,0,boy laughs
+508,21.167,1016000,X11,-19,26,bubbles
+510,21.250,1020000,X11,-19,26,bubbles
+511.5,21.312,1023000,X11,-19,26,bubbles
+513,21.375,1026000,316744,-14,28,arm comes out of the water
+518,21.583,1036000,824189,-6,28,"thumb up, again"
