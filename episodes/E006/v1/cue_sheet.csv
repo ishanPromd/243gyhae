@@ -1,0 +1,215 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,398866,-31,0,inside a moving metro; off in the silences and the HAHAHA world
+0,0.000,0,411223,-20,26,metal leaking from the earphones
+0,0.000,0,S-stomp,-15,-6,boot stomps on the beat
+0,0.000,0,515625,-19,-6,long hair whips down
+0,0.000,0,S-yarn,-24,22,yarn ball lands on the beat (clue)
+0.5,0.021,1000,S-cloth,-29,-6,leather jacket moves
+2.5,0.104,5000,505487,-32,26,knitting needles click
+8.5,0.354,17000,505487,-32,26,knitting needles click
+10.5,0.438,21000,515625,-19,-6,long hair whips down
+12,0.500,24000,S-stomp,-15,-6,boot stomps on the beat
+12,0.500,24000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+12.5,0.521,25000,S-cloth,-29,-6,leather jacket moves
+14.5,0.604,29000,505487,-32,26,knitting needles click
+17,0.708,34000,S-clack,-27,-8,rail joint under the floor
+18,0.750,36000,536757,-27,-28,"neighbour breathes in, afraid"
+20,0.833,40000,S-clack,-27,8,rail joint under the floor
+20.5,0.854,41000,505487,-32,26,knitting needles click
+22.5,0.938,45000,515625,-19,-6,long hair whips down
+24,1.000,48000,S-stomp,-15,-6,boot stomps on the beat
+24,1.000,48000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+24.5,1.021,49000,S-cloth,-29,-6,leather jacket moves
+26.5,1.104,53000,505487,-32,26,knitting needles click
+32.5,1.354,65000,505487,-32,26,knitting needles click
+34,1.417,68000,368711,-21,16,woman swallows
+34.5,1.438,69000,515625,-19,-6,long hair whips down
+36,1.500,72000,S-stomp,-15,-6,boot stomps on the beat
+36,1.500,72000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+36.5,1.521,73000,S-cloth,-29,-6,leather jacket moves
+38.5,1.604,77000,505487,-32,26,knitting needles click
+44.5,1.854,89000,505487,-32,26,knitting needles click
+46.5,1.938,93000,515625,-19,-6,long hair whips down
+48,2.000,96000,S-stomp,-15,-6,boot stomps on the beat
+48,2.000,96000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+48.5,2.021,97000,S-cloth,-29,-6,leather jacket moves
+50.5,2.104,101000,505487,-32,26,knitting needles click
+53,2.208,106000,S-clack,-27,-8,rail joint under the floor
+56,2.333,112000,S-clack,-27,8,rail joint under the floor
+56.5,2.354,113000,505487,-32,26,knitting needles click
+58.5,2.438,117000,515625,-19,-6,long hair whips down
+60,2.500,120000,S-stomp,-15,-6,boot stomps on the beat
+60,2.500,120000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+60,2.500,120000,515625,-15,0,cut to the big face
+60.5,2.521,121000,S-cloth,-29,-6,leather jacket moves
+62.5,2.604,125000,505487,-32,26,knitting needles click
+68.5,2.854,137000,505487,-32,26,knitting needles click
+72,3.000,144000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+72,3.000,144000,268084,-8,0,eye opens: deep meme-style boom
+74,3.083,148000,506665,-29,0,leather creaks
+74.5,3.104,149000,505487,-32,26,knitting needles click
+75,3.125,150000,362198,-20,-5,eye turns
+80.5,3.354,161000,505487,-32,26,knitting needles click
+84,3.500,168000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+86.5,3.604,173000,505487,-32,26,knitting needles click
+92.5,3.854,185000,505487,-32,26,knitting needles click
+96,4.000,192000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+97,4.042,194000,22440,-20,-6,his heart
+98.5,4.104,197000,505487,-32,26,knitting needles click
+103,4.292,206000,368711,-8,-8,"he gulps, close"
+104.5,4.354,209000,505487,-32,26,knitting needles click
+107,4.458,214000,S-clack,-27,-8,rail joint under the floor
+108,4.500,216000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+110,4.583,220000,S-clack,-27,8,rail joint under the floor
+110,4.583,220000,S-whistle,-19,-6,he looks away and whistles
+110.5,4.604,221000,505487,-32,26,knitting needles click
+115,4.792,230000,S-whistle,-20,-6,second whistle
+116.5,4.854,233000,505487,-32,26,knitting needles click
+120,5.000,240000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+120,5.000,240000,450888,-13,0,train brakes: steel squeal
+120,5.000,240000,S-rumble,-24,0,brake rumble
+122.5,5.104,245000,505487,-32,26,knitting needles click
+126,5.250,252000,505487,-22,12,hanging straps rattle
+127,5.292,254000,S-cloth,-17,8,everybody slides along the seat
+128.5,5.354,257000,505487,-32,26,knitting needles click
+128.6,5.358,257200,536757,-15,-12,gasp
+129,5.375,258000,S-body,-10,14,bodies bump together
+130,5.417,260000,505487,-22,12,hanging straps rattle
+132,5.500,264000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+134,5.583,268000,505487,-22,12,hanging straps rattle
+134,5.583,268000,S-body,-8,-4,train stops: everybody thrown back
+134.5,5.604,269000,505487,-32,26,knitting needles click
+135,5.625,270000,506665,-22,0,seat creaks
+137,5.708,274000,505487,-22,12,hanging straps rattle
+140.5,5.854,281000,505487,-32,26,knitting needles click
+144,6.000,288000,515625,-20,0,cut
+144,6.000,288000,411223,-31,26,metal leaking from the earphones
+149,6.208,298000,676001,-13,4,cable pulls tight
+153,6.375,306000,362198,-27,0,plug rubs in its hole
+155,6.458,310000,362198,-26,0,plug rubs in its hole
+157,6.542,314000,362198,-25,0,plug rubs in its hole
+158.5,6.604,317000,362198,-24,0,plug rubs in its hole
+160,6.667,320000,824189,-3,0,POP: the plug comes out
+160,6.667,320000,S-click,-12,0,metal plug clicks
+180,7.500,360000,S-tune,-8,0,"bunny song from the phone, close (melody made for this film)"
+186,7.750,372000,362198,-18,0,bunny hops
+198,8.250,396000,362198,-18,0,bunny hops
+202.5,8.438,405000,515625,-21,-6,long hair whips down
+204,8.500,408000,S-tune,-14,6,same song across the train
+204,8.500,408000,S-stomp,-17,-6,boot stomps on the beat
+204,8.500,408000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+204,8.500,408000,411223,-31,26,metal leaking from the earphones
+204.5,8.521,409000,S-cloth,-31,-6,leather jacket moves
+206.5,8.604,413000,505487,-34,26,knitting needles click
+207,8.625,414000,S-clack,-27,-8,rail joint under the floor
+207,8.625,414000,362198,-25,-24,eyes turn to the phone
+210,8.750,420000,S-clack,-27,8,rail joint under the floor
+212.5,8.854,425000,505487,-34,26,knitting needles click
+214.5,8.938,429000,515625,-21,-6,long hair whips down
+216,9.000,432000,S-stomp,-17,-6,boot stomps on the beat
+216,9.000,432000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+216.5,9.021,433000,S-cloth,-31,-6,leather jacket moves
+218,9.083,436000,253777,-14,-26,he snorts
+218.5,9.104,437000,505487,-34,26,knitting needles click
+224.5,9.354,449000,505487,-34,26,knitting needles click
+226,9.417,452000,253777,-13,18,she snorts
+226.5,9.438,453000,515625,-21,-6,long hair whips down
+228,9.500,456000,S-stomp,-17,-6,boot stomps on the beat
+228,9.500,456000,S-yarn,-24,22,yarn ball lands on the beat (clue)
+228.5,9.521,457000,S-cloth,-31,-6,leather jacket moves
+230,9.583,460000,850181,-17,-26,laugh leaking out
+230.5,9.604,461000,505487,-34,26,knitting needles click
+234,9.750,468000,850181,-15,18,laugh leaking out
+236.5,9.854,473000,505487,-34,26,knitting needles click
+239,9.958,478000,515625,-12,0,stripe whoosh
+240,10.000,480000,S-hit,-9,0,hard cut hit
+240,10.000,480000,403058,-8.5,0,everybody laughs
+240,10.000,480000,263775,-8,-18,man laughs
+240.0,10.000,480000,824189,-17,-20,letter pops in
+240.15,10.006,480300,824189,-17,-12,letter pops in
+240.3,10.013,480600,824189,-17,-4,letter pops in
+240.45,10.019,480900,824189,-17,4,letter pops in
+241,10.042,482000,93775,-9,20,woman laughs
+241.6,10.067,483200,824189,-17,12,letter pops in
+242.75,10.115,485500,824189,-17,20,letter pops in
+259,10.792,518000,515625,-12,0,stripe whoosh
+260,10.833,520000,S-hit,-9,0,hard cut hit
+260,10.833,520000,263775,-8,14,big man laughs
+260,10.833,520000,616088,-9,-18,child laughs
+260.0,10.833,520000,824189,-17,-20,letter pops in
+260.15,10.840,520300,824189,-17,-12,letter pops in
+260.3,10.846,520600,824189,-17,-4,letter pops in
+260.45,10.852,520900,824189,-17,4,letter pops in
+279,11.625,558000,515625,-12,0,stripe whoosh
+280,11.667,560000,S-hit,-9,0,hard cut hit
+280,11.667,560000,616088,-15,10,laughs go on
+280,11.667,560000,S-tune,-9.5,0,bunny song takes over
+280.0,11.667,560000,824189,-17,-20,letter pops in
+280.15,11.673,560300,824189,-17,-12,letter pops in
+280.3,11.679,560600,824189,-17,-4,letter pops in
+280.45,11.685,560900,824189,-17,4,letter pops in
+281.6,11.733,563200,824189,-17,12,letter pops in
+282.75,11.781,565500,824189,-17,20,letter pops in
+286,11.917,572000,362198,-17,-18,bunnies hop
+288,12.000,576000,S-stomp,-9,0,he bangs his head to the bunny song
+292,12.167,584000,362198,-17,0,bunnies hop
+298,12.417,596000,362198,-17,18,bunnies hop
+300,12.500,600000,71853,-5,0,record scratch: the laughing stops
+312,13.000,624000,S-tune,-19,10,"the bunny song plays on, alone"
+313,13.042,626000,S-cloth,-24,-8,he lifts the cable
+319,13.292,638000,S-click,-15,-8,plug in his hand
+319.4,13.308,638800,S-click,-22,-8,plug in his hand
+324,13.500,648000,22440,-13,0,his heart: so embarrassed
+327,13.625,654000,368711,-14,0,he swallows
+347,14.458,694000,S-click,-11,6,he taps the phone: song off
+350,14.583,700000,400663,-20,-24,"one cricket, awkward"
+354,14.750,708000,411223,-13,24,the metal is STILL playing
+356,14.833,712000,362198,-14,-6,"eyes slide to the right, one after another"
+357,14.875,714000,391967,-19,-6,huh?
+358.5,14.938,717000,505487,-28,26,knitting needles click
+359,14.958,718000,362198,-14,-24,"eyes slide to the right, one after another"
+360,15.000,720000,S-yarn,-17,22,yarn ball lands on the beat (clue)
+362,15.083,724000,362198,-14,12,"eyes slide to the right, one after another"
+364.5,15.188,729000,505487,-28,26,knitting needles click
+370.5,15.438,741000,505487,-28,26,knitting needles click
+372,15.500,744000,S-yarn,-17,22,yarn ball lands on the beat (clue)
+376.5,15.688,753000,505487,-28,26,knitting needles click
+382.5,15.938,765000,505487,-28,26,knitting needles click
+384,16.000,768000,S-yarn,-17,22,yarn ball lands on the beat (clue)
+384,16.000,768000,515625,-22,20,cut
+388.5,16.188,777000,505487,-28,26,knitting needles click
+393.6,16.400,787200,S-click,-17,20,"song ends, needles stop"
+405,16.875,810000,S-cloth,-22,10,puts the knitting down
+408,17.000,816000,S-cloth,-18,14,she takes out her phone
+413,17.208,826000,824189,-5,8,POP: her plug
+413,17.208,826000,S-click,-12,8,metal plug clicks
+420,17.500,840000,411223,-3,0,heavy metal out loud
+420,17.500,840000,132929,-7,0,explosion
+420,17.500,840000,414208,-13,-10,air horn
+420,17.500,840000,S-zap,-15,-28,lightning
+420.1,17.504,840200,515625,-13,0,white hair whips
+421,17.542,842000,184833,-17,0,a rock concert crowd in her head
+424,17.667,848000,179924,-10,4,granny cackles
+426,17.750,852000,505487,-15,0,needles clash
+432,18.000,864000,S-zap,-15,28,lightning
+432.1,18.004,864200,515625,-13,0,white hair whips
+438,18.250,876000,505487,-15,0,needles clash
+444,18.500,888000,S-zap,-15,-28,lightning
+444.1,18.504,888200,515625,-13,0,white hair whips
+450,18.750,900000,179924,-12,4,granny cackles again
+450,18.750,900000,505487,-15,0,needles clash
+456,19.000,912000,S-zap,-15,28,lightning
+456.1,19.004,912200,515625,-13,0,white hair whips
+462,19.250,924000,505487,-15,0,needles clash
+468,19.500,936000,S-yarn,-22,22,yarn ball lands on the beat (clue)
+468,19.500,936000,S-hit,-9,0,cut back to the bench
+468.1,19.504,936200,515625,-21,20,white hair whips
+474,19.750,948000,505487,-23,20,needles clash
+476,19.833,952000,536757,-15,-20,the biker gasps
+480,20.000,960000,S-yarn,-22,22,yarn ball lands on the beat (clue)
+480.1,20.004,960200,515625,-21,20,white hair whips
+486,20.250,972000,505487,-23,20,needles clash
+488,20.333,976000,368711,-10,-16,the biker gulps
+492,20.500,984000,S-yarn,-22,22,yarn ball lands on the beat (clue)
+492.1,20.504,984200,515625,-21,20,white hair whips
+498,20.750,996000,505487,-23,20,needles clash
