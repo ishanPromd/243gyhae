@@ -1,0 +1,48 @@
+start,end_exclusive,start_s,shot,visible_action,eye_target,expectation,sound,silence,continuity
+0,6,0.000,A,"Coral cup already hopping on its saucer. Courier bent over it, nose almost touching, eyes wide. Knee bounces under the table in plain view.",cup,What is shaking?,rattle starts on frame 0,,"3 empty cups stacked left, 1 on saucer, 2 full right; parcel by chair leg; neighbor reading"
+6,18,0.250,A,Eyes flick cup > table edge > cup. Head follows 2 frames late. Coffee surface rings.,face,The table is unstable,rattle,,knee cycle 6 frames
+18,42,0.750,A,Grabs the table rim with both hands and squeezes. It shakes his arms and cheeks instead.,hands,He will hold it still,rattle; grip creak at 20,,both palms anchored to rim
+42,58,1.750,A,Snaps upright. The cup stops at once. He points at it: caught you.,cup,It stops when watched,chair squeak 42; last ring decays,,PROOF: knee has left the table
+58,72,2.417,A,"Whips napkin from the holder and folds down out of frame, cap last.",napkin,Classic fix,paper 60,,cap lags 2 frames
+72,90,3.000,B,Floor level. Hands fold the napkin small and crisp.,hands,,paper 76,,"courier kneels, so no shaking"
+90,96,3.750,B,Slides it under one foot of the pedestal base.,napkin,,paper slide 92,,
+96,108,4.000,B,Two proud pats. Thumb and finger make a small perfect sign.,hand,Solved,"soft pats 98, 102",,
+108,118,4.500,C,"Same wide as shot A. Drops into the chair, chest out.",courier,,cloth and chair 112,,
+118,132,4.917,C,"Drinks the cup in one gulp; throat bulge travels down, brows rise.",cup,Reward,slurp 121,,cup 1 of 3 finished
+132,144,5.500,C,"Empty goes on the stack, next full cup lands on the saucer. Smug exhale. All still.",cup,It worked,cup down 137,,"4 empties, 1 on saucer, 1 full"
+144,162,6.000,C,"Rattle returns, faster. Smile stays while the eyes slowly drop to the cup.",face,Not fixed,rattle 5-frame cycle,,knee restarts 2 frames before the first rattle
+162,168,6.750,C,Stands. Rattle dies. Neighbor turns a page.,neighbor,,chair squeak 162; page 165,,PROOF repeated
+168,178,7.000,D,"Two-shot. Courier eyes the thick book in the neighbor's hands. Eyes, then head.",book,He would not,,,neighbor reading at left of frame
+178,186,7.417,D,"Snatches it. Neighbor's hands stay in the reading pose, holding air.",empty hands,,swish 179,,1-frame smear at 179
+186,200,7.750,D,Dives; thud below frame; the table lifts a finger-width. Neighbor blinks once.,neighbor,,book thud 196,,book now under base
+200,208,8.333,D,"Pops up, sits hard.",courier,,chair 204,,
+208,216,8.667,D,"Second gulp, faster, elbow high.",cup,,slurp 209,,5 empties; last full cup goes to saucer at 215
+216,220,9.000,E,"Close on the last cup, huge in front; his face soft and hopeful behind it.",cup,Please,cup down 217,4-frame hold,"shallow-focus look by line weight, not blur"
+220,236,9.167,E,"Rattle, faster still. The cup walks toward the table edge, one hop per hit.",cup,It will fall,rattle 4-frame cycle,,cup moves about 14 px per hop
+236,242,9.833,E,Tips over the edge. His hand shoots in and catches it at 241.,hand,,air 237; catch 241,,no coffee lost: surface sloshes to the rim
+242,252,10.083,E,"Cup lowers, revealing his eyes. Lids drop half. Brows meet. Decision.",eyes,He will go too far,bed ducks,10 frames thin sound,one brow twitch at 249
+252,264,10.500,F,Low angle. Rips the lid off the parcel seen since frame 0.,parcel,,cardboard tear 254,,parcel had a drill symbol from frame 0
+264,276,11.000,F,Raises a power driver against the lamp. Pose hits a strong diagonal; trigger pulse.,drill,Overkill,drill pulse 270,,"right hand on grip, left under battery"
+276,285,11.500,G,First bolt bites into the foot plate. Wood chips on gravity arcs.,bolt,,drill 276,,impact drawing 276-278
+285,294,11.875,G,"Second bolt, closer framing, arms shuddering.",bolt,,drill 285,,impact drawing 285-287
+294,303,12.250,G,"Third bolt, closest. Teeth clenched in reflection on the metal.",bolt,,drill 294,,impact drawing 294-296
+303,304,12.625,G,Arm smear.,hand,,,,
+304,306,12.667,G,"FULL IMPACT FRAME: palm slams the tabletop. Ink on white, hatched shock shape.",hand,Peak,slam 304,,only full-frame effect in the episode
+306,312,12.750,G,Color returns. Dust ring spreads. The table has not moved at all.,table,,low tail,,"hand compresses, table does not"
+312,320,13.000,H,Same wide as shot A. Dust settles. Table bolted down like a ship.,table,,bed absent,,
+320,332,13.333,H,"Sits in slow motion, one inch at a time. Takes a careful half sip. Sets the cup down.",courier,Finally,sip 322; cup down 332,,last cup now half full
+332,350,13.833,H,Nothing moves. He listens. A smile grows from one corner.,face,It is over,,18 frames near silence,knee still; tiny blink at 341
+350,356,14.583,H,One rattle. Then a storm. His smile freezes in place.,cup,No!,rattle 3-frame cycle,,knee starts at 348
+356,362,14.833,H,The neighbor's cup joins in.,neighbor cup,It is spreading,second rattle layer 356,,floorboards carry it from the bolted base
+362,372,15.083,H,Hanging lamp sways and buzzes. Shelf cups chatter.,lamp,Earthquake?,lamp 362; shelf cups 366,,"amplitude small, frequency high"
+372,384,15.500,H,"Grey customer calmly lifts their cup off their table. Courier hugs his own table, cap jumping.",courier,Panic,all layers,,slow 6% push-in over 350-384
+384,396,16.000,I,"Medium. Courier's cheek pressed to the tabletop, teeth chattering. The neighbor's eyes slide down.",neighbor eyes,What do they see?,rattle; bed absent,,"eyes move at 388, head does not"
+396,414,16.500,I,Camera sinks through the tabletop edge to the space below.,below,,"rattle becomes muffled, wood knocks grow",,18-frame ease in and out
+414,426,17.250,I,"THE KNEE. Hammering the underside of a perfectly solid table. Bolts gleam, motionless.",knee,Oh.,knee knocks alone,,12-frame clear read
+426,438,17.750,I,A teaspoon enters and rests on the knee. Everything stops.,spoon,,one spoon tick 426,silence from 428,spoon in neighbor's left hand
+438,446,18.250,D2,"Two-shot, framing of shot D. Neighbor holds the spoon down, still looking at their empty reading hand.",neighbor,,,silence,book is still under the table
+446,456,18.583,D2,Courier's eyes travel: spoon > knee > drill > neighbor. Ears redden. Tiny ashamed smile.,courier,,,silence,four separate eye targets
+456,466,19.000,D2,"Relieved, he finishes the coffee to be polite. The neighbor's eyes widen for the first time.",cup,Do not drink that,sip 457,,6th cup empty
+466,470,19.417,J,Extreme close-up. Contented face. Perfect stillness.,face,,cup down 466,4 frames silence,
+470,474,19.583,J,One eyelid twitches.,eye,Uh-oh,,silence,left eye
+474,480,19.750,J,Ting. His pupils shrink. Hard cut into frame 0.,cup,It starts again,one rattle hit 474,,next hit is frame 0 of the loop: exactly 6 frames later

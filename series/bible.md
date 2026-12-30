@@ -1,6 +1,6 @@
 # Series bible (index)
 
-**Status:** reference study complete, based only on reels 01, 04 and 05. No episode planned, approved or rendered.
+**Status:** reference study complete, based only on reels 01, 04 and 05. E001 "Perfectly Still" is planned ([plan](../episodes/E001/v1/PLAN.md)) and waiting for GENERATE.
 
 | File | Use it for |
 |---|---|
@@ -24,5 +24,4 @@ Small everyday wish, one obstacle, one prop that changes meaning. Someone is qui
 Original cast, 1080x1920, 24 fps, English, no borrowed audio or characters. No injury jokes.
 
 ## Open decisions
-1. E001 "The one dry spot" needs two logic fixes before storyboarding (see [STORY_ENGINE.md](STORY_ENGINE.md)).
-2. Commercial terms for the connector sound catalog are unconfirmed.
+1. Commercial terms for the connector sound catalog are unconfirmed; E001 does not use it.

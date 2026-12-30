@@ -19,6 +19,9 @@ Use English exclusively for all replies, project instructions, production files,
 
 Never render or generate an episode without an explicit GENERATE. Never publish, buy or use paid APIs.
 
+## Requirements for every episode
+15-23 s; strong picture hook in the first second; unexpected punchline; hand-drawn-style original characters; detailed but minimal places; believable physics; escalation; real silence before key jokes; sound synchronized to contact; internet-sourced sounds cleared for commercial use; no unnecessary dialogue; no global yellow or orange grade; its own palette; clear to any culture; rewards a replay. Animation quality comes before production speed.
+
 ## Hard rules
 - Preserve every version: `episodes/E###/v#/`. Never overwrite a published master.
 - Never invent analytics. Leave unknown fields blank.
