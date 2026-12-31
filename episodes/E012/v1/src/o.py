@@ -159,13 +159,13 @@ def o3():                                                  # DING: macro of the 
         for k_ in(0,1,2):line([(178+q*(88+k_*13)+16*math.sin(t)*-1,452+(34+k_*13)*math.sin(t)-q*0) if 0 else (178+q*(80+k_*13+8*math.cos(t)),452+q*18+(26+k_*12)*math.sin(t)) for t in np.linspace(-1.2,1.2,7)],2.6-k_*.4,'#FFFFFF')
     vign()
 def o4():                                                  # only eyes and a hand over the edge of the desk
-    cam(1.9,214,344);office();soft(3.5,.18);layer(lambda:boss(262,398,1.0),light=(-.5,-1),k=.5,rim='#FFA9C4');B('fx',2);zz(292,300,.7)
+    cam(1.75,208,346);office();soft(3.5,.18);layer(lambda:boss(278,398,1.0),light=(-.5,-1),k=.5,rim='#FFA9C4');B('fx',2);zz(292,300,.7)
     def lead():
-        B('lead',0);place(150,456,1);torso();head(EYE(s=(1.35,1.4),p=(4.5,1),pr=.7,m='flat',hair=2,sweat=1));off()
+        B('lead',0);place(144,447,1);torso();head(EYE(s=(1.35,1.4),p=(4.5,1),pr=.7,m='flat',hair=2,sweat=1));off()
     layer(lead,light=(1,-.3),k=.5,rim=CY,rk=.7,drop=.4)
-    layer(lambda:(desk(400,60,420),B('fx',3),phone(196,397,.5,84,None),mug(334,391,.95)),light=(0,-1),k=.25,rk=.3)
-    def hand():B('hand',2);tube([(161,391),(167,384),(176,389)],5.2,4.6,OR);palm_=[(174,391),(181,386),(190,388),(191,392),(184,395),(175,396)];shape(palm_,'#F6E9DA',1.4);line([(182,389),(190,390.4)],.8)
-    layer(hand,light=(1,-1),k=.3,rim=CY,rk=.6);glow(200,392,60,CY,.6);vign(.7)
+    layer(lambda:(desk(400,60,420),B('fx',3),phone(212,397,.5,84,None),mug(334,391,.95)),light=(0,-1),k=.25,rk=.3)
+    def hand():B('hand',2);tube([(186,392),(185,380),(189,370)],5.6,5.2,OR);palm_=[(184,371),(184,363),(190,359),(198,362),(204,372),(205,383),(201,385),(197,376),(192,373)];shape(palm_,'#F6E9DA',1.4);line([(196,366),(200,374)],.8)
+    layer(hand,light=(1,-1),k=.3,rim=CY,rk=.6);glow(214,392,60,CY,.6);vign(.7)
 def faceicon(x,y,s,h,ok=0):
     place(x,y,s)
     for a,b in((-1,-1),(1,-1),(1,1),(-1,1)):line([(a*13,b*6),(a*13,b*13,1),(a*6,b*13)],2.4,h,taper=None)
