@@ -1,0 +1,108 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,S-room,-42,0,quiet office air
+0,0.000,0,740526,-3,-18,CLICK: the photo
+0,0.000,0,268084,-13,0,small boom under the click
+2,0.083,4000,432997,-13,24,the boss snores
+9,0.375,18000,365632,-8,-18,the boy giggles
+42,1.750,84000,616088,-5,0,he laughs out loud
+44,1.833,88000,432997,-20,24,the boss snores
+62,2.583,124000,824189,-7,8,thumb presses send
+64,2.667,128000,515625,-6,18,the picture flies out
+65,2.708,130000,S-send,-19,20,message goes up
+94,3.917,188000,S-ding,-3,6,DING
+94,3.917,188000,369839,-9,6,the phone shakes on the wood
+97,4.042,194000,S-ding,-4,6,ding (second note)
+97,4.042,194000,391967,-7,-20,huh?
+107,4.458,214000,369839,-9,6,the phone shakes on the wood
+118,4.917,236000,S-rise,-10,0,he looks at the name
+133,5.542,266000,515625,-7,0,snap zoom
+138,5.750,276000,802074,-0.5,0,DRAMA BOOM: wrong chat
+153,6.375,306000,536757,-4,-5,he gasps
+156,6.500,312000,S-drain,-17,0,the blood leaves his face
+158,6.583,316000,22440,-3,0,heart
+163,6.792,326000,22440,-3,0,heart
+168,7.000,336000,22440,-3,0,heart
+174,7.250,348000,432997,-12,24,the boss snores
+178,7.417,356000,S-hand,-12,-20,his hands on the desk
+179.5,7.479,359000,S-hand,-12,-20,his hands on the desk
+190,7.917,380000,515625,-13,-15,he jumps up
+196,8.167,392000,S-step,-8,-15,he lands
+199,8.292,398000,S-pluck,-11,-12,tiptoe
+199,8.292,398000,S-step,-19,-12,tiptoe step
+204,8.500,408000,S-pluck,-11,-12,tiptoe
+204,8.500,408000,S-step,-19,-12,tiptoe step
+206,8.583,412000,S-pick,-14,-4,he takes the phone
+209,8.708,418000,S-pluck,-11,-12,tiptoe
+209,8.708,418000,S-step,-19,-12,tiptoe step
+216,9.000,432000,432997,-13,24,the boss snores
+217,9.042,434000,S-scan,-18,0,the phone looks for a face
+220,9.167,440000,S-scan,-18,0,the phone looks for a face
+223,9.292,446000,S-scan,-18,0,the phone looks for a face
+226,9.417,452000,493163,-5,0,NO: wrong face
+226,9.417,452000,369839,-13,0,the phone shakes
+239,9.958,478000,S-scan,-18,0,the phone looks for a face
+242,10.083,484000,S-scan,-18,0,the phone looks for a face
+245,10.208,490000,S-scan,-18,0,the phone looks for a face
+246,10.250,492000,493163,-5,0,NO: wrong face
+246,10.250,492000,369839,-13,0,the phone shakes
+258,10.750,516000,432997,-14,24,the boss snores
+268,11.167,536000,S-idea,-10,-15,idea: two fingers
+274,11.417,548000,515625,-9,0,the fingers come down
+276,11.500,552000,22440,-5,0,heart
+283,11.792,566000,22440,-5,0,heart
+284,11.833,568000,S-touch,-14,0,fingers touch the eyelid
+290,12.083,580000,362198,-9,0,the eyelid creaks open
+291,12.125,582000,S-stretch,-20,0,skin stretches
+296,12.333,592000,432997,-16,24,the boss snores
+308,12.833,616000,362198,-8,0,creeeak
+313,13.042,626000,824189,-6,0,POP: the eye is open
+320,13.333,640000,S-unlock,-6,10,click: unlocked
+320.0,13.333,640000,S-unlock,-11,10,accepted
+321.5,13.396,643000,S-unlock,-11,10,accepted
+323.0,13.458,646000,S-unlock,-11,10,accepted
+330,13.750,660000,392172,-6,0,AHHH choir: deleted!
+330,13.750,660000,S-trash,-10,-20,the photo is thrown away
+330,13.750,660000,432997,-15,24,the boss snores
+332,13.833,664000,S-sparkle,-21,-30,confetti
+334,13.917,668000,365632,-11,-15,he laughs
+335,13.958,670000,S-step,-13,-15,happy dance
+336,14.000,672000,S-sparkle,-21,20,confetti
+340,14.167,680000,S-step,-13,-15,happy dance
+340,14.167,680000,S-sparkle,-21,-30,confetti
+344,14.333,688000,S-sparkle,-21,20,confetti
+345,14.375,690000,S-step,-13,-15,happy dance
+348,14.500,696000,S-sparkle,-21,-30,confetti
+350,14.583,700000,S-step,-13,-15,happy dance
+352,14.667,704000,S-sparkle,-21,20,confetti
+355,14.792,710000,S-step,-13,-15,happy dance
+356,14.833,712000,S-sparkle,-21,-30,confetti
+360,15.000,720000,S-step,-13,-15,happy dance
+360,15.000,720000,S-sparkle,-21,20,confetti
+364,15.167,728000,S-sparkle,-21,-30,confetti
+365,15.208,730000,S-step,-13,-15,happy dance
+368,15.333,736000,S-sparkle,-21,20,confetti
+370,15.417,740000,S-step,-13,-15,happy dance
+372,15.500,744000,S-sparkle,-21,-30,confetti
+375,15.625,750000,S-step,-13,-15,happy dance
+376,15.667,752000,71853,-5,0,record scratch: something is wrong
+396,16.500,792000,22440,-3,0,one heartbeat: the eye is awake
+406,16.917,812000,362198,-9,0,one blink
+418,17.417,836000,562189,-1,0,the desk breaks
+418,17.417,836000,257752,-4,10,wood flies
+418,17.417,836000,268084,-2,0,BOOM
+420,17.500,840000,623449,-3,8,the boss roars
+423,17.625,846000,104028,-5,-22,the boy screams
+428,17.833,856000,S-step,-10,-18,he runs
+431,17.958,862000,S-wood,-12,-20,pieces land
+433,18.042,866000,S-wood,-12,5,pieces land
+434,18.083,868000,S-step,-10,-18,he runs
+435,18.125,870000,S-wood,-12,22,pieces land
+439,18.292,878000,S-wood,-12,17,pieces land
+440,18.333,880000,S-step,-10,-18,he runs
+446,18.583,892000,S-step,-10,-18,he runs
+452,18.833,904000,S-step,-10,-18,he runs
+454,18.917,908000,740526,0,10,CLICK: a second photo
+469,19.542,938000,S-ding,-2,6,DING
+469,19.542,938000,369839,-10,6,the phone shakes on the wood
+472,19.667,944000,S-ding,-3,6,ding (second note)
+476,19.833,952000,159137,-7,8,the boss laughs last
