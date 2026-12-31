@@ -1,0 +1,95 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,S-room,-44,0,room air and lamp hum
+0,0.000,0,S-steel,-8,-10,needle shines: tiiing
+0,0.000,0,268084,-6,0,deep boom
+6,0.250,12000,S-rise,-17,0,the drop grows
+12,0.500,24000,148897,-20,30,heart monitor: beep
+26,1.083,52000,148897,-20,30,heart monitor: beep
+34,1.417,68000,S-drop,-7,0,PLIP: the drop falls
+37,1.542,74000,159137,-7,28,the huge man laughs
+38,1.583,76000,S-teeth,-21,-8,the boy's teeth and knees shake
+40,1.667,80000,148897,-22,30,heart monitor: beep
+41,1.708,82000,S-teeth,-21,-8,the boy's teeth and knees shake
+44,1.833,88000,S-teeth,-21,-8,the boy's teeth and knees shake
+44,1.833,88000,515625,-14,30,fast move
+47,1.958,94000,S-teeth,-21,-8,the boy's teeth and knees shake
+50,2.083,100000,S-teeth,-21,-8,the boy's teeth and knees shake
+53,2.208,106000,S-teeth,-21,-8,the boy's teeth and knees shake
+54,2.250,108000,148897,-22,30,heart monitor: beep
+56,2.333,112000,S-teeth,-21,-8,the boy's teeth and knees shake
+59,2.458,118000,S-teeth,-21,-8,the boy's teeth and knees shake
+62,2.583,124000,S-teeth,-21,-8,the boy's teeth and knees shake
+65,2.708,130000,S-teeth,-21,-8,the boy's teeth and knees shake
+67,2.792,134000,148897,-22,30,heart monitor: beep
+68,2.833,136000,S-teeth,-21,-8,the boy's teeth and knees shake
+71,2.958,142000,S-teeth,-21,-8,the boy's teeth and knees shake
+74,3.083,148000,S-teeth,-21,-8,the boy's teeth and knees shake
+77,3.208,154000,S-teeth,-21,-8,the boy's teeth and knees shake
+78,3.250,156000,148897,-22,30,heart monitor: beep
+80,3.333,160000,S-teeth,-21,-8,the boy's teeth and knees shake
+84,3.500,168000,802074,-1.5,0,DRAMA BOOM: giant needle
+92,3.833,184000,22440,-5,0,heart beat
+94,3.917,188000,S-rise,-14,0,it comes closer
+101,4.208,202000,22440,-4,0,heart beat
+108,4.500,216000,22440,-3,0,heart beat
+112,4.667,224000,104028,-2.5,5,he screams
+144,6.000,288000,824189,-10,0,one eye opens
+151,6.292,302000,362198,-14,10,he looks at his arm
+157,6.542,314000,515625,-12,10,fast move
+158,6.583,316000,392172,-8,0,AHHH choir: champion
+160,6.667,320000,S-cloth,-12,10,arm up
+162,6.750,324000,S-sparkle,-17,-30,sparkle
+164,6.833,328000,S-sparkle,-17,30,sparkle
+166,6.917,332000,S-sparkle,-17,-30,sparkle
+168,7.000,336000,S-sparkle,-17,30,sparkle
+204,8.500,408000,S-step,-7,24,heavy steps
+204.6,8.525,409200,S-glass,-24,-40,bottles rattle
+211,8.792,422000,S-step,-7,24,heavy steps
+211.6,8.817,423200,S-glass,-24,-40,bottles rattle
+218,9.083,436000,S-step,-7,24,heavy steps
+218.6,9.108,437200,S-glass,-24,-40,bottles rattle
+226,9.417,452000,629995,-5,-25,SNAP: the rubber glove
+230,9.583,460000,148897,-20,30,heart monitor: beep
+237,9.875,474000,S-cotton,-22,10,the cotton rubs the skin
+238,9.917,476000,268084,-7,0,much too big boom for a cotton ball
+246,10.250,492000,22440,-8,0,heart beat
+257,10.708,514000,362198,-8,0,the pupil shrinks
+262,10.917,524000,148897,-13,30,heart monitor: beep
+268,11.167,536000,148897,-13,30,heart monitor: beep
+273,11.375,546000,148897,-13,30,heart monitor: beep
+277,11.542,554000,148897,-13,30,heart monitor: beep
+281,11.708,562000,450624,-8,0,he swallows
+287,11.958,574000,S-creak,-9,10,he creaks like a falling tree
+299,12.458,598000,515625,-8,20,air of the fall
+306,12.750,612000,S-body,-1,10,BOOM: he hits the floor
+306,12.750,612000,268084,-3,0,the room jumps
+307.15,12.798,614296,S-glass,-13.0,-44,bottles rattle
+308.22,12.842,616433,S-glass,-14.1,-46,bottles rattle
+309.65,12.902,619297,S-glass,-15.2,-51,bottles rattle
+310.72,12.947,621448,S-glass,-16.3,-45,bottles rattle
+311.67,12.986,623334,S-glass,-17.4,-47,bottles rattle
+313.09,13.045,626171,S-glass,-18.5,-39,bottles rattle
+314.21,13.092,628421,S-glass,-19.6,-39,bottles rattle
+315.05,13.127,630104,S-glass,-20.700000000000003,-38,bottles rattle
+316.57,13.191,633146,S-glass,-21.8,-51,bottles rattle
+317.36,13.223,634728,S-glass,-22.9,-38,bottles rattle
+318.86,13.286,637720,S-glass,-24.0,-45,bottles rattle
+325,13.542,650000,S-glass,-12,-45,one late bottle: tink
+329,13.708,658000,616088,-6,8,the boy laughs at him
+333,13.875,666000,S-step,-15,8,he stamps his foot
+341,14.208,682000,S-step,-15,8,he stamps his foot
+349,14.542,698000,S-step,-15,8,he stamps his foot
+357,14.875,714000,S-step,-15,8,he stamps his foot
+364,15.167,728000,S-tap,-9,-5,the doctor taps his shoulder
+368,15.333,736000,S-tap,-9,-5,the doctor taps his shoulder
+374,15.583,748000,71853,-4,0,record scratch: the needle is full
+392,16.333,784000,215558,-6,0,DUN
+399,16.625,798000,215558,-6,0,DUN
+407,16.958,814000,215558,-3,0,DUNNN: that was the cotton
+431,17.958,862000,362198,-13,0,one blink
+441,18.375,882000,S-creak,-13,0,a small tree falls too
+453,18.875,906000,S-body,-4,0,small thud
+454,18.917,908000,S-glass,-17,-45,bottles rattle
+460,19.167,920000,148897,-15,30,heart monitor: beep
+466,19.417,932000,629995,-3,-25,SNAP: the doctor is ready
+472,19.667,944000,S-steel,-8,-20,"tiiing: the needle, hard cut"
