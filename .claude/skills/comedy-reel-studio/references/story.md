@@ -41,5 +41,6 @@ Drop any idea that fails one. Prefer the premise you can draw clearly over the c
 | The Snack | vending machine, stuck packet | one finger empties the machine, except his own snack |
 | The Perfect Parking | car park, tiny place | everybody leaves, then a new car parks against his |
 | The Quiet Snack | library, chips bag | the librarian eats the chips herself and everybody shushes her |
+| The Wave | street, taxi, backpack | he hides a wave, stops a taxi by accident, and the wave really was for him |
 
 Also check the project's own history file; it may be newer than this list.

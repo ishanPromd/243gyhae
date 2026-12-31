@@ -1,0 +1,153 @@
+frame,time_s,sample_48k,asset,gain_db,pan_pct,visible_cause
+0,0.000,0,444660,-31,0,"city street, far away"
+0,0.000,0,137106,-9,-45,hat man whistles across the road
+2,0.083,4000,S-cloth,-19,-45,sleeve moves
+5,0.208,10000,327991,-17,50,cloth squeaks on glass
+8,0.333,16000,S-step,-19,-45,feet land
+10,0.417,20000,S-cloth,-19,-45,sleeve moves
+10,0.417,20000,824189,-9,10,he notices
+10,0.417,20000,362198,-14,10,eyes move
+14,0.583,28000,616088,-10,12,"he laughs, so happy"
+15,0.625,30000,327991,-17,50,cloth squeaks on glass
+16,0.667,32000,S-step,-19,-45,feet land
+18,0.750,36000,S-cloth,-19,-45,sleeve moves
+18,0.750,36000,S-cloth,-13,12,sleeve moves
+22,0.917,44000,S-step,-13,12,feet land
+24,1.000,48000,S-step,-19,-45,feet land
+25,1.042,50000,327991,-17,50,cloth squeaks on glass
+26,1.083,52000,S-cloth,-19,-45,sleeve moves
+26,1.083,52000,S-cloth,-13,12,sleeve moves
+30,1.250,60000,S-step,-13,12,feet land
+32,1.333,64000,S-step,-19,-45,feet land
+34,1.417,68000,S-cloth,-19,-45,sleeve moves
+34,1.417,68000,S-cloth,-13,12,sleeve moves
+35,1.458,70000,327991,-17,50,cloth squeaks on glass
+38,1.583,76000,S-step,-13,12,feet land
+40,1.667,80000,S-step,-19,-45,feet land
+42,1.750,84000,S-cloth,-19,-45,sleeve moves
+42,1.750,84000,S-cloth,-13,12,sleeve moves
+44,1.833,88000,S-cloth,-10,-30,sleeve moves
+45,1.875,90000,506937,-7,0,he laughs
+46,1.917,92000,S-step,-13,12,feet land
+46,1.917,92000,515625,-13,-20,big arms swing
+48,2.000,96000,S-step,-19,-45,feet land
+48,2.000,96000,S-cloth,-10,30,sleeve moves
+52,2.167,104000,S-cloth,-10,-30,sleeve moves
+52,2.167,104000,S-step,-11,0,he jumps and lands
+54,2.250,108000,515625,-13,20,big arms swing
+56,2.333,112000,S-cloth,-10,30,sleeve moves
+60,2.500,120000,S-cloth,-10,-30,sleeve moves
+60,2.500,120000,S-step,-11,0,he jumps and lands
+62,2.583,124000,515625,-13,-20,big arms swing
+64,2.667,128000,S-cloth,-10,30,sleeve moves
+68,2.833,136000,S-cloth,-10,-30,sleeve moves
+68,2.833,136000,S-step,-11,0,he jumps and lands
+70,2.917,140000,515625,-13,20,big arms swing
+72,3.000,144000,S-cloth,-10,30,sleeve moves
+76,3.167,152000,S-step,-11,0,he jumps and lands
+79,3.292,158000,327991,-13.0,45,cloth squeaks on glass
+84,3.500,168000,327991,-12.2,45,cloth squeaks on glass
+89,3.708,178000,327991,-11.4,45,cloth squeaks on glass
+90,3.750,180000,362198,-10,20,eyes move
+94,3.917,188000,327991,-10.6,45,cloth squeaks on glass
+98,4.083,196000,S-cloth,-10,0,sleeve moves
+99,4.125,198000,327991,-9.8,45,cloth squeaks on glass
+100,4.167,200000,71853,-5,0,record scratch: oh no
+118,4.917,236000,268084,-3,0,deep boom: the picture burns
+118,4.917,236000,181718,-9,0,his head boils like a kettle
+118,4.917,236000,22440,-4,0,his heart
+119,4.958,238000,S-steam,-19,0,steam
+129,5.375,258000,22440,-4,0,his heart
+142,5.917,284000,400663,-16,-40,one cricket
+150,6.250,300000,362198,-15,-35,eyes move
+154,6.417,308000,S-cloth,-10,15,sleeve moves
+157,6.542,314000,S-scratch,-15,12,he scratches his head
+160,6.667,320000,S-scratch,-15,12,he scratches his head
+163,6.792,326000,S-scratch,-15,12,he scratches his head
+166,6.917,332000,S-scratch,-15,12,he scratches his head
+169,7.042,338000,S-scratch,-15,12,he scratches his head
+172,7.167,344000,S-scratch,-15,12,he scratches his head
+175,7.292,350000,S-scratch,-15,12,he scratches his head
+178,7.417,356000,676001,-19,12,both arms stretch
+181,7.542,362000,564231,-7,10,a big fake yawn
+199,8.292,398000,740197,-17,-40,goose: hm?
+200,8.333,400000,S-cloth,-9,18,sleeve moves
+203,8.458,406000,362198,-12,18,one arm stays up
+219,9.125,438000,515625,-7,70,a car rushes in
+221,9.208,442000,104026,-2.5,10,tyres SCREECH
+222,9.250,444000,S-wind,-8,15,wind of the car
+228,9.500,456000,S-body,-6,0,the car rocks on its springs
+230,9.583,460000,104026,-16,10,last little squeak
+235,9.792,470000,170243,-8,-25,beep
+238,9.917,476000,170243,-7,-25,beep
+245,10.208,490000,50697,-6,20,the door opens by itself
+256,10.667,512000,268084,-8,-20,boom on each look
+263,10.958,526000,362198,-15,-10,eyes move
+268,11.167,536000,268084,-8,0,boom on each look
+272,11.333,544000,S-blink,-17,0,goose does not blink
+278,11.583,556000,268084,-8,0,boom on each look
+278,11.583,556000,362198,-13,0,eyes move
+284,11.833,568000,362198,-13,15,eyes move
+290,12.083,580000,362198,-13,-10,eyes move
+295,12.292,590000,450624,-7,0,he swallows
+305,12.708,610000,S-step,-9,10,tiny ashamed steps
+306,12.750,612000,327991,-18,60,cloth squeaks on glass
+308,12.833,616000,S-step,-9,7,tiny ashamed steps
+311,12.958,622000,S-step,-9,4,tiny ashamed steps
+314,13.083,628000,S-step,-9,1,tiny ashamed steps
+318,13.250,636000,676001,-12,5,the seat creaks
+326,13.583,652000,433585,-2,8,door shuts: CLUNK
+328,13.667,656000,S-body,-7,8,car rocks
+331,13.792,662000,209578,-9,-5,taxi meter starts: ding
+336,14.000,672000,S-engine,-9,-35,engine pulls away
+337,14.042,674000,119829,-9,-30,taxi drives off
+338,14.083,676000,327991,-15.0,55,cloth squeaks on glass
+345,14.375,690000,327991,-13.8,55,cloth squeaks on glass
+352,14.667,704000,327991,-12.6,55,cloth squeaks on glass
+352,14.667,704000,S-webbed,-19,-5,goose walks off
+355,14.792,710000,S-webbed,-19,-5,goose walks off
+358,14.917,716000,S-webbed,-19,-5,goose walks off
+359,14.958,718000,327991,-11.4,55,cloth squeaks on glass
+361,15.042,722000,S-webbed,-19,-5,goose walks off
+364,15.167,728000,327991,-3,35,SQUEAK: he was cleaning a window
+369,15.375,738000,327991,-5,-10,SQUEAK: he was cleaning a window
+372,15.500,744000,S-drop,-18,-40,a drop falls in the bucket
+374,15.583,748000,327991,-3,35,SQUEAK: he was cleaning a window
+379,15.792,758000,327991,-5,-10,SQUEAK: he was cleaning a window
+384,16.000,768000,137106,-6,-10,hat man whistles again
+384,16.000,768000,268084,-6,0,boom: it is the boy's bag
+386,16.083,772000,S-zip,-14,20,zip of the bag jingles
+387,16.125,774000,S-cloth,-15,10,sleeve moves
+390,16.250,780000,S-zip,-14,20,zip of the bag jingles
+391,16.292,782000,S-cloth,-15,10,sleeve moves
+394,16.417,788000,S-zip,-14,20,zip of the bag jingles
+395,16.458,790000,S-cloth,-15,10,sleeve moves
+398,16.583,796000,S-zip,-14,20,zip of the bag jingles
+399,16.625,798000,S-cloth,-15,10,sleeve moves
+402,16.750,804000,S-zip,-14,20,zip of the bag jingles
+403,16.792,806000,S-cloth,-15,10,sleeve moves
+408,17.000,816000,S-road,-14,0,inside the road noise
+417,17.375,834000,71853,-7,10,record scratch: he understands
+420,17.500,840000,536757,-9,12,gasp behind glass
+426,17.750,852000,615839,-6,12,muffled scream behind glass
+427,17.792,854000,333788,-9,0,hands on the glass
+429.5,17.896,859000,333788,-9,25,hands on the glass
+432,18.000,864000,333788,-9,0,hands on the glass
+434.5,18.104,869000,333788,-9,25,hands on the glass
+437,18.208,874000,333788,-9,0,hands on the glass
+442,18.417,884000,391967,-15,-30,hm. goodbye
+446,18.583,892000,S-cloth,-13,-30,sleeve moves
+452,18.833,904000,S-cloth,-13,-30,sleeve moves
+454,18.917,908000,118808,-7,20,the goose takes the sandwich
+460,19.167,920000,S-cloth,-13,-30,sleeve moves
+460,19.167,920000,740197,-4,28,one proud HONK
+472,19.667,944000,104028,-1.5,0,he screams on the glass
+472,19.667,944000,615839,-5,0,he screams on the glass
+472,19.667,944000,268084,-2,0,bass boom
+472,19.667,944000,S-hands,-7,-35,hands hit the glass
+475,19.792,950000,S-hands,-7,35,hands hit the glass
+478,19.917,956000,S-hands,-7,-35,hands hit the glass
+481,20.042,962000,S-hands,-7,35,hands hit the glass
+481,20.042,962000,351304,-7,0,cha-ching: the meter
+484,20.167,968000,S-hands,-7,-35,hands hit the glass
+487,20.292,974000,S-hands,-7,35,hands hit the glass
